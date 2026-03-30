@@ -1,5 +1,19 @@
 import Foundation
 
+enum DayNightState: String, Codable {
+    case none
+    case day
+    case night
+}
+
+struct GameTokens: Codable {
+    var monarchID: UUID?
+    var initiativeID: UUID?
+    var dayNight: DayNightState
+
+    static let empty = GameTokens(monarchID: nil, initiativeID: nil, dayNight: .none)
+}
+
 struct AppState: Codable {
     var players: [PlayerState]
     var activePlayerID: UUID?
@@ -10,8 +24,43 @@ struct AppState: Codable {
     var chessClock: ChessClockState
     var turnMetrics: [PlayerTurnMetric]
     var toolHistory: [ToolHistoryEntry]
+    var gameLog: [GameLogEntry]
     var modes: ModeDeckState
+    var tokens: GameTokens
     var settings: AppSettings
+
+    init(players: [PlayerState], activePlayerID: UUID?, isGameStarted: Bool, turnNumber: Int, turnStartedAt: Date, gameClock: StopwatchState, chessClock: ChessClockState, turnMetrics: [PlayerTurnMetric], toolHistory: [ToolHistoryEntry], gameLog: [GameLogEntry], modes: ModeDeckState, tokens: GameTokens, settings: AppSettings) {
+        self.players = players
+        self.activePlayerID = activePlayerID
+        self.isGameStarted = isGameStarted
+        self.turnNumber = turnNumber
+        self.turnStartedAt = turnStartedAt
+        self.gameClock = gameClock
+        self.chessClock = chessClock
+        self.turnMetrics = turnMetrics
+        self.toolHistory = toolHistory
+        self.gameLog = gameLog
+        self.modes = modes
+        self.tokens = tokens
+        self.settings = settings
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        players = try container.decode([PlayerState].self, forKey: .players)
+        activePlayerID = try container.decodeIfPresent(UUID.self, forKey: .activePlayerID)
+        isGameStarted = try container.decode(Bool.self, forKey: .isGameStarted)
+        turnNumber = try container.decode(Int.self, forKey: .turnNumber)
+        turnStartedAt = try container.decode(Date.self, forKey: .turnStartedAt)
+        gameClock = try container.decode(StopwatchState.self, forKey: .gameClock)
+        chessClock = try container.decode(ChessClockState.self, forKey: .chessClock)
+        turnMetrics = try container.decode([PlayerTurnMetric].self, forKey: .turnMetrics)
+        toolHistory = try container.decode([ToolHistoryEntry].self, forKey: .toolHistory)
+        gameLog = try container.decodeIfPresent([GameLogEntry].self, forKey: .gameLog) ?? []
+        modes = try container.decode(ModeDeckState.self, forKey: .modes)
+        tokens = try container.decodeIfPresent(GameTokens.self, forKey: .tokens) ?? .empty
+        settings = try container.decodeIfPresent(AppSettings.self, forKey: .settings) ?? .defaultSettings
+    }
 
     static func fresh(settings: AppSettings = .defaultSettings) -> AppState {
         let players = (0..<settings.defaultPlayerCount).map { PlayerState.fresh(index: $0, startingLife: settings.startingLife) }
@@ -26,7 +75,9 @@ struct AppState: Codable {
             chessClock: ChessClockState.makeFresh(players: players, minutesPerPlayer: settings.defaultChessMinutes, running: false),
             turnMetrics: players.map { PlayerTurnMetric(playerID: $0.id) },
             toolHistory: [],
+            gameLog: [],
             modes: .empty,
+            tokens: .empty,
             settings: settings
         )
     }
@@ -55,6 +106,25 @@ struct AppSettings: Codable {
     var orientationLock: OrientationLock
 
     static let defaultSettings = AppSettings(startingLife: 40, defaultPlayerCount: 4, defaultChessMinutes: 20, prefersReducedAnimations: false, soundEnabled: true, orientationLock: .off)
+
+    init(startingLife: Int, defaultPlayerCount: Int, defaultChessMinutes: Double, prefersReducedAnimations: Bool, soundEnabled: Bool, orientationLock: OrientationLock) {
+        self.startingLife = startingLife
+        self.defaultPlayerCount = defaultPlayerCount
+        self.defaultChessMinutes = defaultChessMinutes
+        self.prefersReducedAnimations = prefersReducedAnimations
+        self.soundEnabled = soundEnabled
+        self.orientationLock = orientationLock
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        startingLife = try container.decode(Int.self, forKey: .startingLife)
+        defaultPlayerCount = try container.decode(Int.self, forKey: .defaultPlayerCount)
+        defaultChessMinutes = try container.decode(Double.self, forKey: .defaultChessMinutes)
+        prefersReducedAnimations = try container.decodeIfPresent(Bool.self, forKey: .prefersReducedAnimations) ?? false
+        soundEnabled = try container.decodeIfPresent(Bool.self, forKey: .soundEnabled) ?? true
+        orientationLock = try container.decodeIfPresent(OrientationLock.self, forKey: .orientationLock) ?? .off
+    }
 }
 
 struct StopwatchState: Codable {
@@ -98,6 +168,20 @@ struct PlayerTurnMetric: Codable, Identifiable {
         self.playerID = playerID
         self.turnsTaken = turnsTaken
         self.totalActiveSeconds = totalActiveSeconds
+    }
+}
+
+struct GameLogEntry: Codable, Identifiable {
+    let id: UUID
+    let timestamp: Date
+    let turnNumber: Int
+    var message: String
+
+    init(message: String, turnNumber: Int, timestamp: Date = .now) {
+        self.id = UUID()
+        self.timestamp = timestamp
+        self.turnNumber = turnNumber
+        self.message = message
     }
 }
 

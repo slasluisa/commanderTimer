@@ -5,6 +5,7 @@ import SwiftUI
 
 enum CommandCenterTab: Hashable {
     case game
+    case log
     case tools
     case cards
     case modes
@@ -13,6 +14,7 @@ enum CommandCenterTab: Hashable {
     var label: String {
         switch self {
         case .game: return "Game"
+        case .log: return "Log"
         case .tools: return "Tools"
         case .cards: return "Cards"
         case .modes: return "Modes"
@@ -23,6 +25,7 @@ enum CommandCenterTab: Hashable {
     var icon: String {
         switch self {
         case .game: return "person.3.sequence.fill"
+        case .log: return "scroll.fill"
         case .tools: return "dice.fill"
         case .cards: return "magnifyingglass"
         case .modes: return "sparkles.rectangle.stack"
@@ -30,7 +33,7 @@ enum CommandCenterTab: Hashable {
         }
     }
 
-    static let allTabs: [CommandCenterTab] = [.game, .tools, .cards, .modes, .settings]
+    static let allTabs: [CommandCenterTab] = [.game, .log, .tools, .cards, .modes, .settings]
 }
 
 // MARK: - CommandCenterSheet
@@ -103,6 +106,8 @@ struct CommandCenterSheet: View {
                     switch selection {
                     case .game:
                         GameCenterView(onEditPlayer: onEditPlayer)
+                    case .log:
+                        GameLogView()
                     case .tools:
                         ToolsView()
                     case .cards:
@@ -148,6 +153,61 @@ struct GameCenterView: View {
                                 store.toggleChessClock()
                             }
                             .buttonStyle(GhostButtonStyle())
+                        }
+                    }
+                }
+
+                // Tokens section
+                SectionCard(title: "Tokens", subtitle: "Monarch, initiative, and day/night cycle") {
+                    VStack(alignment: .leading, spacing: 12) {
+                        // Monarch
+                        tokenRow(
+                            icon: "crown.fill",
+                            label: "Monarch",
+                            tint: Arcane.relicGold,
+                            currentID: store.state.tokens.monarchID,
+                            onSelect: { store.setMonarch($0) }
+                        )
+
+                        Divider().background(Color.white.opacity(0.08))
+
+                        // Initiative
+                        tokenRow(
+                            icon: "shield.lefthalf.filled",
+                            label: "Initiative",
+                            tint: Arcane.etherBlue,
+                            currentID: store.state.tokens.initiativeID,
+                            onSelect: { store.setInitiative($0) }
+                        )
+
+                        Divider().background(Color.white.opacity(0.08))
+
+                        // Day/Night
+                        HStack {
+                            Image(systemName: store.state.tokens.dayNight == .night ? "moon.fill" : "sun.max.fill")
+                                .foregroundStyle(store.state.tokens.dayNight == .night ? Arcane.lavender : Arcane.relicGold)
+                            Text("Day / Night")
+                                .font(.georgia(14, bold: true))
+                                .foregroundStyle(Arcane.cream)
+                            Spacer()
+                            if store.state.tokens.dayNight != .none {
+                                Text(store.state.tokens.dayNight == .day ? "Day" : "Night")
+                                    .font(.georgia(14))
+                                    .foregroundStyle(store.state.tokens.dayNight == .day ? Arcane.relicGold : Arcane.lavender)
+                            }
+                        }
+                        HStack(spacing: 12) {
+                            Button(store.state.tokens.dayNight == .none ? "Set Day" : "Toggle") {
+                                store.toggleDayNight()
+                            }
+                            .buttonStyle(ArcaneButtonStyle())
+
+                            if store.state.tokens.dayNight != .none {
+                                Button("Clear") {
+                                    store.clearDayNight()
+                                }
+                                .buttonStyle(GhostButtonStyle())
+                            }
                         }
                     }
                 }
@@ -216,6 +276,89 @@ struct GameCenterView: View {
                         }
                     }
                     .buttonStyle(DestructiveButtonStyle())
+                }
+            }
+            .padding(16)
+        }
+        .background(Arcane.voidToObsidian.ignoresSafeArea())
+    }
+
+    @ViewBuilder
+    private func tokenRow(icon: String, label: String, tint: Color, currentID: UUID?, onSelect: @escaping (UUID) -> Void) -> some View {
+        let alivePlayers = store.state.players.filter { !$0.isEliminated }
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Image(systemName: icon)
+                    .foregroundStyle(tint)
+                Text(label)
+                    .font(.georgia(14, bold: true))
+                    .foregroundStyle(Arcane.cream)
+                Spacer()
+                if let currentID, let name = store.state.players.first(where: { $0.id == currentID })?.name {
+                    Text(name)
+                        .font(.georgia(14))
+                        .foregroundStyle(tint)
+                }
+            }
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 80), spacing: 8)], alignment: .leading, spacing: 8) {
+                ForEach(alivePlayers) { player in
+                    Button {
+                        onSelect(player.id)
+                    } label: {
+                        Text(player.name)
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundStyle(currentID == player.id ? Arcane.void : Arcane.cream)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(
+                                currentID == player.id ? tint : Arcane.dusk,
+                                in: Capsule()
+                            )
+                            .overlay(Capsule().stroke(tint.opacity(0.3), lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+    }
+}
+
+// MARK: - GameLogView
+
+private struct GameLogView: View {
+    @EnvironmentObject private var store: GameStore
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                SectionCard(title: "Combat Log", subtitle: "Life changes, damage, eliminations, and turn events") {
+                    VStack(alignment: .leading, spacing: 8) {
+                        if store.state.gameLog.isEmpty {
+                            Text("No events yet. Start playing to see the log.")
+                                .font(.palatino(14, italic: true))
+                                .foregroundStyle(Arcane.faded)
+                        } else {
+                            ForEach(store.state.gameLog) { entry in
+                                HStack(alignment: .top, spacing: 10) {
+                                    Text("T\(entry.turnNumber)")
+                                        .font(.system(size: 11, weight: .bold).monospacedDigit())
+                                        .foregroundStyle(Arcane.violet)
+                                        .frame(width: 30, alignment: .trailing)
+
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(entry.message)
+                                            .font(.georgia(13))
+                                            .foregroundStyle(Arcane.cream)
+                                        Text(entry.timestamp.formatted(date: .omitted, time: .shortened))
+                                            .font(.caption2)
+                                            .foregroundStyle(Arcane.faded)
+                                    }
+                                    Spacer()
+                                }
+                                .padding(.vertical, 4)
+                            }
+                        }
+                    }
                 }
             }
             .padding(16)

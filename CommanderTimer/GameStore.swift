@@ -81,6 +81,7 @@ final class GameStore: ObservableObject {
         state.chessClock.isRunning = true
         state.chessClock.activePlayerID = state.activePlayerID
         state.chessClock.runningSince = now
+        log("Game started")
         Haptics.success()
         SoundManager.shared.play("chime")
     }
@@ -200,6 +201,9 @@ final class GameStore: ObservableObject {
         updatePlayer(playerID) { player in
             player.life += delta
         }
+        let name = playerName(playerID)
+        let life = state.players.first(where: { $0.id == playerID })?.life ?? 0
+        log("\(name) \(delta > 0 ? "+" : "")\(delta) → \(life)")
         if abs(delta) >= 10 {
             Haptics.medium()
             SoundManager.shared.play("thud")
@@ -211,9 +215,11 @@ final class GameStore: ObservableObject {
 
     func setLife(for playerID: UUID, to value: Int) {
         snapshotPlayer(playerID)
+        let oldLife = state.players.first(where: { $0.id == playerID })?.life ?? 0
         updatePlayer(playerID) { player in
             player.life = value
         }
+        log("\(playerName(playerID)) life set \(oldLife) → \(value)")
         Haptics.medium()
         SoundManager.shared.play("thud")
     }
@@ -229,10 +235,13 @@ final class GameStore: ObservableObject {
         updatePlayer(playerID) { player in
             player.isEliminated.toggle()
         }
+        let name = playerName(playerID)
         if let player = state.players.first(where: { $0.id == playerID }), player.isEliminated {
+            log("\(name) eliminated")
             Haptics.error()
             SoundManager.shared.play("alert")
         } else {
+            log("\(name) returned to game")
             Haptics.medium()
         }
         if state.activePlayerID == playerID, activePlayer?.isEliminated == true {
@@ -304,6 +313,9 @@ final class GameStore: ObservableObject {
                 target.incomingCommanderDamage.append(CommanderDamageEntry(sourcePlayerID: sourceID, sourcePlayerName: source.name, slot: slot, amount: amount))
             }
         }
+        if amount > 0 {
+            log("\(playerName(targetID)) took \(amount) commander damage from \(source.name) (\(slot.title))")
+        }
     }
 
     func resetCommanderDamage(for targetID: UUID) {
@@ -346,6 +358,32 @@ final class GameStore: ObservableObject {
         SoundManager.shared.isEnabled = enabled
     }
 
+    func setMonarch(_ playerID: UUID?) {
+        state.tokens.monarchID = state.tokens.monarchID == playerID ? nil : playerID
+        Haptics.medium()
+        SoundManager.shared.play("tap")
+    }
+
+    func setInitiative(_ playerID: UUID?) {
+        state.tokens.initiativeID = state.tokens.initiativeID == playerID ? nil : playerID
+        Haptics.medium()
+        SoundManager.shared.play("tap")
+    }
+
+    func toggleDayNight() {
+        switch state.tokens.dayNight {
+        case .none: state.tokens.dayNight = .day
+        case .day: state.tokens.dayNight = .night
+        case .night: state.tokens.dayNight = .day
+        }
+        Haptics.medium()
+        SoundManager.shared.play("tap")
+    }
+
+    func clearDayNight() {
+        state.tokens.dayNight = .none
+    }
+
     func setOrientationLock(_ lock: OrientationLock) {
         state.settings.orientationLock = lock
         Self.applyOrientationLock(lock)
@@ -384,6 +422,7 @@ final class GameStore: ObservableObject {
         state.turnStartedAt = now
         state.chessClock.activePlayerID = next
         state.chessClock.runningSince = state.chessClock.isEnabled && state.chessClock.isRunning ? now : nil
+        log("Turn passed to \(playerName(next))")
         Haptics.medium()
         SoundManager.shared.play("tap")
     }
@@ -575,6 +614,15 @@ final class GameStore: ObservableObject {
     private func addToolHistory(_ message: String) {
         state.toolHistory.insert(ToolHistoryEntry(message: message), at: 0)
         state.toolHistory = Array(state.toolHistory.prefix(25))
+    }
+
+    private func log(_ message: String) {
+        state.gameLog.insert(GameLogEntry(message: message, turnNumber: state.turnNumber), at: 0)
+        state.gameLog = Array(state.gameLog.prefix(200))
+    }
+
+    private func playerName(_ id: UUID) -> String {
+        state.players.first(where: { $0.id == id })?.name ?? "Unknown"
     }
 
     private func deck(for kind: ModeKind) -> ModeDeck {
