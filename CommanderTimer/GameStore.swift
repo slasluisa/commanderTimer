@@ -280,6 +280,17 @@ final class GameStore: ObservableObject {
         }
     }
 
+    func castCommander(for playerID: UUID) {
+        updatePlayer(playerID) { player in
+            if let index = player.counters.firstIndex(where: { $0.name == "Commander Tax" }) {
+                player.counters[index].value += 2
+            }
+        }
+        log("\(playerName(playerID)) cast commander (tax now \(state.players.first(where: { $0.id == playerID })?.counters.first(where: { $0.name == "Commander Tax" })?.value ?? 0))")
+        Haptics.medium()
+        SoundManager.shared.play("tap")
+    }
+
     func addCustomCounter(for playerID: UUID, name: String) {
         guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         updatePlayer(playerID) { player in

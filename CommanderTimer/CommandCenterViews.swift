@@ -798,6 +798,33 @@ struct PlayerDetailSheet: View {
                                     arcaneTextField("Player name", text: $name)
                                     arcaneTextField("Commander", text: $primaryCommander)
                                     arcaneTextField("Partner commander", text: $partnerCommander)
+
+                                    Button {
+                                        store.castCommander(for: playerID)
+                                    } label: {
+                                        HStack(spacing: 8) {
+                                            Image(systemName: "sparkles")
+                                                .font(.system(size: 14, weight: .semibold))
+                                            Text("Cast Commander (+2 Tax)")
+                                                .font(.system(size: 14, weight: .semibold))
+                                            Spacer()
+                                            let tax = player.counters.first(where: { $0.name == "Commander Tax" })?.value ?? 0
+                                            Text("\(tax)")
+                                                .font(.georgia(16, bold: true))
+                                                .monospacedDigit()
+                                                .foregroundStyle(Arcane.lavender)
+                                        }
+                                        .foregroundStyle(Arcane.cream)
+                                        .padding(.horizontal, 14)
+                                        .padding(.vertical, 12)
+                                        .background(Arcane.violet.opacity(0.2), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                                .stroke(Arcane.violet.opacity(0.3), lineWidth: 1)
+                                        )
+                                    }
+                                    .buttonStyle(.plain)
+
                                     arcaneTextField("Victory message", text: $victoryMessage)
                                     arcaneTextField("Defeat message", text: $defeatMessage)
                                 }
