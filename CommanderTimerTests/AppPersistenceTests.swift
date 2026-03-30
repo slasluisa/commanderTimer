@@ -238,6 +238,22 @@ final class AppPersistenceTests: XCTestCase {
     }
 
     @MainActor
+    func testGameStoreBackgroundPersistImmediatelySurvivesRelaunch() throws {
+        let persistence = try makePersistence()
+        let store = makeStore(persistence: persistence)
+        let playerID = store.state.players[0].id
+
+        store.renamePlayer(playerID, to: "Background Save")
+        store.setSoundEnabled(false)
+        store.handleAppDidEnterBackground()
+
+        let relaunched = makeStore(persistence: persistence)
+
+        XCTAssertEqual(relaunched.state.players[0].name, "Background Save")
+        XCTAssertFalse(relaunched.state.settings.soundEnabled)
+    }
+
+    @MainActor
     func testGameStoreLaunchMigratesLegacyUserDefaultsStateAndHistory() throws {
         let context = try makePersistenceContext()
         var state = AppState.fresh { $0.first?.id }
@@ -291,6 +307,28 @@ final class AppPersistenceTests: XCTestCase {
         XCTAssertTrue(store.persistenceRecoveryMessages.contains("Recovered from corrupted game history."))
         XCTAssertTrue(contents.contains { $0.lastPathComponent.contains("app-state.corrupted-") })
         XCTAssertTrue(contents.contains { $0.lastPathComponent.contains("game-history.corrupted-") })
+    }
+
+    @MainActor
+    func testDiagnosticsRelaunchAfterUncleanExitRecordsCrashBreadcrumb() throws {
+        let context = try makeDiagnosticsContext()
+        let firstLaunch = DiagnosticsCenter(
+            userDefaults: context.userDefaults,
+            fileManager: .default,
+            baseDirectoryURL: context.directory
+        )
+        firstLaunch.appDidLaunch()
+
+        let relaunched = DiagnosticsCenter(
+            userDefaults: context.userDefaults,
+            fileManager: .default,
+            baseDirectoryURL: context.directory
+        )
+        relaunched.appDidLaunch()
+
+        let envelope = try loadDiagnosticsEnvelope(from: context.directory)
+
+        XCTAssertEqual(envelope.events.prefix(3).map(\.name), ["app_launch", "unclean_termination", "app_launch"])
     }
 
     @MainActor
@@ -415,6 +453,13 @@ final class AppPersistenceTests: XCTestCase {
         userDefaults.removePersistentDomain(forName: suiteName)
 
         return (directory: directory, userDefaults: userDefaults)
+    }
+
+    @MainActor
+    private func loadDiagnosticsEnvelope(from directory: URL) throws -> TestDiagnosticsEnvelope {
+        let url = directory.appendingPathComponent("diagnostics-events.json")
+        let data = try Data(contentsOf: url)
+        return try JSONDecoder().decode(TestDiagnosticsEnvelope.self, from: data)
     }
 
     @MainActor

@@ -60,11 +60,11 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 - [x] Ensure all async tasks have explicit cancellation and teardown behavior, especially in view models and any future long-lived flows.
 - [x] Audit all error paths for useful developer logs and user-facing recovery messaging.
 - [x] Review debounced persistence behavior for correctness during rapid state changes and background transitions.
-- [ ] Add tests for background/foreground transitions, interrupted sessions, and relaunch recovery behavior.
+- [x] Add tests for background/foreground transitions, interrupted sessions, and relaunch recovery behavior.
 
 ### Reliability Done When
 
-- [ ] Corrupted storage, offline mode, retries, and recovery messaging are all tested.
+- [x] Corrupted storage, offline mode, retries, and recovery messaging are all tested.
 - [x] Debug builds surface invariant failures early.
 - [x] Failure handling is intentional instead of best-effort.
 
