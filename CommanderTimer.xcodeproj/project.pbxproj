@@ -14,6 +14,7 @@
 		A10000000000000000000005 /* ScryfallService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* ScryfallService.swift */; };
 		A10000000000000000000006 /* ArcaneTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* ArcaneTheme.swift */; };
 		A10000000000000000000007 /* SharedComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* SharedComponents.swift */; };
+		A10000000000000000000009 /* BattlefieldViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* BattlefieldViews.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -24,6 +25,7 @@
 		A20000000000000000000005 /* ScryfallService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScryfallService.swift; sourceTree = "<group>"; };
 		A20000000000000000000006 /* ArcaneTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArcaneTheme.swift; sourceTree = "<group>"; };
 		A20000000000000000000008 /* SharedComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedComponents.swift; sourceTree = "<group>"; };
+		A20000000000000000000009 /* BattlefieldViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattlefieldViews.swift; sourceTree = "<group>"; };
 		A20000000000000000000007 /* CommanderTimer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CommanderTimer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -56,6 +58,7 @@
 				A20000000000000000000005 /* ScryfallService.swift */,
 				A20000000000000000000006 /* ArcaneTheme.swift */,
 				A20000000000000000000008 /* SharedComponents.swift */,
+				A20000000000000000000009 /* BattlefieldViews.swift */,
 			);
 			path = CommanderTimer;
 			sourceTree = "<group>";
@@ -143,6 +146,7 @@
 				A10000000000000000000005 /* ScryfallService.swift in Sources */,
 				A10000000000000000000006 /* ArcaneTheme.swift in Sources */,
 				A10000000000000000000007 /* SharedComponents.swift in Sources */,
+				A10000000000000000000009 /* BattlefieldViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
