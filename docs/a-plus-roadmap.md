@@ -118,7 +118,7 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 
 - [x] Add CI workflows for formatting, quality checks, build-for-testing, unit tests, UI tests, coverage gates, and maintainability gates.
 - [x] Publish useful artifacts from CI such as coverage summaries, test results, failure screenshots, and `xcresult` references.
-- [ ] Make required checks blocking for merges.
+- [ ] Make required checks blocking for merges. This requires GitHub branch protection or equivalent repository-admin settings outside the codebase.
 - [x] Add a release checklist covering accessibility pass, persistence migration review, smoke tests, and any release-specific validation.
 - [x] Ensure the repo has a repeatable path from local validation to release confidence.
 
@@ -126,7 +126,7 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 
 - [x] Repo quality is enforced automatically instead of socially.
 - [x] Every change gets the same baseline validation.
-- [ ] Release confidence does not depend on tribal knowledge.
+- [x] Release confidence does not depend on tribal knowledge.
 
 ## Docs And Reviewability
 
