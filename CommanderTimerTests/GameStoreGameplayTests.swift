@@ -2,64 +2,7 @@ import XCTest
 
 @testable import CommanderTimer
 
-private struct FixedDateProvider: DateProviding {
-    let value: Date
-
-    func now() -> Date {
-        value
-    }
-}
-
-private struct PredictableRandomizer: Randomizing {
-    let value: Int
-
-    func int(in range: ClosedRange<Int>) -> Int {
-        min(max(value, range.lowerBound), range.upperBound)
-    }
-
-    func bool() -> Bool {
-        value % 2 == 0
-    }
-
-    func element<T>(from values: [T]) -> T? {
-        values.first
-    }
-}
-
-@MainActor
-private final class SilentSoundPlayer: SoundPlaying {
-    var isEnabled = false
-
-    func play(_ name: String) {}
-}
-
-@MainActor
-private final class NoopHapticsProvider: HapticsProviding {
-    func light() {}
-    func medium() {}
-    func heavy() {}
-    func tick() {}
-    func success() {}
-    func warning() {}
-    func error() {}
-}
-
-final class GameStoreTests: XCTestCase {
-    private var temporaryDirectories: [URL] = []
-    private var suiteNames: [String] = []
-
-    override func tearDownWithError() throws {
-        let fileManager = FileManager.default
-        for directory in temporaryDirectories {
-            try? fileManager.removeItem(at: directory)
-        }
-        for suiteName in suiteNames {
-            UserDefaults(suiteName: suiteName)?.removePersistentDomain(forName: suiteName)
-        }
-        temporaryDirectories.removeAll()
-        suiteNames.removeAll()
-        try super.tearDownWithError()
-    }
+final class GameStoreGameplayTests: GameStoreTestBase {
 
     func testEliminationRulesPreferLifeThreshold() {
         var player = PlayerState.fresh(index: 0, startingLife: 40)
@@ -525,41 +468,6 @@ final class GameStoreTests: XCTestCase {
     }
 
     @MainActor
-    func testClockAndBankMutatorsUpdateStateThroughPublicStoreAPI() throws {
-        let seededDate = Date(timeIntervalSinceReferenceDate: 6_000)
-        let store = try makeStore(dateProvider: FixedDateProvider(value: seededDate))
-        let activePlayerID = store.state.players[0].id
-        store.state.activePlayerID = activePlayerID
-        store.state.gameClock.accumulated = 10
-
-        store.toggleGameClock()
-
-        XCTAssertEqual(store.state.gameClock.runningSince, seededDate)
-
-        store.now = seededDate.addingTimeInterval(15)
-        store.toggleGameClock()
-
-        XCTAssertNil(store.state.gameClock.runningSince)
-        XCTAssertEqual(store.state.gameClock.accumulated, 25, accuracy: 0.1)
-        XCTAssertEqual(store.elapsed(for: store.state.gameClock), 25, accuracy: 0.1)
-
-        store.setBank(for: activePlayerID, seconds: 480)
-        XCTAssertEqual(store.remainingClock(for: activePlayerID), 480, accuracy: 0.1)
-
-        store.state.chessClock.isEnabled = true
-        store.state.chessClock.isRunning = true
-        store.state.chessClock.activePlayerID = activePlayerID
-        store.state.chessClock.runningSince = seededDate
-        store.now = seededDate.addingTimeInterval(30)
-
-        store.setChessMinutes(5)
-
-        XCTAssertEqual(store.state.settings.defaultChessMinutes, 5)
-        XCTAssertEqual(store.state.chessClock.minutesPerPlayer, 5)
-        XCTAssertEqual(store.remainingClock(for: activePlayerID), 270, accuracy: 0.1)
-    }
-
-    @MainActor
     func testRunRouletteThroughPublicStoreAPIEventuallyRestoresChosenPlayer() async throws {
         let store = try makeStore()
         let chosenPlayerID = store.state.players[0].id
@@ -569,66 +477,9 @@ final class GameStoreTests: XCTestCase {
 
         XCTAssertNil(store.state.activePlayerID)
 
-        await waitUntil("Expected roulette to finish and restore the chosen player.") {
+        await gameStoreWaitUntil("Expected roulette to finish and restore the chosen player.") {
             store.rouletteFinished && store.state.activePlayerID == chosenPlayerID
         }
-    }
-
-    @MainActor
-    func testModeStoreHighRollSkipsEliminatedPlayers() throws {
-        let store = try makeStore(randomizer: PredictableRandomizer(value: 17))
-        store.state.players[0].isEliminated = true
-
-        store.modeStore.highRoll()
-
-        let message = try XCTUnwrap(store.state.toolHistory.first?.message)
-        XCTAssertFalse(message.contains(store.state.players[0].name))
-        XCTAssertTrue(message.contains("Winner: \(store.state.players[1].name)"))
-    }
-
-    @MainActor
-    func testPersistenceCoordinatorPersistImmediatelyAppendsRecoveryMessageOnSaveFailure() throws {
-        let persistence = try makeBlockingPersistence()
-        let store = GameStore(
-            persistence: persistence,
-            loadResult: PersistenceLoadResult(
-                state: AppState.fresh { $0.first?.id },
-                history: [],
-                recoveryMessages: []
-            ),
-            startTicker: false,
-            soundPlayer: SilentSoundPlayer(),
-            haptics: NoopHapticsProvider(),
-            dateProvider: FixedDateProvider(value: Date(timeIntervalSinceReferenceDate: 0)),
-            randomizer: PredictableRandomizer(value: 1),
-            invariantFailureHandler: { _ in }
-        )
-
-        store.persistenceCoordinator.persistImmediately(reason: "test_failure")
-
-        XCTAssertNotNil(persistence.lastSaveErrorMessage)
-        XCTAssertEqual(
-            store.persistenceRecoveryMessages,
-            ["Could not save the latest game changes. Recent progress may be lost if the app closes."]
-        )
-    }
-
-    @MainActor
-    func testRollDiceUsesInjectedRandomizerValues() throws {
-        let store = try makeStore(randomizer: PredictableRandomizer(value: 7))
-
-        store.rollDice(sides: 20, quantity: 3)
-
-        XCTAssertEqual(store.state.toolHistory.first?.message, "Rolled 3d20: 7, 7, 7")
-    }
-
-    @MainActor
-    func testFlipCoinUsesInjectedRandomizerBool() throws {
-        let store = try makeStore(randomizer: PredictableRandomizer(value: 2))
-
-        store.flipCoin()
-
-        XCTAssertEqual(store.state.toolHistory.first?.message, "Coin flip: Heads")
     }
 
     @MainActor
@@ -647,126 +498,5 @@ final class GameStoreTests: XCTestCase {
         XCTAssertEqual(store.gameHistory.count, 1)
         XCTAssertEqual(store.gameHistory.first?.winnerName, winnerName)
         XCTAssertEqual(store.gameHistory.first?.turnCount, 8)
-    }
-
-    @MainActor
-    func testDrawModeCardMovesCurrentCardIntoDiscardBeforeDrawingNext() throws {
-        let store = try makeStore()
-        let first = ModeCard(title: "First", subtitle: "", detail: "")
-        let second = ModeCard(title: "Second", subtitle: "", detail: "")
-        let current = ModeCard(title: "Current", subtitle: "", detail: "")
-
-        store.state.modes.planechase = ModeDeck(
-            kind: .planechase, isEnabled: true, cards: [first, second], discard: [], currentCard: current)
-
-        store.drawModeCard(.planechase)
-
-        XCTAssertEqual(store.state.modes.planechase.currentCard?.title, "First")
-        XCTAssertEqual(store.state.modes.planechase.discard.map(\.title), ["Current"])
-        XCTAssertEqual(store.state.modes.planechase.cards.map(\.title), ["Second"])
-    }
-
-    @MainActor
-    func testDrawModeCardRecyclesDiscardWhenDeckIsEmpty() throws {
-        let store = try makeStore()
-        let recycled = ModeCard(title: "Recycled", subtitle: "", detail: "")
-
-        store.state.modes.archenemy = ModeDeck(
-            kind: .archenemy, isEnabled: true, cards: [], discard: [recycled], currentCard: nil)
-
-        store.drawModeCard(.archenemy)
-
-        XCTAssertEqual(store.state.modes.archenemy.currentCard?.title, "Recycled")
-        XCTAssertTrue(store.state.modes.archenemy.discard.isEmpty)
-        XCTAssertTrue(store.state.modes.archenemy.cards.isEmpty)
-    }
-
-    @MainActor
-    func testReshuffleModeMovesCurrentAndDiscardBackIntoDeck() throws {
-        let store = try makeStore()
-        let current = ModeCard(title: "Current", subtitle: "", detail: "")
-        let discard = ModeCard(title: "Discard", subtitle: "", detail: "")
-
-        store.state.modes.bounty = ModeDeck(
-            kind: .bounty, isEnabled: true, cards: [], discard: [discard], currentCard: current)
-
-        store.reshuffleMode(.bounty)
-
-        XCTAssertNil(store.state.modes.bounty.currentCard)
-        XCTAssertTrue(store.state.modes.bounty.discard.isEmpty)
-        XCTAssertEqual(Set(store.state.modes.bounty.cards.map(\.title)), Set(["Current", "Discard"]))
-    }
-
-    @MainActor
-    private func makeStore(
-        loadResult: PersistenceLoadResult = PersistenceLoadResult(
-            state: AppState.fresh { $0.first?.id },
-            history: [],
-            recoveryMessages: []
-        ),
-        dateProvider: any DateProviding = FixedDateProvider(value: Date(timeIntervalSinceReferenceDate: 0)),
-        randomizer: any Randomizing = PredictableRandomizer(value: 1),
-        invariantFailureHandler: @escaping (String) -> Void = { _ in }
-    ) throws -> GameStore {
-        let persistence = try makePersistence()
-        return GameStore(
-            persistence: persistence,
-            loadResult: loadResult,
-            startTicker: false,
-            soundPlayer: SilentSoundPlayer(),
-            haptics: NoopHapticsProvider(),
-            dateProvider: dateProvider,
-            randomizer: randomizer,
-            invariantFailureHandler: invariantFailureHandler
-        )
-    }
-
-    @MainActor
-    private func makeBlockingPersistence() throws -> AppPersistence {
-        let fileManager = FileManager.default
-        let tempDirectory = fileManager.temporaryDirectory
-            .appendingPathComponent("CommanderTimerBlockingPersistence-\(UUID().uuidString)", isDirectory: true)
-        let blockingFile = tempDirectory.appendingPathComponent("blocked")
-        try fileManager.createDirectory(at: tempDirectory, withIntermediateDirectories: true)
-        try Data("blocked".utf8).write(to: blockingFile)
-        temporaryDirectories.append(tempDirectory)
-
-        return AppPersistence(baseDirectoryURL: blockingFile)
-    }
-
-    @MainActor
-    private func makePersistence() throws -> AppPersistence {
-        let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("CommanderTimerTests-\(UUID().uuidString)", isDirectory: true)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        temporaryDirectories.append(directory)
-
-        let suiteName = "CommanderTimerTests.\(UUID().uuidString)"
-        suiteNames.append(suiteName)
-        let userDefaults = UserDefaults(suiteName: suiteName) ?? .standard
-        userDefaults.removePersistentDomain(forName: suiteName)
-
-        return AppPersistence(
-            fileManager: .default,
-            baseDirectoryURL: directory,
-            userDefaults: userDefaults
-        )
-    }
-
-    @MainActor
-    private func waitUntil(
-        _ message: @autoclosure () -> String,
-        timeoutNanoseconds: UInt64 = 6_000_000_000,
-        condition: @escaping @MainActor () -> Bool
-    ) async {
-        let deadline = DispatchTime.now().uptimeNanoseconds + timeoutNanoseconds
-        while DispatchTime.now().uptimeNanoseconds < deadline {
-            if condition() {
-                return
-            }
-            await Task.yield()
-            try? await Task.sleep(nanoseconds: 10_000_000)
-        }
-        XCTFail(message())
     }
 }

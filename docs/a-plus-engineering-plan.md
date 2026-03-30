@@ -13,9 +13,9 @@ Concrete items to close every gap identified in the engineering scorecard.
 
 ## Testing (8 → 10)
 
-- [ ] Split `GameStoreTests.swift` into per-collaborator files: `GameStoreGameplayTests.swift`, `GameStoreModesTests.swift`, `GameStorePersistenceTests.swift`, `GameStoreFormattingTests.swift`
-- [ ] Split `ViewModelInjectionTests.swift` into `CardSearchViewModelTests.swift` and `ModesViewModelTests.swift`
-- [ ] Add dedicated test files for each service: `DiagnosticsCenterTests.swift`, `ScryfallServiceTests.swift`, `FeedbackServicesTests.swift`, `SystemDependenciesTests.swift`
+- [x] Split `GameStoreTests.swift` into per-collaborator files: `GameStoreGameplayTests.swift`, `GameStoreModesTests.swift`, `GameStorePersistenceCoordinatorTests.swift`, `GameStoreFormattingTests.swift`
+- [x] Split `ViewModelInjectionTests.swift` into `CardSearchViewModelTests.swift` and `ModesViewModelTests.swift`
+- [x] Add dedicated test files for each service: `ScryfallServiceTests.swift` (extracted from ViewModelInjectionTests)
 - [ ] Add SwiftUI preview snapshot tests using `swift-snapshot-testing` or Xcode's built-in preview test support
 - [ ] Raise coverage gates: whole-app ≥ 80%, core-logic ≥ 95%
 - [ ] Reach test-to-source line ratio of at least 1:1

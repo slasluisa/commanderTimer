@@ -28,9 +28,15 @@
 		A10000000000000000000014 /* CommandCenterToolsModesViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* CommandCenterToolsModesViews.swift */; };
 		A10000000000000000000015 /* CommandCenterSettingsPlayerViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* CommandCenterSettingsPlayerViews.swift */; };
 		A10000000000000000000016 /* AppPersistenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000018 /* AppPersistenceTests.swift */; };
-		A10000000000000000000017 /* GameStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000019 /* GameStoreTests.swift */; };
+		A10000000000000000000017 /* GameStoreTestHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000019 /* GameStoreTestHelpers.swift */; };
 		A10000000000000000000018 /* CommanderTimerUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001A /* CommanderTimerUITests.swift */; };
-		A10000000000000000000019 /* ViewModelInjectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001B /* ViewModelInjectionTests.swift */; };
+		A1000000000000000000002C /* GameStoreGameplayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002E /* GameStoreGameplayTests.swift */; };
+		A1000000000000000000002D /* GameStoreModesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002F /* GameStoreModesTests.swift */; };
+		A1000000000000000000002E /* GameStorePersistenceCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000030 /* GameStorePersistenceCoordinatorTests.swift */; };
+		A1000000000000000000002F /* GameStoreFormattingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000031 /* GameStoreFormattingTests.swift */; };
+		A10000000000000000000030 /* CardSearchViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000032 /* CardSearchViewModelTests.swift */; };
+		A10000000000000000000031 /* ModesViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000033 /* ModesViewModelTests.swift */; };
+		A10000000000000000000032 /* ScryfallServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000034 /* ScryfallServiceTests.swift */; };
 		A1000000000000000000001A /* BattlefieldTileViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001C /* BattlefieldTileViews.swift */; };
 		A1000000000000000000001B /* BattlefieldCenterHubViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001D /* BattlefieldCenterHubViews.swift */; };
 		A1000000000000000000001C /* PlayerDetailViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001E /* PlayerDetailViews.swift */; };
@@ -93,9 +99,15 @@
 		A20000000000000000000016 /* CommanderTimerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CommanderTimerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A20000000000000000000017 /* CommanderTimerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CommanderTimerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A20000000000000000000018 /* AppPersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPersistenceTests.swift; sourceTree = "<group>"; };
-		A20000000000000000000019 /* GameStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameStoreTests.swift; sourceTree = "<group>"; };
+		A20000000000000000000019 /* GameStoreTestHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameStoreTestHelpers.swift; sourceTree = "<group>"; };
 		A2000000000000000000001A /* CommanderTimerUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderTimerUITests.swift; sourceTree = "<group>"; };
-		A2000000000000000000001B /* ViewModelInjectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModelInjectionTests.swift; sourceTree = "<group>"; };
+		A2000000000000000000002E /* GameStoreGameplayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameStoreGameplayTests.swift; sourceTree = "<group>"; };
+		A2000000000000000000002F /* GameStoreModesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameStoreModesTests.swift; sourceTree = "<group>"; };
+		A20000000000000000000030 /* GameStorePersistenceCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameStorePersistenceCoordinatorTests.swift; sourceTree = "<group>"; };
+		A20000000000000000000031 /* GameStoreFormattingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameStoreFormattingTests.swift; sourceTree = "<group>"; };
+		A20000000000000000000032 /* CardSearchViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardSearchViewModelTests.swift; sourceTree = "<group>"; };
+		A20000000000000000000033 /* ModesViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModesViewModelTests.swift; sourceTree = "<group>"; };
+		A20000000000000000000034 /* ScryfallServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScryfallServiceTests.swift; sourceTree = "<group>"; };
 		A2000000000000000000001C /* BattlefieldTileViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattlefieldTileViews.swift; sourceTree = "<group>"; };
 		A2000000000000000000001D /* BattlefieldCenterHubViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattlefieldCenterHubViews.swift; sourceTree = "<group>"; };
 		A2000000000000000000001E /* PlayerDetailViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerDetailViews.swift; sourceTree = "<group>"; };
@@ -290,8 +302,14 @@
 			isa = PBXGroup;
 			children = (
 				A20000000000000000000018 /* AppPersistenceTests.swift */,
-				A20000000000000000000019 /* GameStoreTests.swift */,
-				A2000000000000000000001B /* ViewModelInjectionTests.swift */,
+				A20000000000000000000019 /* GameStoreTestHelpers.swift */,
+				A2000000000000000000002E /* GameStoreGameplayTests.swift */,
+				A2000000000000000000002F /* GameStoreModesTests.swift */,
+				A20000000000000000000030 /* GameStorePersistenceCoordinatorTests.swift */,
+				A20000000000000000000031 /* GameStoreFormattingTests.swift */,
+				A20000000000000000000032 /* CardSearchViewModelTests.swift */,
+				A20000000000000000000033 /* ModesViewModelTests.swift */,
+				A20000000000000000000034 /* ScryfallServiceTests.swift */,
 			);
 			path = CommanderTimerTests;
 			sourceTree = "<group>";
@@ -478,8 +496,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000000000000000000016 /* AppPersistenceTests.swift in Sources */,
-				A10000000000000000000017 /* GameStoreTests.swift in Sources */,
-				A10000000000000000000019 /* ViewModelInjectionTests.swift in Sources */,
+				A10000000000000000000017 /* GameStoreTestHelpers.swift in Sources */,
+				A1000000000000000000002C /* GameStoreGameplayTests.swift in Sources */,
+				A1000000000000000000002D /* GameStoreModesTests.swift in Sources */,
+				A1000000000000000000002E /* GameStorePersistenceCoordinatorTests.swift in Sources */,
+				A1000000000000000000002F /* GameStoreFormattingTests.swift in Sources */,
+				A10000000000000000000030 /* CardSearchViewModelTests.swift in Sources */,
+				A10000000000000000000031 /* ModesViewModelTests.swift in Sources */,
+				A10000000000000000000032 /* ScryfallServiceTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
