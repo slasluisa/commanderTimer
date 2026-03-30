@@ -1,6 +1,8 @@
 import Foundation
 import UIKit
 
+// MARK: - GameStore Persistence
+
 @MainActor
 extension GameStore {
     func archiveCurrentGame() {
@@ -167,6 +169,8 @@ extension GameStore {
     }
 }
 
+// MARK: - ClockController
+
 @MainActor
 final class ClockController {
     unowned let store: GameStore
@@ -302,6 +306,8 @@ final class ClockController {
         }
     }
 }
+
+// MARK: - PersistenceCoordinator
 
 @MainActor
 final class PersistenceCoordinator {

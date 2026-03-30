@@ -1,5 +1,7 @@
 import Foundation
 
+// MARK: - Scryfall Models
+
 struct ScryfallCard: Decodable, Identifiable, Hashable {
     let id: String
     let name: String
@@ -78,6 +80,8 @@ private struct ScryfallListResponse: Decodable {
     let data: [ScryfallCard]
 }
 
+// MARK: - Scryfall Errors
+
 enum ScryfallServiceError: LocalizedError {
     case invalidURL
     case invalidResponse
@@ -125,6 +129,8 @@ protocol CardSearching: Sendable {
     func printings(for uriString: String) async throws -> [ScryfallCard]
     func namedCard(exact: String) async throws -> ScryfallCard
 }
+
+// MARK: - Scryfall Service
 
 actor ScryfallService {
     static let shared = ScryfallService()
@@ -426,5 +432,7 @@ actor ScryfallService {
         )
     }
 }
+
+// MARK: - CardSearching
 
 extension ScryfallService: CardSearching {}

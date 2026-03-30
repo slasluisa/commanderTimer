@@ -1,5 +1,7 @@
 import Foundation
 
+// MARK: - GameStore Formatting
+
 extension GameStore {
     func formattedDuration(_ interval: TimeInterval) -> String {
         let totalSeconds = max(0, Int(interval))

@@ -1,6 +1,8 @@
 import Foundation
 import UIKit
 
+// MARK: - GameStore Gameplay
+
 @MainActor
 extension GameStore {
     func startGame() {

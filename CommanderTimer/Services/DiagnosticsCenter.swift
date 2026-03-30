@@ -1,5 +1,7 @@
 import Foundation
 
+// MARK: - Diagnostics Models
+
 private struct DiagnosticsEnvelope: Codable {
     let version: Int
     let events: [DiagnosticEvent]
@@ -20,6 +22,8 @@ struct DiagnosticEvent: Codable, Identifiable {
         self.metadata = metadata
     }
 }
+
+// MARK: - DiagnosticsCenter
 
 @MainActor
 final class DiagnosticsCenter {

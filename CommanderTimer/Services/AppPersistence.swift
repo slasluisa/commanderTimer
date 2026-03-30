@@ -1,5 +1,7 @@
 import Foundation
 
+// MARK: - Persistence Models
+
 struct PersistenceLoadResult {
     var state: AppState
     var history: [CompletedGame]
@@ -11,6 +13,8 @@ private struct PersistedEnvelope<T: Codable>: Codable {
     let payload: T
 }
 
+// MARK: - Persistence Errors
+
 enum AppPersistenceError: LocalizedError {
     case directoryUnavailable
 
@@ -21,6 +25,8 @@ enum AppPersistenceError: LocalizedError {
         }
     }
 }
+
+// MARK: - AppPersistence
 
 @MainActor
 final class AppPersistence {

@@ -1,5 +1,7 @@
 import Foundation
 
+// MARK: - GameStore Modes
+
 @MainActor
 extension GameStore {
     func highRoll() {
@@ -34,6 +36,8 @@ extension GameStore {
         modeStore.replaceBountyDeck(with: cards)
     }
 }
+
+// MARK: - ModeStore
 
 @MainActor
 final class ModeStore {

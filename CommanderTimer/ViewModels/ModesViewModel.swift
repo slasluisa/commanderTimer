@@ -1,5 +1,7 @@
 import Foundation
 
+// MARK: - ModesViewModel
+
 @MainActor
 final class ModesViewModel: ObservableObject {
     @Published private(set) var loadingKinds = Set<ModeKind>()

@@ -2,6 +2,8 @@ import Combine
 import Foundation
 import UIKit
 
+// MARK: - GameStore
+
 @MainActor
 final class GameStore: ObservableObject {
     @Published var state: AppState

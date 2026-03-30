@@ -2,6 +2,8 @@ import AVFoundation
 import SwiftUI
 import UIKit
 
+// MARK: - HapticsProviding
+
 @MainActor
 protocol HapticsProviding {
     func light()
@@ -13,11 +15,15 @@ protocol HapticsProviding {
     func error()
 }
 
+// MARK: - SoundPlaying
+
 @MainActor
 protocol SoundPlaying: AnyObject {
     var isEnabled: Bool { get set }
     func play(_ name: String)
 }
+
+// MARK: - Haptics
 
 @MainActor
 enum Haptics {
@@ -50,6 +56,8 @@ enum Haptics {
     }
 }
 
+// MARK: - LiveHapticsProvider
+
 @MainActor
 final class LiveHapticsProvider: HapticsProviding {
     static let shared = LiveHapticsProvider()
@@ -62,6 +70,8 @@ final class LiveHapticsProvider: HapticsProviding {
     func warning() { Haptics.warning() }
     func error() { Haptics.error() }
 }
+
+// MARK: - SoundManager
 
 @MainActor
 final class SoundManager {
@@ -161,6 +171,8 @@ final class SoundManager {
         return buffer
     }
 }
+
+// MARK: - LiveSoundPlayer
 
 @MainActor
 final class LiveSoundPlayer: SoundPlaying {

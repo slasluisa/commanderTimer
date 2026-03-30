@@ -22,7 +22,7 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 
 - [x] Pay down the existing formatting/style backlog so `scripts/check-quality.sh` can become a blocking check instead of an advisory one.
 - [x] Add a second static quality layer for rules that formatting alone does not catch, such as max file size, max type size, and forbidden direct `AppState` mutation from views.
-- [ ] Standardize sectioning and organization patterns for Swift files so larger files read consistently.
+- [x] Standardize sectioning and organization patterns for Swift files so larger files read consistently.
 - [x] Define a "new code quality bar" for feature work: tests required, accessibility IDs where relevant, docs updated when architecture changes, and no new style drift.
 - [ ] Add a light naming/style guide for views, stores, rule types, and support helpers.
 - [x] Replace ad hoc conventions with enforceable scripts where practical.

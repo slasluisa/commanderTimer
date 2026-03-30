@@ -1,5 +1,7 @@
 import Foundation
 
+// MARK: - CardSearchViewModel
+
 @MainActor
 final class CardSearchViewModel: ObservableObject {
     @Published var searchText = "" {

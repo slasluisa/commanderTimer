@@ -1,8 +1,12 @@
 import Foundation
 
+// MARK: - DateProviding
+
 protocol DateProviding {
     func now() -> Date
 }
+
+// MARK: - Randomizing
 
 protocol Randomizing {
     func int(in range: ClosedRange<Int>) -> Int
@@ -10,11 +14,15 @@ protocol Randomizing {
     func element<T>(from values: [T]) -> T?
 }
 
+// MARK: - SystemDateProvider
+
 struct SystemDateProvider: DateProviding {
     func now() -> Date {
         Date()
     }
 }
+
+// MARK: - SystemRandomizer
 
 struct SystemRandomizer: Randomizing {
     func int(in range: ClosedRange<Int>) -> Int {

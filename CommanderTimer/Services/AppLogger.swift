@@ -1,5 +1,7 @@
 import OSLog
 
+// MARK: - AppLogger
+
 enum AppLogger {
     private static let subsystem = Bundle.main.bundleIdentifier ?? "CommanderTimer"
 
