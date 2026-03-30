@@ -197,34 +197,6 @@ struct BattlefieldTile: View {
                 )
                 .padding(geometry.size.width * 0.06)
 
-                // Header: name + LIVE badge
-                HStack(alignment: .center) {
-                    Text(player.name)
-                        .font(Font.georgia(14, bold: true))
-                        .foregroundStyle(Arcane.cream)
-                        .lineLimit(1)
-                    Spacer()
-                    if isActive && isGameStarted {
-                        LiveBadge()
-                    } else if isActive && !isGameStarted {
-                        Text("FIRST")
-                            .font(.system(size: 9, weight: .black))
-                            .foregroundStyle(Arcane.relicGold)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 5)
-                            .background(
-                                Arcane.relicGold.opacity(0.15),
-                                in: RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                    .stroke(Arcane.relicGold.opacity(0.3), lineWidth: 1)
-                            )
-                    }
-                }
-                .padding(14)
-                .rotationEffect(.degrees(edge.rotation))
-
                 // Life delta indicator
                 if showDelta {
                     Text(lifeDelta > 0 ? "+\(lifeDelta)" : "\(lifeDelta)")
@@ -488,6 +460,31 @@ struct RotatedLifeFace: View {
     var body: some View {
         VStack(spacing: 4) {
             Spacer()
+
+            // Player name + badge
+            HStack(alignment: .center) {
+                Text(player.name)
+                    .font(Font.georgia(14, bold: true))
+                    .foregroundStyle(Arcane.cream)
+                    .lineLimit(1)
+                if isActive && isGameStarted {
+                    LiveBadge()
+                } else if isActive && !isGameStarted {
+                    Text("FIRST")
+                        .font(.system(size: 9, weight: .black))
+                        .foregroundStyle(Arcane.relicGold)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 5)
+                        .background(
+                            Arcane.relicGold.opacity(0.15),
+                            in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                .stroke(Arcane.relicGold.opacity(0.3), lineWidth: 1)
+                        )
+                }
+            }
 
             // Clock timer above life total
             if isGameStarted && store.state.chessClock.isEnabled {
