@@ -162,6 +162,41 @@ final class GameStore: ObservableObject {
         SoundManager.shared.play("tap")
     }
 
+    private func checkElimination(for playerID: UUID) {
+        guard let player = state.players.first(where: { $0.id == playerID }),
+              !player.isEliminated else { return }
+
+        var reason: String?
+
+        // Zero life
+        if state.settings.autoEliminateOnZeroLife && player.life <= 0 {
+            reason = "\(player.name) eliminated (life ≤ 0)"
+        }
+
+        // Poison
+        if reason == nil {
+            let poison = player.counters.first(where: { $0.name == "Poison" })?.value ?? 0
+            if poison >= state.settings.poisonThreshold {
+                reason = "\(player.name) eliminated (\(poison) poison)"
+            }
+        }
+
+        // Commander damage from any single source
+        if reason == nil {
+            for entry in player.incomingCommanderDamage {
+                if entry.amount >= state.settings.commanderDamageThreshold {
+                    reason = "\(player.name) eliminated (\(entry.amount) commander damage from \(entry.sourcePlayerName))"
+                    break
+                }
+            }
+        }
+
+        if let reason {
+            toggleElimination(for: playerID)
+            log(reason)
+        }
+    }
+
     private func snapshotPlayer(_ playerID: UUID) {
         guard let player = state.players.first(where: { $0.id == playerID }) else { return }
         lastSnapshot = UndoSnapshot(playerID: playerID, player: player)
@@ -211,6 +246,7 @@ final class GameStore: ObservableObject {
             Haptics.light()
             SoundManager.shared.play("tap")
         }
+        checkElimination(for: playerID)
     }
 
     func setLife(for playerID: UUID, to value: Int) {
@@ -222,6 +258,7 @@ final class GameStore: ObservableObject {
         log("\(playerName(playerID)) life set \(oldLife) → \(value)")
         Haptics.medium()
         SoundManager.shared.play("thud")
+        checkElimination(for: playerID)
     }
 
     func renamePlayer(_ playerID: UUID, to name: String) {
@@ -278,6 +315,7 @@ final class GameStore: ObservableObject {
             guard let index = player.counters.firstIndex(where: { $0.id == counterID }) else { return }
             player.counters[index].value = value
         }
+        checkElimination(for: playerID)
     }
 
     func castCommander(for playerID: UUID) {
@@ -327,6 +365,7 @@ final class GameStore: ObservableObject {
         if amount > 0 {
             log("\(playerName(targetID)) took \(amount) commander damage from \(source.name) (\(slot.title))")
         }
+        checkElimination(for: targetID)
     }
 
     func resetCommanderDamage(for targetID: UUID) {

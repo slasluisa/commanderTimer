@@ -638,6 +638,8 @@ private struct SettingsView: View {
     @State private var startingLife: Double = 40
     @State private var defaultPlayers: Double = 4
     @State private var defaultChessMinutes: Double = 20
+    @State private var poisonThreshold: Double = 10
+    @State private var commanderDamageThreshold: Double = 21
 
     var body: some View {
         ScrollView {
@@ -676,6 +678,37 @@ private struct SettingsView: View {
                     }
                 }
 
+                SectionCard(title: "Elimination Rules", subtitle: "Auto-eliminate when thresholds are reached") {
+                    VStack(spacing: 14) {
+                        Toggle("Eliminate at 0 life", isOn: Binding(
+                            get: { store.state.settings.autoEliminateOnZeroLife },
+                            set: { store.state.settings.autoEliminateOnZeroLife = $0 }
+                        ))
+                        .tint(Arcane.violet)
+                        .foregroundStyle(Arcane.cream)
+
+                        Divider().background(Color.white.opacity(0.08))
+
+                        arcaneSliderRow(
+                            label: "Poison threshold",
+                            value: "\(Int(poisonThreshold))",
+                            binding: $poisonThreshold,
+                            range: 1...20,
+                            step: 1
+                        )
+
+                        Divider().background(Color.white.opacity(0.08))
+
+                        arcaneSliderRow(
+                            label: "Commander damage threshold",
+                            value: "\(Int(commanderDamageThreshold))",
+                            binding: $commanderDamageThreshold,
+                            range: 1...40,
+                            step: 1
+                        )
+                    }
+                }
+
                 SectionCard(title: "Sound", subtitle: "Toggle sound effects on or off") {
                     Toggle("Sound effects", isOn: Binding(
                         get: { store.state.settings.soundEnabled },
@@ -691,6 +724,8 @@ private struct SettingsView: View {
                             store.setStartingLife(Int(startingLife))
                             store.state.settings.defaultPlayerCount = Int(defaultPlayers)
                             store.setChessMinutes(defaultChessMinutes)
+                            store.state.settings.poisonThreshold = Int(poisonThreshold)
+                            store.state.settings.commanderDamageThreshold = Int(commanderDamageThreshold)
                         }
                         .buttonStyle(ArcaneButtonStyle())
 
@@ -730,6 +765,8 @@ private struct SettingsView: View {
             startingLife = Double(store.state.settings.startingLife)
             defaultPlayers = Double(store.state.settings.defaultPlayerCount)
             defaultChessMinutes = store.state.settings.defaultChessMinutes
+            poisonThreshold = Double(store.state.settings.poisonThreshold)
+            commanderDamageThreshold = Double(store.state.settings.commanderDamageThreshold)
         }
     }
 
