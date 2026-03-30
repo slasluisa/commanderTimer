@@ -132,7 +132,7 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 
 - [x] Keep `docs/architecture-rules.md`, `docs/project-structure.md`, and `docs/testing-coverage.md` synchronized with the code after structural changes.
 - [x] Add per-feature docs for gameplay flows, state transitions, and persistence impact where needed.
-- [ ] Add a short changelog or release-notes discipline for major behavior changes.
+- [x] Add a short changelog or release-notes discipline for major behavior changes.
 - [x] Tighten the PR checklist so each meaningful change states what changed, how it was tested, which invariants it touches, and which docs changed.
 - [x] Review all existing docs for drift and either update or delete stale ones.
 
@@ -140,7 +140,7 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 
 - [x] Docs describe the current codebase, not a past version of it.
 - [ ] Reviewers can understand design intent and test scope quickly.
-- [ ] Major behavior changes are easy to audit.
+- [x] Major behavior changes are easy to audit.
 
 ## A+ Acceptance Criteria
 

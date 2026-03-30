@@ -11,6 +11,7 @@
 - [ ] Review diagnostics/logging impact for new failure paths.
 - [ ] Confirm docs are up to date for structure, state, and workflows.
 - [ ] Confirm `docs/feature-flows.md` still matches any gameplay, persistence, or async flow changes.
+- [ ] Update `CHANGELOG.md` for any notable behavior, migration, or release-process changes.
 - [ ] Smoke test launch, reset game, player editing, card search, and mode loading.
 
 ## If Persistence Changed
