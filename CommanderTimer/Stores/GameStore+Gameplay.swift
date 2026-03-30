@@ -29,55 +29,55 @@ extension GameStore {
         playerStore.setPlayerCount(newCount)
     }
 
-    func adjustLife(for playerID: UUID, by delta: Int) {
+    func adjustLife(for playerID: PlayerID, by delta: Int) {
         playerStore.adjustLife(for: playerID, by: delta)
     }
 
-    func setLife(for playerID: UUID, to value: Int) {
+    func setLife(for playerID: PlayerID, to value: Int) {
         playerStore.setLife(for: playerID, to: value)
     }
 
-    func renamePlayer(_ playerID: UUID, to name: String) {
+    func renamePlayer(_ playerID: PlayerID, to name: String) {
         playerStore.renamePlayer(playerID, to: name)
     }
 
-    func toggleElimination(for playerID: UUID) {
+    func toggleElimination(for playerID: PlayerID) {
         playerStore.toggleElimination(for: playerID)
     }
 
-    func setCommanderNames(for playerID: UUID, primary: String, partner: String) {
+    func setCommanderNames(for playerID: PlayerID, primary: String, partner: String) {
         playerStore.setCommanderNames(for: playerID, primary: primary, partner: partner)
     }
 
-    func setTheme(for playerID: UUID, theme: PlayerTheme) {
+    func setTheme(for playerID: PlayerID, theme: PlayerTheme) {
         playerStore.setTheme(for: playerID, theme: theme)
     }
 
-    func setMessages(for playerID: UUID, victory: String, defeat: String) {
+    func setMessages(for playerID: PlayerID, victory: String, defeat: String) {
         playerStore.setMessages(for: playerID, victory: victory, defeat: defeat)
     }
 
-    func setCounter(for playerID: UUID, counterID: UUID, value: Int) {
+    func setCounter(for playerID: PlayerID, counterID: UUID, value: Int) {
         playerStore.setCounter(for: playerID, counterID: counterID, value: value)
     }
 
-    func castCommander(for playerID: UUID) {
+    func castCommander(for playerID: PlayerID) {
         playerStore.castCommander(for: playerID)
     }
 
-    func addCustomCounter(for playerID: UUID, name: String) {
+    func addCustomCounter(for playerID: PlayerID, name: String) {
         playerStore.addCustomCounter(for: playerID, name: name)
     }
 
-    func removeCounter(for playerID: UUID, counterID: UUID) {
+    func removeCounter(for playerID: PlayerID, counterID: UUID) {
         playerStore.removeCounter(for: playerID, counterID: counterID)
     }
 
-    func setCommanderDamage(targetID: UUID, sourceID: UUID, slot: CommanderSlot, amount: Int) {
+    func setCommanderDamage(targetID: PlayerID, sourceID: PlayerID, slot: CommanderSlot, amount: Int) {
         playerStore.setCommanderDamage(targetID: targetID, sourceID: sourceID, slot: slot, amount: amount)
     }
 
-    func resetCommanderDamage(for targetID: UUID) {
+    func resetCommanderDamage(for targetID: PlayerID) {
         playerStore.resetCommanderDamage(for: targetID)
     }
 
@@ -93,11 +93,11 @@ extension GameStore {
         playerStore.setSoundEnabled(enabled)
     }
 
-    func setMonarch(_ playerID: UUID?) {
+    func setMonarch(_ playerID: PlayerID?) {
         playerStore.setMonarch(playerID)
     }
 
-    func setInitiative(_ playerID: UUID?) {
+    func setInitiative(_ playerID: PlayerID?) {
         playerStore.setInitiative(playerID)
     }
 
@@ -309,7 +309,7 @@ final class PlayerStore {
         store.validateStateSnapshot(context: "set player count")
     }
 
-    func adjustLife(for playerID: UUID, by delta: Int) {
+    func adjustLife(for playerID: PlayerID, by delta: Int) {
         store.snapshotPlayer(playerID)
         store.updatePlayer(playerID) { player in
             player.life += delta
@@ -325,7 +325,7 @@ final class PlayerStore {
         store.checkElimination(for: playerID)
     }
 
-    func setLife(for playerID: UUID, to value: Int) {
+    func setLife(for playerID: PlayerID, to value: Int) {
         store.snapshotPlayer(playerID)
         let oldLife = store.state.players.first(where: { $0.id == playerID })?.life ?? 0
         store.updatePlayer(playerID) { player in
@@ -336,14 +336,14 @@ final class PlayerStore {
         store.checkElimination(for: playerID)
     }
 
-    func renamePlayer(_ playerID: UUID, to name: String) {
+    func renamePlayer(_ playerID: PlayerID, to name: String) {
         store.updatePlayer(playerID) { player in
             player.name = name.isEmpty ? "Player \(player.seat)" : name
         }
         store.refreshCommanderDamageNames()
     }
 
-    func toggleElimination(for playerID: UUID) {
+    func toggleElimination(for playerID: PlayerID) {
         store.updatePlayer(playerID) { player in
             player.isEliminated.toggle()
         }
@@ -369,14 +369,14 @@ final class PlayerStore {
         store.validateStateSnapshot(context: "toggle elimination")
     }
 
-    func setCommanderNames(for playerID: UUID, primary: String, partner: String) {
+    func setCommanderNames(for playerID: PlayerID, primary: String, partner: String) {
         store.updatePlayer(playerID) { player in
             player.primaryCommanderName = primary
             player.partnerCommanderName = partner
         }
     }
 
-    func setTheme(for playerID: UUID, theme: PlayerTheme) {
+    func setTheme(for playerID: PlayerID, theme: PlayerTheme) {
         let oldAssetID = store.state.players.first(where: { $0.id == playerID })?.theme.imageAssetID
         store.updatePlayer(playerID) { player in
             player.theme = theme
@@ -386,14 +386,14 @@ final class PlayerStore {
         }
     }
 
-    func setMessages(for playerID: UUID, victory: String, defeat: String) {
+    func setMessages(for playerID: PlayerID, victory: String, defeat: String) {
         store.updatePlayer(playerID) { player in
             player.victoryMessage = victory
             player.defeatMessage = defeat
         }
     }
 
-    func setCounter(for playerID: UUID, counterID: UUID, value: Int) {
+    func setCounter(for playerID: PlayerID, counterID: UUID, value: Int) {
         store.snapshotPlayer(playerID)
         store.updatePlayer(playerID) { player in
             guard let index = player.counters.firstIndex(where: { $0.id == counterID }) else { return }
@@ -402,7 +402,7 @@ final class PlayerStore {
         store.checkElimination(for: playerID)
     }
 
-    func castCommander(for playerID: UUID) {
+    func castCommander(for playerID: PlayerID) {
         store.updatePlayer(playerID) { player in
             if let index = player.counters.firstIndex(where: { $0.name == "Commander Tax" }) {
                 player.counters[index].value += 2
@@ -414,14 +414,14 @@ final class PlayerStore {
         store.playFeedback(.tap)
     }
 
-    func addCustomCounter(for playerID: UUID, name: String) {
+    func addCustomCounter(for playerID: PlayerID, name: String) {
         guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         store.updatePlayer(playerID) { player in
             player.counters.append(CounterValue(name: name, value: 0, isBuiltIn: false))
         }
     }
 
-    func removeCounter(for playerID: UUID, counterID: UUID) {
+    func removeCounter(for playerID: PlayerID, counterID: UUID) {
         store.updatePlayer(playerID) { player in
             guard let index = player.counters.firstIndex(where: { $0.id == counterID }) else { return }
             if player.counters[index].isBuiltIn {
@@ -432,7 +432,7 @@ final class PlayerStore {
         }
     }
 
-    func setCommanderDamage(targetID: UUID, sourceID: UUID, slot: CommanderSlot, amount: Int) {
+    func setCommanderDamage(targetID: PlayerID, sourceID: PlayerID, slot: CommanderSlot, amount: Int) {
         guard let source = store.state.players.first(where: { $0.id == sourceID }) else { return }
         store.snapshotPlayer(targetID)
         store.updatePlayer(targetID) { target in
@@ -458,7 +458,7 @@ final class PlayerStore {
         store.checkElimination(for: targetID)
     }
 
-    func resetCommanderDamage(for targetID: UUID) {
+    func resetCommanderDamage(for targetID: PlayerID) {
         store.snapshotPlayer(targetID)
         store.updatePlayer(targetID) { target in
             let restoredLife = target.incomingCommanderDamage.reduce(0) { $0 + $1.amount }
@@ -472,12 +472,12 @@ final class PlayerStore {
         store.soundPlayer.isEnabled = enabled
     }
 
-    func setMonarch(_ playerID: UUID?) {
+    func setMonarch(_ playerID: PlayerID?) {
         store.state.tokens.monarchID = store.state.tokens.monarchID == playerID ? nil : playerID
         store.playFeedback(.tap)
     }
 
-    func setInitiative(_ playerID: UUID?) {
+    func setInitiative(_ playerID: PlayerID?) {
         store.state.tokens.initiativeID = store.state.tokens.initiativeID == playerID ? nil : playerID
         store.playFeedback(.tap)
     }
@@ -508,7 +508,7 @@ final class PlayerStore {
 
 @MainActor
 private extension GameStore {
-    func updatePlayer(_ playerID: UUID, mutate: (inout PlayerState) -> Void) {
+    func updatePlayer(_ playerID: PlayerID, mutate: (inout PlayerState) -> Void) {
         guard let index = state.players.firstIndex(where: { $0.id == playerID }) else { return }
         mutate(&state.players[index])
     }
@@ -560,15 +560,15 @@ private extension GameStore {
         state.gameLog = Array(state.gameLog.prefix(200))
     }
 
-    func playerName(_ id: UUID) -> String {
+    func playerName(_ id: PlayerID) -> String {
         state.players.first(where: { $0.id == id })?.name ?? "Unknown"
     }
 
-    func nextAlivePlayerID(after currentID: UUID) -> UUID? {
+    func nextAlivePlayerID(after currentID: PlayerID) -> PlayerID? {
         TurnRules.nextAlivePlayerID(players: state.players, after: currentID)
     }
 
-    func checkElimination(for playerID: UUID) {
+    func checkElimination(for playerID: PlayerID) {
         guard let player = state.players.first(where: { $0.id == playerID }),
             !player.isEliminated
         else { return }
@@ -579,7 +579,7 @@ private extension GameStore {
         }
     }
 
-    func snapshotPlayer(_ playerID: UUID) {
+    func snapshotPlayer(_ playerID: PlayerID) {
         guard let player = state.players.first(where: { $0.id == playerID }) else { return }
         lastSnapshot = UndoSnapshot(playerID: playerID, player: player)
         canUndo = true

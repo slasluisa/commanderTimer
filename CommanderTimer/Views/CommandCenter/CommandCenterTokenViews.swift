@@ -7,8 +7,8 @@ struct CommandCenterTokenAssignmentSection: View {
     let label: String
     let tint: Color
     let players: [PlayerState]
-    let currentID: UUID?
-    let onSelect: (UUID) -> Void
+    let currentID: PlayerID?
+    let onSelect: (PlayerID) -> Void
 
     private var alivePlayers: [PlayerState] {
         players.filter { !$0.isEliminated }

@@ -1,9 +1,45 @@
 import Foundation
 
+// MARK: - Typed IDs
+
+struct PlayerID: Hashable, Codable, CustomStringConvertible {
+    let rawValue: UUID
+
+    init() { self.rawValue = UUID() }
+    init(_ rawValue: UUID) { self.rawValue = rawValue }
+
+    init(from decoder: Decoder) throws {
+        rawValue = try UUID(from: decoder)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        try rawValue.encode(to: encoder)
+    }
+
+    var description: String { rawValue.uuidString }
+}
+
+struct GameID: Hashable, Codable, CustomStringConvertible {
+    let rawValue: UUID
+
+    init() { self.rawValue = UUID() }
+    init(_ rawValue: UUID) { self.rawValue = rawValue }
+
+    init(from decoder: Decoder) throws {
+        rawValue = try UUID(from: decoder)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        try rawValue.encode(to: encoder)
+    }
+
+    var description: String { rawValue.uuidString }
+}
+
 // MARK: - Game History
 
 struct CompletedGame: Codable, Identifiable {
-    let id: UUID
+    let id: GameID
     let date: Date
     let duration: TimeInterval
     let turnCount: Int
@@ -11,7 +47,7 @@ struct CompletedGame: Codable, Identifiable {
     let winnerName: String?
 
     init(date: Date = .now, duration: TimeInterval, turnCount: Int, players: [CompletedPlayer], winnerName: String?) {
-        self.id = UUID()
+        self.id = GameID()
         self.date = date
         self.duration = duration
         self.turnCount = turnCount
@@ -36,8 +72,8 @@ enum DayNightState: String, Codable {
 }
 
 struct GameTokens: Codable {
-    var monarchID: UUID?
-    var initiativeID: UUID?
+    var monarchID: PlayerID?
+    var initiativeID: PlayerID?
     var dayNight: DayNightState
 
     static let empty = GameTokens(monarchID: nil, initiativeID: nil, dayNight: .none)
@@ -45,7 +81,7 @@ struct GameTokens: Codable {
 
 struct AppState: Codable {
     var players: [PlayerState]
-    var activePlayerID: UUID?
+    var activePlayerID: PlayerID?
     var isGameStarted: Bool
     var turnNumber: Int
     var turnStartedAt: Date
@@ -59,7 +95,7 @@ struct AppState: Codable {
     var settings: AppSettings
 
     init(
-        players: [PlayerState], activePlayerID: UUID?, isGameStarted: Bool, turnNumber: Int, turnStartedAt: Date,
+        players: [PlayerState], activePlayerID: PlayerID?, isGameStarted: Bool, turnNumber: Int, turnStartedAt: Date,
         gameClock: StopwatchState, chessClock: ChessClockState, turnMetrics: [PlayerTurnMetric],
         toolHistory: [ToolHistoryEntry], gameLog: [GameLogEntry], modes: ModeDeckState, tokens: GameTokens,
         settings: AppSettings
@@ -82,7 +118,7 @@ struct AppState: Codable {
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         players = try container.decode([PlayerState].self, forKey: .players)
-        activePlayerID = try container.decodeIfPresent(UUID.self, forKey: .activePlayerID)
+        activePlayerID = try container.decodeIfPresent(PlayerID.self, forKey: .activePlayerID)
         isGameStarted = try container.decode(Bool.self, forKey: .isGameStarted)
         turnNumber = try container.decode(Int.self, forKey: .turnNumber)
         turnStartedAt = try container.decode(Date.self, forKey: .turnStartedAt)
@@ -98,7 +134,7 @@ struct AppState: Codable {
 
     static func fresh(
         settings: AppSettings = .defaultSettings,
-        chooseFirstPlayer: ([PlayerState]) -> UUID? = { $0.randomElement()?.id }
+        chooseFirstPlayer: ([PlayerState]) -> PlayerID? = { $0.randomElement()?.id }
     ) -> AppState {
         let players = (0..<settings.defaultPlayerCount).map {
             PlayerState.fresh(index: $0, startingLife: settings.startingLife)
@@ -192,7 +228,7 @@ struct ChessClockState: Codable {
     var isEnabled: Bool
     var isRunning: Bool
     var minutesPerPlayer: Double
-    var activePlayerID: UUID?
+    var activePlayerID: PlayerID?
     var runningSince: Date?
     var banks: [PlayerBank]
 
@@ -209,18 +245,18 @@ struct ChessClockState: Codable {
 }
 
 struct PlayerBank: Codable, Identifiable {
-    var id: UUID { playerID }
-    let playerID: UUID
+    var id: PlayerID { playerID }
+    let playerID: PlayerID
     var secondsRemaining: TimeInterval
 }
 
 struct PlayerTurnMetric: Codable, Identifiable {
-    var id: UUID { playerID }
-    let playerID: UUID
+    var id: PlayerID { playerID }
+    let playerID: PlayerID
     var turnsTaken: Int
     var totalActiveSeconds: TimeInterval
 
-    init(playerID: UUID, turnsTaken: Int = 0, totalActiveSeconds: TimeInterval = 0) {
+    init(playerID: PlayerID, turnsTaken: Int = 0, totalActiveSeconds: TimeInterval = 0) {
         self.playerID = playerID
         self.turnsTaken = turnsTaken
         self.totalActiveSeconds = totalActiveSeconds
@@ -254,7 +290,7 @@ struct ToolHistoryEntry: Codable, Identifiable {
 }
 
 struct PlayerState: Codable, Identifiable, Hashable {
-    let id: UUID
+    let id: PlayerID
     var seat: Int
     var name: String
     var life: Int
@@ -269,7 +305,7 @@ struct PlayerState: Codable, Identifiable, Hashable {
 
     static func fresh(index: Int, startingLife: Int) -> PlayerState {
         PlayerState(
-            id: UUID(),
+            id: PlayerID(),
             seat: index + 1,
             name: "Player \(index + 1)",
             life: startingLife,
@@ -371,12 +407,12 @@ struct CounterValue: Codable, Identifiable, Hashable {
 
 struct CommanderDamageEntry: Codable, Identifiable, Hashable {
     let id: UUID
-    let sourcePlayerID: UUID
+    let sourcePlayerID: PlayerID
     var sourcePlayerName: String
     var slot: CommanderSlot
     var amount: Int
 
-    init(sourcePlayerID: UUID, sourcePlayerName: String, slot: CommanderSlot, amount: Int = 0) {
+    init(sourcePlayerID: PlayerID, sourcePlayerName: String, slot: CommanderSlot, amount: Int = 0) {
         self.id = UUID()
         self.sourcePlayerID = sourcePlayerID
         self.sourcePlayerName = sourcePlayerName
@@ -505,7 +541,7 @@ enum EliminationRules {
 }
 
 enum TurnRules {
-    static func nextAlivePlayerID(players: [PlayerState], after currentID: UUID) -> UUID? {
+    static func nextAlivePlayerID(players: [PlayerState], after currentID: PlayerID) -> PlayerID? {
         guard let currentIndex = players.firstIndex(where: { $0.id == currentID }) else {
             return players.first(where: { !$0.isEliminated })?.id
         }

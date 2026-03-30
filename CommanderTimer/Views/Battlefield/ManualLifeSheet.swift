@@ -6,7 +6,7 @@ struct ManualLifeSheet: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var store: GameStore
 
-    let playerID: UUID
+    let playerID: PlayerID
     @State private var value = ""
 
     var body: some View {

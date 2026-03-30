@@ -5,7 +5,7 @@ struct PlayerDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var store: GameStore
 
-    let playerID: UUID
+    let playerID: PlayerID
 
     @State private var name = ""
     @State private var primaryCommander = ""
@@ -58,7 +58,7 @@ struct PlayerDetailSheet: View {
                             Button("Save") {
                                 completedFlow = true
                                 DiagnosticsCenter.shared.completeFlow(
-                                    "player_detail", metadata: ["action": "save", "playerID": playerID.uuidString])
+                                    "player_detail", metadata: ["action": "save", "playerID": playerID.rawValue.uuidString])
                                 save()
                                 dismiss()
                             }
@@ -68,7 +68,7 @@ struct PlayerDetailSheet: View {
                     }
                     .task {
                         completedFlow = false
-                        DiagnosticsCenter.shared.beginFlow("player_detail", metadata: ["playerID": playerID.uuidString])
+                        DiagnosticsCenter.shared.beginFlow("player_detail", metadata: ["playerID": playerID.rawValue.uuidString])
                         load(player)
                     }
                     .onChange(of: pickerItem) { _, newValue in
@@ -86,21 +86,21 @@ struct PlayerDetailSheet: View {
                                 }
 
                                 let previousAsset = unsavedSelectedImageAssetID()
-                                let assetID = try ThemeImageStore.shared.storeImageData(data, for: playerID)
+                                let assetID = try ThemeImageStore.shared.storeImageData(data, for: playerID.rawValue)
                                 selectedTheme.imageAssetID = assetID
                                 ThemeImageStore.shared.deleteImage(assetID: previousAsset)
                             } catch {
                                 imageErrorMessage = error.localizedDescription
                                 DiagnosticsCenter.shared.recordFailure(
                                     category: "player_image_import", message: error.localizedDescription,
-                                    metadata: ["playerID": playerID.uuidString])
+                                    metadata: ["playerID": playerID.rawValue.uuidString])
                             }
                         }
                     }
                     .onDisappear {
                         if !completedFlow {
                             DiagnosticsCenter.shared.abandonFlow(
-                                "player_detail", metadata: ["playerID": playerID.uuidString])
+                                "player_detail", metadata: ["playerID": playerID.rawValue.uuidString])
                         }
                         if selectedTheme.imageAssetID != player.theme.imageAssetID {
                             ThemeImageStore.shared.deleteImage(assetID: selectedTheme.imageAssetID)

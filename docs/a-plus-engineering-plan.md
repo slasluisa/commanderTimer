@@ -51,10 +51,10 @@ Concrete items to close every gap identified in the engineering scorecard.
 
 ## Type Safety (8.5 → 10)
 
-- [ ] Introduce a `PlayerID` newtype wrapper around `UUID` to prevent mixing player IDs with other UUIDs
-- [ ] Introduce a `GameID` newtype wrapper around `UUID`
-- [ ] Update `AppState`, `PlayerState`, `CompletedGame`, and store methods to use the typed IDs
-- [ ] Ensure `Codable` conformance is preserved (encode/decode as the underlying `UUID`)
+- [x] Introduce a `PlayerID` newtype wrapper around `UUID` to prevent mixing player IDs with other UUIDs
+- [x] Introduce a `GameID` newtype wrapper around `UUID`
+- [x] Update `AppState`, `PlayerState`, `CompletedGame`, and store methods to use the typed IDs
+- [x] Ensure `Codable` conformance is preserved (encode/decode as the underlying `UUID`)
 
 ---
 

@@ -18,7 +18,7 @@ final class GameStoreGameplayTests: GameStoreTestBase {
         var player = PlayerState.fresh(index: 0, startingLife: 40)
         player.incomingCommanderDamage = [
             CommanderDamageEntry(
-                sourcePlayerID: UUID(),
+                sourcePlayerID: PlayerID(),
                 sourcePlayerName: "Atraxa",
                 slot: .primary,
                 amount: 21
@@ -85,7 +85,7 @@ final class GameStoreGameplayTests: GameStoreTestBase {
         var players = (0..<3).map { PlayerState.fresh(index: $0, startingLife: 40) }
         players[0].isEliminated = true
 
-        let nextID = TurnRules.nextAlivePlayerID(players: players, after: UUID())
+        let nextID = TurnRules.nextAlivePlayerID(players: players, after: PlayerID())
 
         XCTAssertEqual(nextID, players[1].id)
     }
@@ -299,7 +299,7 @@ final class GameStoreGameplayTests: GameStoreTestBase {
             invariantFailureHandler: { reportedIssues.append($0) }
         )
 
-        store.state.activePlayerID = UUID()
+        store.state.activePlayerID = PlayerID()
 
         store.validateStateSnapshot(context: "test validation")
 
@@ -313,7 +313,7 @@ final class GameStoreGameplayTests: GameStoreTestBase {
             invariantFailureHandler: { reportedIssues.append($0) }
         )
 
-        store.state.chessClock.activePlayerID = UUID()
+        store.state.chessClock.activePlayerID = PlayerID()
 
         store.validateStateSnapshot(context: "clock validation")
 

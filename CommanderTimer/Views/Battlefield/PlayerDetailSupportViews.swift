@@ -4,7 +4,7 @@ import SwiftUI
 
 struct CommanderDamageEditor: View {
     @EnvironmentObject private var store: GameStore
-    let playerID: UUID
+    let playerID: PlayerID
 
     var body: some View {
         let attackers = store.state.players.filter { $0.id != playerID }
@@ -46,13 +46,13 @@ struct CommanderDamageEditor: View {
         }
     }
 
-    private func currentValue(from attackerID: UUID, slot: CommanderSlot) -> Int {
+    private func currentValue(from attackerID: PlayerID, slot: CommanderSlot) -> Int {
         guard let player = store.state.players.first(where: { $0.id == playerID }) else { return 0 }
         return player.incomingCommanderDamage.first(where: { $0.sourcePlayerID == attackerID && $0.slot == slot })?
             .amount ?? 0
     }
 
-    private func binding(attackerID: UUID, slot: CommanderSlot) -> Binding<Int> {
+    private func binding(attackerID: PlayerID, slot: CommanderSlot) -> Binding<Int> {
         Binding {
             currentValue(from: attackerID, slot: slot)
         } set: { newValue in

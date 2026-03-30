@@ -9,14 +9,14 @@ final class GameStore: ObservableObject {
     @Published var state: AppState
 
     var now: Date
-    @Published var rouletteHighlightID: UUID? = nil
+    @Published var rouletteHighlightID: PlayerID? = nil
     @Published var rouletteFinished = false
     @Published var canUndo = false
     @Published var gameHistory: [CompletedGame] = []
     @Published var persistenceRecoveryMessages: [String] = []
 
     struct UndoSnapshot {
-        let playerID: UUID
+        let playerID: PlayerID
         let player: PlayerState
     }
 
@@ -102,19 +102,19 @@ final class GameStore: ObservableObject {
         turnEngine.currentTurnElapsed(at: date)
     }
 
-    func totalTurnTime(for playerID: UUID) -> TimeInterval {
+    func totalTurnTime(for playerID: PlayerID) -> TimeInterval {
         state.turnMetrics.first(where: { $0.playerID == playerID })?.totalActiveSeconds ?? 0
     }
 
-    func turnsTaken(for playerID: UUID) -> Int {
+    func turnsTaken(for playerID: PlayerID) -> Int {
         state.turnMetrics.first(where: { $0.playerID == playerID })?.turnsTaken ?? 0
     }
 
-    func remainingClock(for playerID: UUID) -> TimeInterval {
+    func remainingClock(for playerID: PlayerID) -> TimeInterval {
         clockController.remainingClock(for: playerID, at: now)
     }
 
-    func remainingClock(for playerID: UUID, at date: Date) -> TimeInterval {
+    func remainingClock(for playerID: PlayerID, at date: Date) -> TimeInterval {
         clockController.remainingClock(for: playerID, at: date)
     }
 

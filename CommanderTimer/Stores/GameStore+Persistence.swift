@@ -37,7 +37,7 @@ extension GameStore {
         clockController.applyElapsedTurnTime()
     }
 
-    func setBank(for playerID: UUID, seconds: TimeInterval) {
+    func setBank(for playerID: PlayerID, seconds: TimeInterval) {
         clockController.setBank(for: playerID, seconds: seconds)
     }
 
@@ -72,7 +72,7 @@ final class ClockController {
         elapsed(for: store.state.gameClock, at: date)
     }
 
-    func remainingClock(for playerID: UUID, at date: Date) -> TimeInterval {
+    func remainingClock(for playerID: PlayerID, at date: Date) -> TimeInterval {
         let base = store.state.chessClock.banks.first(where: { $0.playerID == playerID })?.secondsRemaining ?? 0
         guard store.state.chessClock.isEnabled,
             store.state.chessClock.isRunning,
@@ -132,7 +132,7 @@ final class ClockController {
         }
     }
 
-    func setBank(for playerID: UUID, seconds: TimeInterval) {
+    func setBank(for playerID: PlayerID, seconds: TimeInterval) {
         store.mutateChessClock {
             if let index = $0.banks.firstIndex(where: { $0.playerID == playerID }) {
                 $0.banks[index].secondsRemaining = max(0, seconds)
@@ -258,7 +258,7 @@ final class PersistenceCoordinator {
 
             do {
                 let assetID = try ThemeImageStore.shared.migrateLegacyImageData(
-                    data, for: store.state.players[index].id)
+                    data, for: store.state.players[index].id.rawValue)
                 store.state.players[index].theme = theme.migratedTheme(using: assetID)
                 didMigrate = true
             } catch {
