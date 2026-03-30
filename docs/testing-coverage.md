@@ -9,14 +9,15 @@ Measured on March 30, 2026 from a simulator-backed unit test run with code cover
 
 Core logic for the current coverage gate means:
 
-- `CommanderTimer/AppPersistence.swift`
-- `CommanderTimer/GameStore.swift`
-- `CommanderTimer/GameStore+Gameplay.swift`
-- `CommanderTimer/GameStore+Modes.swift`
-- `CommanderTimer/GameStore+Persistence.swift`
-- `CommanderTimer/Models.swift`
-- `CommanderTimer/CardSearchViewModel.swift`
-- `CommanderTimer/ModesViewModel.swift`
+- `CommanderTimer/Services/AppPersistence.swift`
+- `CommanderTimer/Stores/GameStore.swift`
+- `CommanderTimer/Stores/GameStore+Gameplay.swift`
+- `CommanderTimer/Stores/GameStore+Modes.swift`
+- `CommanderTimer/Stores/GameStore+Persistence.swift`
+- `CommanderTimer/Stores/GameStore+Formatting.swift`
+- `CommanderTimer/Models/Models.swift`
+- `CommanderTimer/ViewModels/CardSearchViewModel.swift`
+- `CommanderTimer/ViewModels/ModesViewModel.swift`
 
 ## Floor
 

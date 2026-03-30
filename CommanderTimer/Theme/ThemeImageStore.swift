@@ -32,7 +32,8 @@ final class ThemeImageStore {
         let url = directory.appendingPathComponent(id)
 
         guard let image = UIImage(data: data),
-              let normalized = image.jpegData(compressionQuality: 0.85) else {
+            let normalized = image.jpegData(compressionQuality: 0.85)
+        else {
             throw ThemeImageStoreError.invalidImageData
         }
 
@@ -49,7 +50,9 @@ final class ThemeImageStore {
         do {
             try fileManager.removeItem(at: url)
         } catch {
-            AppLogger.persistence.error("Failed to delete theme image \(url.lastPathComponent, privacy: .public): \(String(describing: error), privacy: .public)")
+            AppLogger.persistence.error(
+                "Failed to delete theme image \(url.lastPathComponent, privacy: .public): \(String(describing: error), privacy: .public)"
+            )
         }
     }
 
@@ -63,7 +66,9 @@ final class ThemeImageStore {
         do {
             return try ensureImagesDirectory().appendingPathComponent(assetID)
         } catch {
-            AppLogger.persistence.error("Failed to resolve theme image directory for asset \(assetID, privacy: .public): \(String(describing: error), privacy: .public)")
+            AppLogger.persistence.error(
+                "Failed to resolve theme image directory for asset \(assetID, privacy: .public): \(String(describing: error), privacy: .public)"
+            )
             return nil
         }
     }

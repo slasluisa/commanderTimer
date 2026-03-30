@@ -25,6 +25,7 @@ final class GameStore: ObservableObject {
     let dateProvider: any DateProviding
     let randomizer: any Randomizing
     private var cancellables = Set<AnyCancellable>()
+    private let invariantFailureHandler: (String) -> Void
     var rouletteGeneration = UUID()
     var rouletteWorkItems: [DispatchWorkItem] = []
     lazy var turnEngine = TurnEngine(store: self)
@@ -40,13 +41,15 @@ final class GameStore: ObservableObject {
         soundPlayer: any SoundPlaying = LiveSoundPlayer.shared,
         haptics: any HapticsProviding = LiveHapticsProvider.shared,
         dateProvider: any DateProviding = SystemDateProvider(),
-        randomizer: any Randomizing = SystemRandomizer()
+        randomizer: any Randomizing = SystemRandomizer(),
+        invariantFailureHandler: @escaping (String) -> Void = GameStore.defaultInvariantFailureHandler
     ) {
         self.persistence = persistence
         self.soundPlayer = soundPlayer
         self.haptics = haptics
         self.dateProvider = dateProvider
         self.randomizer = randomizer
+        self.invariantFailureHandler = invariantFailureHandler
         now = dateProvider.now()
         let loaded = loadResult ?? persistence.loadAppData()
         state = loaded.state
@@ -162,31 +165,56 @@ final class GameStore: ObservableObject {
         updateSettings { $0.commanderDamageThreshold = threshold }
     }
 
+    func clearPersistenceRecoveryMessages() {
+        persistenceRecoveryMessages.removeAll()
+    }
+
+    func appendPersistenceRecoveryMessage(_ message: String) {
+        guard !message.isEmpty else { return }
+        guard persistenceRecoveryMessages.contains(message) == false else { return }
+        persistenceRecoveryMessages.append(message)
+    }
+
     func validateStateSnapshot(context: String) {
         let playerIDs = Set(state.players.map(\.id))
+        var criticalIssues: [String] = []
 
         if state.players.isEmpty {
-            AppLogger.state.error("State has no players after \(context, privacy: .public).")
+            criticalIssues.append("State has no players after \(context).")
         }
 
         if let activePlayerID = state.activePlayerID, !playerIDs.contains(activePlayerID) {
-            AppLogger.state.error("Active player is missing from player list after \(context, privacy: .public).")
+            criticalIssues.append("Active player is missing from player list after \(context).")
         }
 
         if let chessActivePlayerID = state.chessClock.activePlayerID, !playerIDs.contains(chessActivePlayerID) {
-            AppLogger.state.error("Chess clock active player is missing from player list after \(context, privacy: .public).")
+            criticalIssues.append("Chess clock active player is missing from player list after \(context).")
+        }
+
+        for issue in criticalIssues {
+            AppLogger.state.error("\(issue, privacy: .public)")
+            invariantFailureHandler(issue)
         }
 
         let metricIDs = Set(state.turnMetrics.map(\.playerID))
         let missingMetrics = playerIDs.subtracting(metricIDs)
         if !missingMetrics.isEmpty {
-            AppLogger.state.warning("Turn metrics are missing \(missingMetrics.count, privacy: .public) player entries after \(context, privacy: .public).")
+            AppLogger.state.warning(
+                "Turn metrics are missing \(missingMetrics.count, privacy: .public) player entries after \(context, privacy: .public)."
+            )
         }
 
         let bankIDs = Set(state.chessClock.banks.map(\.playerID))
         let missingBanks = playerIDs.subtracting(bankIDs)
         if !missingBanks.isEmpty {
-            AppLogger.state.warning("Chess banks are missing \(missingBanks.count, privacy: .public) player entries after \(context, privacy: .public).")
+            AppLogger.state.warning(
+                "Chess banks are missing \(missingBanks.count, privacy: .public) player entries after \(context, privacy: .public)."
+            )
         }
+    }
+
+    private static func defaultInvariantFailureHandler(_ message: String) {
+        guard _isDebugAssertConfiguration() else { return }
+        assertionFailure(message)
     }
 }

@@ -4,7 +4,9 @@ import UIKit
 class AppDelegate: NSObject, UIApplicationDelegate {
     static var orientationLock: UIInterfaceOrientationMask = .all
 
-    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?)
+        -> UIInterfaceOrientationMask
+    {
         AppDelegate.orientationLock
     }
 }
@@ -28,6 +30,7 @@ struct CommanderTimerApp: App {
                         DiagnosticsCenter.shared.appDidBecomeActive()
                     case .background:
                         DiagnosticsCenter.shared.appDidEnterBackground()
+                        store.handleAppDidEnterBackground()
                     case .inactive:
                         break
                     @unknown default:

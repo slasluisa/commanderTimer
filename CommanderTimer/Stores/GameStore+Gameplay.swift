@@ -234,7 +234,8 @@ final class TurnEngine {
 
     func undo() {
         guard let snapshot = store.lastSnapshot,
-              let index = store.state.players.firstIndex(where: { $0.id == snapshot.playerID }) else { return }
+            let index = store.state.players.firstIndex(where: { $0.id == snapshot.playerID })
+        else { return }
         var players = store.state.players
         players[index] = snapshot.player
         store.setPlayers(players)
@@ -247,11 +248,15 @@ final class TurnEngine {
         guard store.state.isGameStarted else { return }
         store.applyElapsedTurnTime()
         guard let currentID = store.state.activePlayerID else {
-            AppLogger.state.warning("Attempted to advance turn without an active player on turn \(self.store.state.turnNumber, privacy: .public).")
+            AppLogger.state.warning(
+                "Attempted to advance turn without an active player on turn \(self.store.state.turnNumber, privacy: .public)."
+            )
             return
         }
         guard let next = store.nextAlivePlayerID(after: currentID) else {
-            AppLogger.state.warning("Attempted to advance turn from \(self.store.playerName(currentID), privacy: .public), but no eligible next player was found.")
+            AppLogger.state.warning(
+                "Attempted to advance turn from \(self.store.playerName(currentID), privacy: .public), but no eligible next player was found."
+            )
             return
         }
         store.setActivePlayer(next)
@@ -359,7 +364,8 @@ final class PlayerStore {
         if store.state.activePlayerID == playerID, store.activePlayer?.isEliminated == true {
             let replacementID = store.nextAlivePlayerID(after: playerID) ?? store.state.players.first?.id
             if replacementID == nil {
-                AppLogger.state.warning("Eliminating \(name, privacy: .public) left the game without a replacement active player.")
+                AppLogger.state.warning(
+                    "Eliminating \(name, privacy: .public) left the game without a replacement active player.")
             }
             store.setActivePlayer(replacementID)
             store.setTurnStartedAt(store.now)
@@ -410,7 +416,9 @@ final class PlayerStore {
                 player.counters[index].value += 2
             }
         }
-        store.log("\(store.playerName(playerID)) cast commander (tax now \(store.state.players.first(where: { $0.id == playerID })?.counters.first(where: { $0.name == "Commander Tax" })?.value ?? 0))")
+        store.log(
+            "\(store.playerName(playerID)) cast commander (tax now \(store.state.players.first(where: { $0.id == playerID })?.counters.first(where: { $0.name == "Commander Tax" })?.value ?? 0))"
+        )
         store.playFeedback(.tap)
     }
 
@@ -436,7 +444,9 @@ final class PlayerStore {
         guard let source = store.state.players.first(where: { $0.id == sourceID }) else { return }
         store.snapshotPlayer(targetID)
         store.updatePlayer(targetID) { target in
-            if let index = target.incomingCommanderDamage.firstIndex(where: { $0.sourcePlayerID == sourceID && $0.slot == slot }) {
+            if let index = target.incomingCommanderDamage.firstIndex(where: {
+                $0.sourcePlayerID == sourceID && $0.slot == slot
+            }) {
                 let oldAmount = target.incomingCommanderDamage[index].amount
                 let delta = amount - oldAmount
                 target.life -= delta
@@ -444,11 +454,14 @@ final class PlayerStore {
                 target.incomingCommanderDamage[index].sourcePlayerName = source.name
             } else {
                 target.life -= amount
-                target.incomingCommanderDamage.append(CommanderDamageEntry(sourcePlayerID: sourceID, sourcePlayerName: source.name, slot: slot, amount: amount))
+                target.incomingCommanderDamage.append(
+                    CommanderDamageEntry(
+                        sourcePlayerID: sourceID, sourcePlayerName: source.name, slot: slot, amount: amount))
             }
         }
         if amount > 0 {
-            store.log("\(store.playerName(targetID)) took \(amount) commander damage from \(source.name) (\(slot.title))")
+            store.log(
+                "\(store.playerName(targetID)) took \(amount) commander damage from \(source.name) (\(slot.title))")
         }
         store.checkElimination(for: targetID)
     }

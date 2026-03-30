@@ -125,8 +125,10 @@ final class AppPersistence {
             lastSaveErrorMessage = nil
         } catch {
             lastSaveErrorMessage = "Failed to save \(fileName): \(error.localizedDescription)"
-            AppLogger.persistence.error("Failed to save \(fileName, privacy: .public): \(String(describing: error), privacy: .public)")
-            DiagnosticsCenter.shared.recordFailure(category: "persistence_save", message: String(describing: error), metadata: ["file": fileName])
+            AppLogger.persistence.error(
+                "Failed to save \(fileName, privacy: .public): \(String(describing: error), privacy: .public)")
+            DiagnosticsCenter.shared.recordFailure(
+                category: "persistence_save", message: String(describing: error), metadata: ["file": fileName])
         }
     }
 
@@ -148,7 +150,9 @@ final class AppPersistence {
         do {
             fileURL = try ensureBaseDirectory().appendingPathComponent(fileName)
         } catch {
-            AppLogger.persistence.error("Failed to resolve persistence directory for \(label, privacy: .public): \(String(describing: error), privacy: .public)")
+            AppLogger.persistence.error(
+                "Failed to resolve persistence directory for \(label, privacy: .public): \(String(describing: error), privacy: .public)"
+            )
             fileURL = nil
         }
 
@@ -157,7 +161,9 @@ final class AppPersistence {
                 let data = try Data(contentsOf: url)
                 return try decodeStoredValue(data, from: fileName, label: label, recoveryMessages: &recoveryMessages)
             } catch {
-                AppLogger.persistence.error("Failed to decode \(label, privacy: .public) at \(url.lastPathComponent, privacy: .public): \(String(describing: error), privacy: .public)")
+                AppLogger.persistence.error(
+                    "Failed to decode \(label, privacy: .public) at \(url.lastPathComponent, privacy: .public): \(String(describing: error), privacy: .public)"
+                )
                 quarantineCorruptedFile(at: url)
                 recoveryMessages.append("Recovered from corrupted \(label).")
                 return defaultValue
@@ -172,7 +178,9 @@ final class AppPersistence {
                 recoveryMessages.append("Migrated \(label) from legacy storage.")
                 return decoded
             } catch {
-                AppLogger.persistence.error("Failed to decode legacy \(label, privacy: .public) from \(legacyKey, privacy: .public): \(String(describing: error), privacy: .public)")
+                AppLogger.persistence.error(
+                    "Failed to decode legacy \(label, privacy: .public) from \(legacyKey, privacy: .public): \(String(describing: error), privacy: .public)"
+                )
                 userDefaults.removeObject(forKey: legacyKey)
                 recoveryMessages.append("Discarded unreadable legacy \(label).")
                 return defaultValue
@@ -211,7 +219,9 @@ final class AppPersistence {
         do {
             try fileManager.moveItem(at: url, to: quarantineURL)
         } catch {
-            AppLogger.persistence.error("Failed to quarantine corrupted file \(url.lastPathComponent, privacy: .public): \(String(describing: error), privacy: .public)")
+            AppLogger.persistence.error(
+                "Failed to quarantine corrupted file \(url.lastPathComponent, privacy: .public): \(String(describing: error), privacy: .public)"
+            )
         }
     }
 
@@ -221,8 +231,11 @@ final class AppPersistence {
             guard fileManager.fileExists(atPath: url.path) else { return }
             try fileManager.removeItem(at: url)
         } catch {
-            AppLogger.persistence.error("Failed to remove stored file \(fileName, privacy: .public): \(String(describing: error), privacy: .public)")
-            DiagnosticsCenter.shared.recordFailure(category: "persistence_remove", message: String(describing: error), metadata: ["file": fileName])
+            AppLogger.persistence.error(
+                "Failed to remove stored file \(fileName, privacy: .public): \(String(describing: error), privacy: .public)"
+            )
+            DiagnosticsCenter.shared.recordFailure(
+                category: "persistence_remove", message: String(describing: error), metadata: ["file": fileName])
         }
     }
 }

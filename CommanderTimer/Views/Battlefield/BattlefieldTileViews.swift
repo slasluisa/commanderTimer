@@ -45,11 +45,13 @@ struct BattlefieldTile: View {
     }
 
     private var isClockLow: Bool {
-        store.state.chessClock.isEnabled && store.remainingClock(for: player.id) > 0 && store.remainingClock(for: player.id) <= 60
+        store.state.chessClock.isEnabled && store.remainingClock(for: player.id) > 0
+            && store.remainingClock(for: player.id) <= 60
     }
 
     private var isClockCritical: Bool {
-        store.state.chessClock.isEnabled && store.remainingClock(for: player.id) > 0 && store.remainingClock(for: player.id) <= 15
+        store.state.chessClock.isEnabled && store.remainingClock(for: player.id) > 0
+            && store.remainingClock(for: player.id) <= 15
     }
 
     private var hasTokenBadge: Bool {
@@ -88,10 +90,12 @@ struct BattlefieldTile: View {
                         .font(.system(size: 14, weight: .black).monospacedDigit())
                         .foregroundStyle(lifeDelta > 0 ? Arcane.etherBlue : Arcane.bloodRose)
                         .shadow(color: (lifeDelta > 0 ? Arcane.etherBlue : Arcane.bloodRose).opacity(0.5), radius: 8)
-                        .transition(.asymmetric(
-                            insertion: .scale(scale: 0.5).combined(with: .opacity),
-                            removal: .opacity
-                        ))
+                        .transition(
+                            .asymmetric(
+                                insertion: .scale(scale: 0.5).combined(with: .opacity),
+                                removal: .opacity
+                            )
+                        )
                         .rotationEffect(.degrees(edge.rotation))
                 }
 
@@ -204,7 +208,11 @@ struct BattlefieldTile: View {
                                         : isActive && !isRouletteRunning
                                             ? Arcane.violet.opacity(activePulse ? 0.8 : 0.4)
                                             : Arcane.relicGold.opacity(0.08),
-                        lineWidth: isRouletteWinner ? 3 : isRouletteHighlighted ? 2.5 : isClockCritical ? 2.5 : isClockLow ? 2 : isActive && !isRouletteRunning ? 2.5 : 0.5
+                        lineWidth: isRouletteWinner
+                            ? 3
+                            : isRouletteHighlighted
+                                ? 2.5
+                                : isClockCritical ? 2.5 : isClockLow ? 2 : isActive && !isRouletteRunning ? 2.5 : 0.5
                     )
             )
             .shadow(
@@ -285,39 +293,6 @@ struct BattlefieldTile: View {
 
     @ViewBuilder
     private var tileBackground: some View {
-        if let uiImage = ThemeImageStore.shared.uiImage(for: player.theme.imageAssetID) {
-            ZStack {
-                Image(uiImage: uiImage)
-                    .resizable()
-                    .scaledToFill()
-                LinearGradient(
-                    colors: [Color.black.opacity(0.4), Color(hex: player.theme.primaryHex).opacity(0.35)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            }
-        } else {
-            ZStack {
-                LinearGradient(
-                    colors: [
-                        Color(hex: player.theme.secondaryHex).opacity(0.8),
-                        Color(hex: player.theme.primaryHex).opacity(0.9)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-                .overlay(Arcane.void.opacity(0.45))
-
-                RadialGradient(
-                    colors: [
-                        Color(hex: player.theme.primaryHex).opacity(0.15),
-                        Color.clear
-                    ],
-                    center: UnitPoint(x: 0.7, y: 0.8),
-                    startRadius: 0,
-                    endRadius: 300
-                )
-            }
-        }
+        BattlefieldTileBackgroundView(player: player)
     }
 }

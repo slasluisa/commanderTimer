@@ -7,10 +7,10 @@ enum TableEdge {
 
     var rotation: Double {
         switch self {
-        case .top:    return 180
+        case .top: return 180
         case .bottom: return 0
-        case .left:   return 90
-        case .right:  return -90
+        case .left: return 90
+        case .right: return -90
         }
     }
 }
@@ -31,8 +31,7 @@ struct BattlefieldScreen: View {
     }
 
     private var shouldShowOnboarding: Bool {
-        onboardingDismissed == false &&
-        ProcessInfo.processInfo.environment["COMMANDER_TIMER_SKIP_ONBOARDING"] != "1"
+        onboardingDismissed == false && ProcessInfo.processInfo.environment["COMMANDER_TIMER_SKIP_ONBOARDING"] != "1"
     }
 
     var body: some View {
@@ -96,16 +95,19 @@ struct BattlefieldScreen: View {
         } message: {
             Text("Start a new game? Current game will be lost.")
         }
-        .alert(UXCopy.recoveredSavedData, isPresented: Binding(
-            get: { !store.persistenceRecoveryMessages.isEmpty },
-            set: { newValue in
-                if !newValue {
-                    store.persistenceRecoveryMessages.removeAll()
+        .alert(
+            UXCopy.recoveredSavedData,
+            isPresented: Binding(
+                get: { !store.persistenceRecoveryMessages.isEmpty },
+                set: { newValue in
+                    if !newValue {
+                        store.clearPersistenceRecoveryMessages()
+                    }
                 }
-            }
-        )) {
+            )
+        ) {
             Button("OK", role: .cancel) {
-                store.persistenceRecoveryMessages.removeAll()
+                store.clearPersistenceRecoveryMessages()
             }
         } message: {
             Text(store.persistenceRecoveryMessages.joined(separator: "\n"))
@@ -192,7 +194,10 @@ struct BattlefieldBoard: View {
                     let minTileHeight = max(180, (size.height - ((rows + 1) * divider) - 8) / rows)
 
                     ScrollView {
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: divider), count: columns), spacing: divider) {
+                        LazyVGrid(
+                            columns: Array(repeating: GridItem(.flexible(), spacing: divider), count: columns),
+                            spacing: divider
+                        ) {
                             ForEach(Array(players.enumerated()), id: \.element.id) { index, _ in
                                 tile(for: index, edge: .bottom)
                                     .frame(minHeight: minTileHeight)

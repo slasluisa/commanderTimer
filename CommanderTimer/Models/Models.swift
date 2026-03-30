@@ -58,7 +58,12 @@ struct AppState: Codable {
     var tokens: GameTokens
     var settings: AppSettings
 
-    init(players: [PlayerState], activePlayerID: UUID?, isGameStarted: Bool, turnNumber: Int, turnStartedAt: Date, gameClock: StopwatchState, chessClock: ChessClockState, turnMetrics: [PlayerTurnMetric], toolHistory: [ToolHistoryEntry], gameLog: [GameLogEntry], modes: ModeDeckState, tokens: GameTokens, settings: AppSettings) {
+    init(
+        players: [PlayerState], activePlayerID: UUID?, isGameStarted: Bool, turnNumber: Int, turnStartedAt: Date,
+        gameClock: StopwatchState, chessClock: ChessClockState, turnMetrics: [PlayerTurnMetric],
+        toolHistory: [ToolHistoryEntry], gameLog: [GameLogEntry], modes: ModeDeckState, tokens: GameTokens,
+        settings: AppSettings
+    ) {
         self.players = players
         self.activePlayerID = activePlayerID
         self.isGameStarted = isGameStarted
@@ -95,7 +100,9 @@ struct AppState: Codable {
         settings: AppSettings = .defaultSettings,
         chooseFirstPlayer: ([PlayerState]) -> UUID? = { $0.randomElement()?.id }
     ) -> AppState {
-        let players = (0..<settings.defaultPlayerCount).map { PlayerState.fresh(index: $0, startingLife: settings.startingLife) }
+        let players = (0..<settings.defaultPlayerCount).map {
+            PlayerState.fresh(index: $0, startingLife: settings.startingLife)
+        }
         let randomFirstPlayer = chooseFirstPlayer(players)
         return AppState(
             players: players,
@@ -104,7 +111,8 @@ struct AppState: Codable {
             turnNumber: 1,
             turnStartedAt: .now,
             gameClock: StopwatchState(accumulated: 0, runningSince: nil),
-            chessClock: ChessClockState.makeFresh(players: players, minutesPerPlayer: settings.defaultChessMinutes, running: false),
+            chessClock: ChessClockState.makeFresh(
+                players: players, minutesPerPlayer: settings.defaultChessMinutes, running: false),
             turnMetrics: players.map { PlayerTurnMetric(playerID: $0.id) },
             toolHistory: [],
             gameLog: [],
@@ -140,9 +148,16 @@ struct AppSettings: Codable {
     var commanderDamageThreshold: Int
     var autoEliminateOnZeroLife: Bool
 
-    static let defaultSettings = AppSettings(startingLife: 40, defaultPlayerCount: 4, defaultChessMinutes: 20, prefersReducedAnimations: false, soundEnabled: true, orientationLock: .off, poisonThreshold: 10, commanderDamageThreshold: 21, autoEliminateOnZeroLife: true)
+    static let defaultSettings = AppSettings(
+        startingLife: 40, defaultPlayerCount: 4, defaultChessMinutes: 20, prefersReducedAnimations: false,
+        soundEnabled: true, orientationLock: .off, poisonThreshold: 10, commanderDamageThreshold: 21,
+        autoEliminateOnZeroLife: true)
 
-    init(startingLife: Int, defaultPlayerCount: Int, defaultChessMinutes: Double, prefersReducedAnimations: Bool, soundEnabled: Bool, orientationLock: OrientationLock, poisonThreshold: Int = 10, commanderDamageThreshold: Int = 21, autoEliminateOnZeroLife: Bool = true) {
+    init(
+        startingLife: Int, defaultPlayerCount: Int, defaultChessMinutes: Double, prefersReducedAnimations: Bool,
+        soundEnabled: Bool, orientationLock: OrientationLock, poisonThreshold: Int = 10,
+        commanderDamageThreshold: Int = 21, autoEliminateOnZeroLife: Bool = true
+    ) {
         self.startingLife = startingLife
         self.defaultPlayerCount = defaultPlayerCount
         self.defaultChessMinutes = defaultChessMinutes
@@ -326,7 +341,7 @@ struct PlayerTheme: Codable, Hashable {
         PlayerTheme(primaryHex: "#2D1B5E", secondaryHex: "#6B3FD0"),
         PlayerTheme(primaryHex: "#1A2A5C", secondaryHex: "#3060C0"),
         PlayerTheme(primaryHex: "#5C4A0A", secondaryHex: "#B89A20"),
-        PlayerTheme(primaryHex: "#1A1A2E", secondaryHex: "#3A3A5E")
+        PlayerTheme(primaryHex: "#1A1A2E", secondaryHex: "#3A3A5E"),
     ]
 }
 
@@ -350,7 +365,7 @@ struct CounterValue: Codable, Identifiable, Hashable {
         CounterValue(name: "Storm", isBuiltIn: true),
         CounterValue(name: "Charge", isBuiltIn: true),
         CounterValue(name: "Commander Tax", isBuiltIn: true),
-        CounterValue(name: "Mana", isBuiltIn: true)
+        CounterValue(name: "Mana", isBuiltIn: true),
     ]
 }
 
@@ -397,7 +412,10 @@ struct ModeDeck: Codable {
     var discard: [ModeCard]
     var currentCard: ModeCard?
 
-    init(kind: ModeKind, isEnabled: Bool = false, cards: [ModeCard] = [], discard: [ModeCard] = [], currentCard: ModeCard? = nil) {
+    init(
+        kind: ModeKind, isEnabled: Bool = false, cards: [ModeCard] = [], discard: [ModeCard] = [],
+        currentCard: ModeCard? = nil
+    ) {
         self.kind = kind
         self.isEnabled = isEnabled
         self.cards = cards
@@ -463,7 +481,7 @@ struct ModeCard: Codable, Identifiable, Hashable {
         "Bounty: Rissa \"Blades\" Lee",
         "Bounty: Sleepy Sovka",
         "Bounty: Squeakers of the Sly",
-        "Bounty: Vara Beth Hannifer"
+        "Bounty: Vara Beth Hannifer",
     ]
 }
 

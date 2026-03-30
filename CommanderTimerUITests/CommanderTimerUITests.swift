@@ -71,8 +71,9 @@ final class CommanderTimerUITests: XCTestCase {
         let result = app.buttons["card-result-stub-sol-ring"]
         XCTAssertTrue(result.waitForExistence(timeout: 5))
         result.tap()
-        XCTAssertTrue(app.otherElements["card-detail-sheet"].waitForExistence(timeout: 5))
-        app.swipeDown()
+        let detailSheet = app.otherElements["card-detail-sheet"]
+        XCTAssertTrue(detailSheet.waitForExistence(timeout: 5))
+        detailSheet.swipeDown()
 
         app.buttons["command-center-tab-modes"].tap()
         let planechaseButton = app.buttons["mode-primary-action-planechase"]
@@ -133,13 +134,15 @@ final class CommanderTimerUITests: XCTestCase {
     private func openCommandCenter() {
         let closeButton = app.buttons["command-center-close"]
         if !closeButton.exists {
-            app.buttons["center-hub-menu-button"].tap()
+            let commandCenterButton = app.otherElements["command-center-button"]
+            XCTAssertTrue(commandCenterButton.waitForExistence(timeout: 5))
+            commandCenterButton.tap()
         }
         XCTAssertTrue(closeButton.waitForExistence(timeout: 5))
     }
 
     private func battlefieldStartButton() -> XCUIElement {
-        app.buttons["center-hub-turn-button"]
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "start-game-button-")).firstMatch
     }
 
     private func replaceText(in element: XCUIElement, with text: String) {

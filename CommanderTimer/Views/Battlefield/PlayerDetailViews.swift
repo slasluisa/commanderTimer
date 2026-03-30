@@ -1,8 +1,6 @@
 import PhotosUI
 import SwiftUI
 
-// MARK: - PlayerDetailSheet
-
 struct PlayerDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var store: GameStore
@@ -59,7 +57,8 @@ struct PlayerDetailSheet: View {
                         ToolbarItem(placement: .confirmationAction) {
                             Button("Save") {
                                 completedFlow = true
-                                DiagnosticsCenter.shared.completeFlow("player_detail", metadata: ["action": "save", "playerID": playerID.uuidString])
+                                DiagnosticsCenter.shared.completeFlow(
+                                    "player_detail", metadata: ["action": "save", "playerID": playerID.uuidString])
                                 save()
                                 dismiss()
                             }
@@ -81,7 +80,9 @@ struct PlayerDetailSheet: View {
 
                             do {
                                 guard let data = try await newValue.loadTransferable(type: Data.self) else {
-                                    throw NSError(domain: "PlayerDetailSheet", code: 1, userInfo: [NSLocalizedDescriptionKey: "The selected image could not be read."])
+                                    throw NSError(
+                                        domain: "PlayerDetailSheet", code: 1,
+                                        userInfo: [NSLocalizedDescriptionKey: "The selected image could not be read."])
                                 }
 
                                 let previousAsset = unsavedSelectedImageAssetID()
@@ -90,13 +91,16 @@ struct PlayerDetailSheet: View {
                                 ThemeImageStore.shared.deleteImage(assetID: previousAsset)
                             } catch {
                                 imageErrorMessage = error.localizedDescription
-                                DiagnosticsCenter.shared.recordFailure(category: "player_image_import", message: error.localizedDescription, metadata: ["playerID": playerID.uuidString])
+                                DiagnosticsCenter.shared.recordFailure(
+                                    category: "player_image_import", message: error.localizedDescription,
+                                    metadata: ["playerID": playerID.uuidString])
                             }
                         }
                     }
                     .onDisappear {
                         if !completedFlow {
-                            DiagnosticsCenter.shared.abandonFlow("player_detail", metadata: ["playerID": playerID.uuidString])
+                            DiagnosticsCenter.shared.abandonFlow(
+                                "player_detail", metadata: ["playerID": playerID.uuidString])
                         }
                         if selectedTheme.imageAssetID != player.theme.imageAssetID {
                             ThemeImageStore.shared.deleteImage(assetID: selectedTheme.imageAssetID)

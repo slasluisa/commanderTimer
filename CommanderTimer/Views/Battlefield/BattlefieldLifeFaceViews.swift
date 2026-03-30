@@ -108,14 +108,12 @@ struct RotatedLifeFace: View {
                     .lineLimit(1)
                     .monospacedDigit()
                     .foregroundStyle(
-                        isClockCritical ? Arcane.bloodRose :
-                        isClockLow ? Arcane.relicGold :
-                        Arcane.lavender
+                        isClockCritical ? Arcane.bloodRose : isClockLow ? Arcane.relicGold : Arcane.lavender
                     )
                     .shadow(
-                        color: isClockCritical ? Arcane.bloodRose.opacity(0.5) :
-                               isClockLow ? Arcane.relicGold.opacity(0.4) :
-                               Arcane.violet.opacity(0.3),
+                        color: isClockCritical
+                            ? Arcane.bloodRose.opacity(0.5)
+                            : isClockLow ? Arcane.relicGold.opacity(0.4) : Arcane.violet.opacity(0.3),
                         radius: 12
                     )
                     .contentTransition(reduceMotion ? .identity : .numericText())
@@ -140,9 +138,7 @@ struct RotatedLifeFace: View {
                         .minimumScaleFactor(0.3)
                         .lineLimit(1)
                         .foregroundStyle(
-                            player.life <= 0 ? Arcane.bloodRose :
-                            player.life <= 5 ? Arcane.relicGold :
-                            Arcane.cream
+                            player.life <= 0 ? Arcane.bloodRose : player.life <= 5 ? Arcane.relicGold : Arcane.cream
                         )
                         .shadow(color: Arcane.violet.opacity(0.5), radius: 16)
                         .contentTransition(reduceMotion ? .identity : .numericText())

@@ -32,14 +32,15 @@ CORE_LOGIC_SUMMARY="$(
     | select(.name == "CommanderTimer.app")
     | .files
     | map(select(
-        (.path | endswith("/CommanderTimer/AppPersistence.swift")) or
-        (.path | endswith("/CommanderTimer/GameStore.swift")) or
-        (.path | endswith("/CommanderTimer/GameStore+Gameplay.swift")) or
-        (.path | endswith("/CommanderTimer/GameStore+Modes.swift")) or
-        (.path | endswith("/CommanderTimer/GameStore+Persistence.swift")) or
-        (.path | endswith("/CommanderTimer/Models.swift")) or
-        (.path | endswith("/CommanderTimer/CardSearchViewModel.swift")) or
-        (.path | endswith("/CommanderTimer/ModesViewModel.swift"))
+        (.path | endswith("/CommanderTimer/Services/AppPersistence.swift")) or
+        (.path | endswith("/CommanderTimer/Stores/GameStore.swift")) or
+        (.path | endswith("/CommanderTimer/Stores/GameStore+Gameplay.swift")) or
+        (.path | endswith("/CommanderTimer/Stores/GameStore+Modes.swift")) or
+        (.path | endswith("/CommanderTimer/Stores/GameStore+Persistence.swift")) or
+        (.path | endswith("/CommanderTimer/Stores/GameStore+Formatting.swift")) or
+        (.path | endswith("/CommanderTimer/Models/Models.swift")) or
+        (.path | endswith("/CommanderTimer/ViewModels/CardSearchViewModel.swift")) or
+        (.path | endswith("/CommanderTimer/ViewModels/ModesViewModel.swift"))
       ))
     | {
         covered: (map(.coveredLines) | add),

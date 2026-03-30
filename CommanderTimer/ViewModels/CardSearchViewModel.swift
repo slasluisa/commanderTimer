@@ -24,8 +24,7 @@ final class CardSearchViewModel: ObservableObject {
     }
 
     deinit {
-        searchTask?.cancel()
-        printingTasks.values.forEach { $0.cancel() }
+        cancelOutstandingWork()
     }
 
     func submitSearch() {
@@ -36,11 +35,20 @@ final class CardSearchViewModel: ObservableObject {
     }
 
     func clearSearch() {
-        searchTask?.cancel()
+        cancelOutstandingWork()
         searchText = ""
         cards = []
         hasSearched = false
         errorMessage = nil
+    }
+
+    func cancelOutstandingWork() {
+        searchTask?.cancel()
+        searchTask = nil
+        printingTasks.values.forEach { $0.cancel() }
+        printingTasks.removeAll()
+        isLoading = false
+        loadingPrintingCardIDs.removeAll()
     }
 
     func printings(for card: ScryfallCard) -> [ScryfallCard] {
@@ -64,8 +72,9 @@ final class CardSearchViewModel: ObservableObject {
 
     func ensurePrintingsLoaded(for card: ScryfallCard) {
         guard printingsByCardID[card.id] == nil,
-              loadingPrintingCardIDs.contains(card.id) == false,
-              printingTasks[card.id] == nil else { return }
+            loadingPrintingCardIDs.contains(card.id) == false,
+            printingTasks[card.id] == nil
+        else { return }
 
         printingErrorByCardID[card.id] = nil
 
@@ -111,8 +120,11 @@ final class CardSearchViewModel: ObservableObject {
         } catch is CancellationError {
             return
         } catch {
-            AppLogger.networking.error("Card search failed for query \(trimmed, privacy: .public): \(String(describing: error), privacy: .public)")
-            DiagnosticsCenter.shared.recordFailure(category: "card_search", message: String(describing: error), metadata: ["query": trimmed])
+            AppLogger.networking.error(
+                "Card search failed for query \(trimmed, privacy: .public): \(String(describing: error), privacy: .public)"
+            )
+            DiagnosticsCenter.shared.recordFailure(
+                category: "card_search", message: String(describing: error), metadata: ["query": trimmed])
             cards = []
             hasSearched = true
             errorMessage = userFacingMessage(for: error)
@@ -137,8 +149,11 @@ final class CardSearchViewModel: ObservableObject {
         } catch is CancellationError {
             return
         } catch {
-            AppLogger.networking.error("Failed to load printings for \(card.name, privacy: .public): \(String(describing: error), privacy: .public)")
-            DiagnosticsCenter.shared.recordFailure(category: "card_printings", message: String(describing: error), metadata: ["card": card.name])
+            AppLogger.networking.error(
+                "Failed to load printings for \(card.name, privacy: .public): \(String(describing: error), privacy: .public)"
+            )
+            DiagnosticsCenter.shared.recordFailure(
+                category: "card_printings", message: String(describing: error), metadata: ["card": card.name])
             printingsByCardID[card.id] = []
             printingErrorByCardID[card.id] = userFacingMessage(for: error)
         }

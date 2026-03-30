@@ -1,4 +1,5 @@
 import XCTest
+
 @testable import CommanderTimer
 
 private struct FixedDateProvider: DateProviding {
@@ -247,7 +248,8 @@ final class GameStoreTests: XCTestCase {
         XCTAssertEqual(store.state.turnNumber, 2)
         XCTAssertEqual(store.turnsTaken(for: firstPlayerID), 1)
         XCTAssertEqual(store.totalTurnTime(for: firstPlayerID), turnLength, accuracy: 0.1)
-        let endingBank = store.state.chessClock.banks.first(where: { $0.playerID == firstPlayerID })?.secondsRemaining ?? 0
+        let endingBank =
+            store.state.chessClock.banks.first(where: { $0.playerID == firstPlayerID })?.secondsRemaining ?? 0
         XCTAssertEqual(endingBank, (startingBank ?? 0) - turnLength, accuracy: 0.1)
     }
 
@@ -373,7 +375,8 @@ final class GameStoreTests: XCTestCase {
         let second = ModeCard(title: "Second", subtitle: "", detail: "")
         let current = ModeCard(title: "Current", subtitle: "", detail: "")
 
-        store.state.modes.planechase = ModeDeck(kind: .planechase, isEnabled: true, cards: [first, second], discard: [], currentCard: current)
+        store.state.modes.planechase = ModeDeck(
+            kind: .planechase, isEnabled: true, cards: [first, second], discard: [], currentCard: current)
 
         store.drawModeCard(.planechase)
 
@@ -387,7 +390,8 @@ final class GameStoreTests: XCTestCase {
         let store = try makeStore()
         let recycled = ModeCard(title: "Recycled", subtitle: "", detail: "")
 
-        store.state.modes.archenemy = ModeDeck(kind: .archenemy, isEnabled: true, cards: [], discard: [recycled], currentCard: nil)
+        store.state.modes.archenemy = ModeDeck(
+            kind: .archenemy, isEnabled: true, cards: [], discard: [recycled], currentCard: nil)
 
         store.drawModeCard(.archenemy)
 
@@ -402,7 +406,8 @@ final class GameStoreTests: XCTestCase {
         let current = ModeCard(title: "Current", subtitle: "", detail: "")
         let discard = ModeCard(title: "Discard", subtitle: "", detail: "")
 
-        store.state.modes.bounty = ModeDeck(kind: .bounty, isEnabled: true, cards: [], discard: [discard], currentCard: current)
+        store.state.modes.bounty = ModeDeck(
+            kind: .bounty, isEnabled: true, cards: [], discard: [discard], currentCard: current)
 
         store.reshuffleMode(.bounty)
 

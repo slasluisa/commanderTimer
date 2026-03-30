@@ -19,6 +19,14 @@ extension GameStore {
         persistenceCoordinator.persist()
     }
 
+    func persistImmediately(reason: String) {
+        persistenceCoordinator.persistImmediately(reason: reason)
+    }
+
+    func handleAppDidEnterBackground() {
+        persistImmediately(reason: "scene_background")
+    }
+
     func elapsed(for stopwatch: StopwatchState) -> TimeInterval {
         clockController.elapsed(for: stopwatch)
     }
@@ -76,7 +84,8 @@ extension GameStore {
         for playerIndex in state.players.indices {
             for damageIndex in state.players[playerIndex].incomingCommanderDamage.indices {
                 let sourceID = state.players[playerIndex].incomingCommanderDamage[damageIndex].sourcePlayerID
-                state.players[playerIndex].incomingCommanderDamage[damageIndex].sourcePlayerName = names[sourceID] ?? "Unknown"
+                state.players[playerIndex].incomingCommanderDamage[damageIndex].sourcePlayerName =
+                    names[sourceID] ?? "Unknown"
             }
         }
     }
@@ -119,7 +128,8 @@ extension GameStore {
 
     func checkElimination(for playerID: UUID) {
         guard let player = state.players.first(where: { $0.id == playerID }),
-              !player.isEliminated else { return }
+            !player.isEliminated
+        else { return }
 
         if let reason = EliminationRules.eliminationReason(for: player, settings: state.settings) {
             toggleElimination(for: playerID)
@@ -172,9 +182,10 @@ final class ClockController {
     func remainingClock(for playerID: UUID) -> TimeInterval {
         let base = store.state.chessClock.banks.first(where: { $0.playerID == playerID })?.secondsRemaining ?? 0
         guard store.state.chessClock.isEnabled,
-              store.state.chessClock.isRunning,
-              store.state.chessClock.activePlayerID == playerID,
-              let runningSince = store.state.chessClock.runningSince else {
+            store.state.chessClock.isRunning,
+            store.state.chessClock.activePlayerID == playerID,
+            let runningSince = store.state.chessClock.runningSince
+        else {
             return max(0, base)
         }
         return max(0, base - store.now.timeIntervalSince(runningSince))
@@ -183,8 +194,9 @@ final class ClockController {
     func handleTick(_ tick: Date) {
         store.now = tick
         if store.state.chessClock.isEnabled,
-           store.state.chessClock.isRunning,
-           let activePlayerID = store.state.chessClock.activePlayerID {
+            store.state.chessClock.isRunning,
+            let activePlayerID = store.state.chessClock.activePlayerID
+        {
             if store.state.players.contains(where: { $0.id == activePlayerID }) == false {
                 AppLogger.state.warning("Chess clock is running for a player that no longer exists.")
                 return
@@ -212,7 +224,8 @@ final class ClockController {
     func applyElapsedTurnTime() {
         let elapsed = store.currentTurnElapsed()
         if let currentPlayerID = store.state.activePlayerID,
-           let metricIndex = store.state.turnMetrics.firstIndex(where: { $0.playerID == currentPlayerID }) {
+            let metricIndex = store.state.turnMetrics.firstIndex(where: { $0.playerID == currentPlayerID })
+        {
             store.updateTurnMetrics {
                 $0[metricIndex].turnsTaken += 1
                 $0[metricIndex].totalActiveSeconds += elapsed
@@ -220,8 +233,9 @@ final class ClockController {
         }
 
         if store.state.chessClock.isEnabled,
-           store.state.chessClock.isRunning,
-           let currentPlayerID = store.state.chessClock.activePlayerID {
+            store.state.chessClock.isRunning,
+            let currentPlayerID = store.state.chessClock.activePlayerID
+        {
             let remaining = remainingClock(for: currentPlayerID)
             setBank(for: currentPlayerID, seconds: remaining)
         }
@@ -327,10 +341,18 @@ final class PersistenceCoordinator {
 
     func persistHistory() {
         store.persistence.saveHistory(store.gameHistory)
+        reportLatestPersistenceErrorIfNeeded()
     }
 
     func persist() {
         store.persistence.saveState(store.state)
+        reportLatestPersistenceErrorIfNeeded()
+    }
+
+    func persistImmediately(reason: String) {
+        AppLogger.persistence.notice("Persisting immediately for \(reason, privacy: .public).")
+        persistHistory()
+        persist()
     }
 
     func migrateLegacyThemeImagesIfNeeded() {
@@ -338,16 +360,20 @@ final class PersistenceCoordinator {
         for index in store.state.players.indices {
             let theme = store.state.players[index].theme
             guard theme.hasLegacyImageData,
-                  let data = theme.legacyImageBytes() else {
+                let data = theme.legacyImageBytes()
+            else {
                 continue
             }
 
             do {
-                let assetID = try ThemeImageStore.shared.migrateLegacyImageData(data, for: store.state.players[index].id)
+                let assetID = try ThemeImageStore.shared.migrateLegacyImageData(
+                    data, for: store.state.players[index].id)
                 store.state.players[index].theme = theme.migratedTheme(using: assetID)
                 didMigrate = true
             } catch {
-                AppLogger.persistence.error("Failed to migrate legacy image for \(self.store.state.players[index].name, privacy: .public): \(String(describing: error), privacy: .public)")
+                AppLogger.persistence.error(
+                    "Failed to migrate legacy image for \(self.store.state.players[index].name, privacy: .public): \(String(describing: error), privacy: .public)"
+                )
                 if theme.hasLegacyImageData {
                     store.state.players[index].theme = theme.migratedTheme(using: nil)
                     didMigrate = true
@@ -356,8 +382,16 @@ final class PersistenceCoordinator {
         }
 
         if didMigrate {
-            store.persistenceRecoveryMessages.append("Migrated legacy player images into file storage.")
+            store.appendPersistenceRecoveryMessage("Migrated legacy player images into file storage.")
             persist()
         }
+    }
+
+    private func reportLatestPersistenceErrorIfNeeded() {
+        guard let message = store.persistence.lastSaveErrorMessage else { return }
+        AppLogger.persistence.error("Latest persistence save error: \(message, privacy: .public)")
+        store.appendPersistenceRecoveryMessage(
+            "Could not save the latest game changes. Recent progress may be lost if the app closes."
+        )
     }
 }

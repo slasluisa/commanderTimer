@@ -292,7 +292,7 @@ actor ScryfallService {
                     oracleText: "When you encounter this phenomenon, each player draws two cards.",
                     rarity: "mythic",
                     printsSearchURI: "stub://planechase/mysterious-phenomenon"
-                )
+                ),
             ]
         }
 
@@ -317,7 +317,7 @@ actor ScryfallService {
                     oracleText: "When you set this scheme in motion, draw three cards.",
                     rarity: "rare",
                     printsSearchURI: "stub://archenemy/your-fate-is-thrice-sealed"
-                )
+                ),
             ]
         }
 
@@ -350,7 +350,7 @@ actor ScryfallService {
                     oracleText: "{T}: Add {C}{C}.",
                     rarity: "uncommon",
                     printsSearchURI: "stub://printings/sol-ring"
-                )
+                ),
             ]
         }
 
@@ -395,7 +395,7 @@ actor ScryfallService {
                 rarity: "common",
                 printsSearchURI: "stub://printings/lightning-bolt",
                 usd: "1.10"
-            )
+            ),
         ]
     }
 

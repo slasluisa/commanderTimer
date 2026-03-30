@@ -1,4 +1,5 @@
 import XCTest
+
 @testable import CommanderTimer
 
 private enum StubCardServiceError: Error {
@@ -136,8 +137,12 @@ final class ViewModelInjectionTests: XCTestCase {
     func testCardSearchLoadsPrintingsFromInjectedService() async throws {
         let card = makeCard(id: "sol-ring", name: "Sol Ring", printsSearchURI: "stub://printings/sol-ring")
         let printings = [
-            makeCard(id: "sol-ring-cmm", name: "Sol Ring", setName: "Commander Masters", printsSearchURI: "stub://printings/sol-ring"),
-            makeCard(id: "sol-ring-clb", name: "Sol Ring", setName: "Commander Legends", printsSearchURI: "stub://printings/sol-ring")
+            makeCard(
+                id: "sol-ring-cmm", name: "Sol Ring", setName: "Commander Masters",
+                printsSearchURI: "stub://printings/sol-ring"),
+            makeCard(
+                id: "sol-ring-clb", name: "Sol Ring", setName: "Commander Legends",
+                printsSearchURI: "stub://printings/sol-ring"),
         ]
         let cardService = StubCardService(printingResults: [
             "stub://printings/sol-ring": .success(printings)
@@ -156,7 +161,9 @@ final class ViewModelInjectionTests: XCTestCase {
     }
 
     func testModesViewModelLoadsPlanechaseDeckFromInjectedService() async throws {
-        let plane = makeCard(id: "plane-1", name: "The Eternities Map", typeLine: "Plane", oracleText: "Planes matter.", printsSearchURI: "stub://printings/plane-1")
+        let plane = makeCard(
+            id: "plane-1", name: "The Eternities Map", typeLine: "Plane", oracleText: "Planes matter.",
+            printsSearchURI: "stub://printings/plane-1")
         let cardService = StubCardService(searchResults: [
             "(type:plane OR type:phenomenon) game:paper": .success([plane])
         ])
@@ -228,7 +235,9 @@ final class ViewModelInjectionTests: XCTestCase {
         )
     }
 
-    private func waitUntil(_ message: String, timeoutNanoseconds: UInt64 = 1_000_000_000, condition: @escaping () -> Bool) async {
+    private func waitUntil(
+        _ message: String, timeoutNanoseconds: UInt64 = 1_000_000_000, condition: @escaping () -> Bool
+    ) async {
         let deadline = DispatchTime.now().uptimeNanoseconds + timeoutNanoseconds
         while !condition() && DispatchTime.now().uptimeNanoseconds < deadline {
             await Task.yield()

@@ -39,6 +39,14 @@
 		A1000000000000000000001F /* PlayerDetailSupportViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000021 /* PlayerDetailSupportViews.swift */; };
 		A10000000000000000000020 /* AppLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000022 /* AppLogger.swift */; };
 		A10000000000000000000021 /* DiagnosticsCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000023 /* DiagnosticsCenter.swift */; };
+		A10000000000000000000022 /* FeedbackServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000024 /* FeedbackServices.swift */; };
+		A10000000000000000000023 /* SystemDependencies.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000025 /* SystemDependencies.swift */; };
+		A10000000000000000000024 /* DeviceShakeNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000026 /* DeviceShakeNotifier.swift */; };
+		A10000000000000000000025 /* SharedBadges.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000027 /* SharedBadges.swift */; };
+		A10000000000000000000026 /* GameStore+Formatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000028 /* GameStore+Formatting.swift */; };
+		A10000000000000000000027 /* CardDetailViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000029 /* CardDetailViews.swift */; };
+		A10000000000000000000028 /* GameHistoryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002A /* GameHistoryViews.swift */; };
+		A10000000000000000000029 /* BattlefieldTileBackgroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002B /* BattlefieldTileBackgroundView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -94,6 +102,14 @@
 		A20000000000000000000021 /* PlayerDetailSupportViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerDetailSupportViews.swift; sourceTree = "<group>"; };
 		A20000000000000000000022 /* AppLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLogger.swift; sourceTree = "<group>"; };
 		A20000000000000000000023 /* DiagnosticsCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticsCenter.swift; sourceTree = "<group>"; };
+		A20000000000000000000024 /* FeedbackServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackServices.swift; sourceTree = "<group>"; };
+		A20000000000000000000025 /* SystemDependencies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemDependencies.swift; sourceTree = "<group>"; };
+		A20000000000000000000026 /* DeviceShakeNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceShakeNotifier.swift; sourceTree = "<group>"; };
+		A20000000000000000000027 /* SharedBadges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedBadges.swift; sourceTree = "<group>"; };
+		A20000000000000000000028 /* GameStore+Formatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameStore+Formatting.swift"; sourceTree = "<group>"; };
+		A20000000000000000000029 /* CardDetailViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardDetailViews.swift; sourceTree = "<group>"; };
+		A2000000000000000000002A /* GameHistoryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameHistoryViews.swift; sourceTree = "<group>"; };
+		A2000000000000000000002B /* BattlefieldTileBackgroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattlefieldTileBackgroundView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -168,6 +184,7 @@
 				A20000000000000000000003 /* GameStore.swift */,
 				A2000000000000000000000E /* GameStore+Gameplay.swift */,
 				A2000000000000000000000F /* GameStore+Modes.swift */,
+				A20000000000000000000028 /* GameStore+Formatting.swift */,
 				A20000000000000000000010 /* GameStore+Persistence.swift */,
 			);
 			path = Stores;
@@ -178,6 +195,9 @@
 			children = (
 				A20000000000000000000022 /* AppLogger.swift */,
 				A20000000000000000000023 /* DiagnosticsCenter.swift */,
+				A20000000000000000000024 /* FeedbackServices.swift */,
+				A20000000000000000000025 /* SystemDependencies.swift */,
+				A20000000000000000000026 /* DeviceShakeNotifier.swift */,
 				A20000000000000000000005 /* ScryfallService.swift */,
 				A2000000000000000000000D /* AppPersistence.swift */,
 			);
@@ -217,6 +237,7 @@
 			children = (
 				A20000000000000000000009 /* BattlefieldViews.swift */,
 				A2000000000000000000001C /* BattlefieldTileViews.swift */,
+				A2000000000000000000002B /* BattlefieldTileBackgroundView.swift */,
 				A20000000000000000000020 /* BattlefieldLifeFaceViews.swift */,
 				A2000000000000000000001D /* BattlefieldCenterHubViews.swift */,
 				A2000000000000000000001E /* PlayerDetailViews.swift */,
@@ -231,6 +252,7 @@
 			children = (
 				A2000000000000000000000B /* CommandCenterViews.swift */,
 				A20000000000000000000013 /* CommandCenterGameViews.swift */,
+				A2000000000000000000002A /* GameHistoryViews.swift */,
 				A20000000000000000000014 /* CommandCenterToolsModesViews.swift */,
 				A20000000000000000000015 /* CommandCenterSettingsPlayerViews.swift */,
 			);
@@ -241,7 +263,9 @@
 			isa = PBXGroup;
 			children = (
 				A20000000000000000000008 /* SharedComponents.swift */,
+				A20000000000000000000027 /* SharedBadges.swift */,
 				A2000000000000000000000A /* CardViews.swift */,
+				A20000000000000000000029 /* CardDetailViews.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -409,20 +433,28 @@
 				A10000000000000000000005 /* ScryfallService.swift in Sources */,
 				A10000000000000000000006 /* ArcaneTheme.swift in Sources */,
 				A10000000000000000000007 /* SharedComponents.swift in Sources */,
+				A10000000000000000000025 /* SharedBadges.swift in Sources */,
 				A10000000000000000000009 /* BattlefieldViews.swift in Sources */,
 				A1000000000000000000001A /* BattlefieldTileViews.swift in Sources */,
+				A10000000000000000000029 /* BattlefieldTileBackgroundView.swift in Sources */,
 				A1000000000000000000001E /* BattlefieldLifeFaceViews.swift in Sources */,
 				A1000000000000000000001B /* BattlefieldCenterHubViews.swift in Sources */,
 				A1000000000000000000000A /* CardViews.swift in Sources */,
+				A10000000000000000000027 /* CardDetailViews.swift in Sources */,
 				A1000000000000000000000B /* CommandCenterViews.swift in Sources */,
 				A1000000000000000000000C /* ThemeImageStore.swift in Sources */,
+				A10000000000000000000022 /* FeedbackServices.swift in Sources */,
+				A10000000000000000000023 /* SystemDependencies.swift in Sources */,
+				A10000000000000000000024 /* DeviceShakeNotifier.swift in Sources */,
 				A1000000000000000000000D /* AppPersistence.swift in Sources */,
 				A1000000000000000000000E /* GameStore+Gameplay.swift in Sources */,
 				A1000000000000000000000F /* GameStore+Modes.swift in Sources */,
+				A10000000000000000000026 /* GameStore+Formatting.swift in Sources */,
 				A10000000000000000000010 /* GameStore+Persistence.swift in Sources */,
 				A10000000000000000000011 /* CardSearchViewModel.swift in Sources */,
 				A10000000000000000000012 /* ModesViewModel.swift in Sources */,
 				A10000000000000000000013 /* CommandCenterGameViews.swift in Sources */,
+				A10000000000000000000028 /* GameHistoryViews.swift in Sources */,
 				A10000000000000000000014 /* CommandCenterToolsModesViews.swift in Sources */,
 				A10000000000000000000015 /* CommandCenterSettingsPlayerViews.swift in Sources */,
 				A1000000000000000000001C /* PlayerDetailViews.swift in Sources */,

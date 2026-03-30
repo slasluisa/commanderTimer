@@ -10,7 +10,7 @@ struct CenterHub: View {
     let onOpenMenu: () -> Void
     let onNewGame: () -> Void
 
-private var reduceMotion: Bool {
+    private var reduceMotion: Bool {
         accessibilityReduceMotion || store.state.settings.prefersReducedAnimations
     }
 
@@ -180,4 +180,3 @@ struct WelcomeTipRow: View {
         }
     }
 }
-

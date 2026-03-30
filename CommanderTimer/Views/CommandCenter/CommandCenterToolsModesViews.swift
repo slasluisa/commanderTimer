@@ -22,8 +22,11 @@ struct ToolsView: View {
                             MetricPill(title: "Qty", value: "\(Int(quantity))")
                         }
 
-                        ArcaneSliderRow(label: "Die sides", valueText: "d\(Int(dieSides))", value: $dieSides, range: 4...20, step: 2)
-                        ArcaneSliderRow(label: "Quantity", valueText: "\(Int(quantity))", value: $quantity, range: 1...6, step: 1)
+                        ArcaneSliderRow(
+                            label: "Die sides", valueText: "d\(Int(dieSides))", value: $dieSides, range: 4...20, step: 2
+                        )
+                        ArcaneSliderRow(
+                            label: "Quantity", valueText: "\(Int(quantity))", value: $quantity, range: 1...6, step: 1)
 
                         AdaptiveStack(isVertical: shouldStackActions, spacing: 12) {
                             Button("Roll Dice") {
@@ -113,11 +116,16 @@ struct ModesView: View {
 
                     SectionCard(title: kind.title, subtitle: kind.subtitle) {
                         VStack(alignment: .leading, spacing: 12) {
-                            Toggle("Enabled", isOn: Binding(get: {
-                                deck.isEnabled
-                            }, set: { _ in
-                                store.toggleMode(kind)
-                            }))
+                            Toggle(
+                                "Enabled",
+                                isOn: Binding(
+                                    get: {
+                                        deck.isEnabled
+                                    },
+                                    set: { _ in
+                                        store.toggleMode(kind)
+                                    })
+                            )
                             .tint(Arcane.violet)
                             .foregroundStyle(Arcane.cream)
 
@@ -180,7 +188,12 @@ struct ModesView: View {
                             }
 
                             HStack(spacing: 12) {
-                                Button(viewModel.isLoading(kind) ? "Loading..." : (deck.cards.isEmpty && deck.currentCard == nil ? UXCopy.loadDeck : UXCopy.drawCard)) {
+                                Button(
+                                    viewModel.isLoading(kind)
+                                        ? "Loading..."
+                                        : (deck.cards.isEmpty && deck.currentCard == nil
+                                            ? UXCopy.loadDeck : UXCopy.drawCard)
+                                ) {
                                     viewModel.loadOrDraw(kind, store: store)
                                 }
                                 .buttonStyle(ArcaneButtonStyle())

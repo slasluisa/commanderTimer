@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - "codex/**"
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint
+        run: make lint
+      - name: Maintainability
+        run: make maintainability
+
+  unit-tests:
+    runs-on: macos-latest
+    needs: quality
+    env:
+      DERIVED_DATA: /tmp/commanderTimer-ci-unit
+      RESULT_BUNDLE: /tmp/CommanderTimerCI-unit.xcresult
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find simulator
+        id: simulator
+        run: echo "id=$(zsh ./scripts/find-simulator-id.sh 'iPhone')" >> "$GITHUB_OUTPUT"
+      - name: Boot simulator
+        run: |
+          xcrun simctl boot "${{ steps.simulator.outputs.id }}" || true
+          xcrun simctl bootstatus "${{ steps.simulator.outputs.id }}" -b
+      - name: Build for testing
+        run: |
+          xcodebuild build-for-testing \
+            -scheme CommanderTimer \
+            -project CommanderTimer.xcodeproj \
+            -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}" \
+            -derivedDataPath "$DERIVED_DATA" \
+            -enableCodeCoverage YES \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Run unit tests
+        run: |
+          xcodebuild test-without-building \
+            -scheme CommanderTimer \
+            -project CommanderTimer.xcodeproj \
+            -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}" \
+            -derivedDataPath "$DERIVED_DATA" \
+            -resultBundlePath "$RESULT_BUNDLE" \
+            -enableCodeCoverage YES \
+            -only-testing:CommanderTimerTests \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Enforce coverage
+        run: ./scripts/check-coverage.sh "$RESULT_BUNDLE"
+      - name: Upload unit xcresult
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CommanderTimer-unit-xcresult
+          path: /tmp/CommanderTimerCI-unit.xcresult
+          if-no-files-found: ignore
+
+  ui-tests:
+    runs-on: macos-latest
+    needs: quality
+    env:
+      DERIVED_DATA: /tmp/commanderTimer-ci-ui
+      RESULT_BUNDLE: /tmp/CommanderTimerCI-ui.xcresult
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find simulator
+        id: simulator
+        run: echo "id=$(zsh ./scripts/find-simulator-id.sh 'iPhone')" >> "$GITHUB_OUTPUT"
+      - name: Boot simulator
+        run: |
+          xcrun simctl boot "${{ steps.simulator.outputs.id }}" || true
+          xcrun simctl bootstatus "${{ steps.simulator.outputs.id }}" -b
+      - name: Build for testing
+        run: |
+          xcodebuild build-for-testing \
+            -scheme CommanderTimer \
+            -project CommanderTimer.xcodeproj \
+            -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}" \
+            -derivedDataPath "$DERIVED_DATA" \
+            -enableCodeCoverage YES \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Run UI tests
+        run: |
+          xcodebuild test-without-building \
+            -scheme CommanderTimer \
+            -project CommanderTimer.xcodeproj \
+            -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}" \
+            -derivedDataPath "$DERIVED_DATA" \
+            -resultBundlePath "$RESULT_BUNDLE" \
+            -enableCodeCoverage YES \
+            -only-testing:CommanderTimerUITests \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Upload UI xcresult
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CommanderTimer-ui-xcresult
+          path: /tmp/CommanderTimerCI-ui.xcresult
+          if-no-files-found: ignore
