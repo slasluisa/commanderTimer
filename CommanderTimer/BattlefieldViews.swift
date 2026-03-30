@@ -74,6 +74,9 @@ struct BattlefieldScreen: View {
         }
         .statusBarHidden(true)
         .persistentSystemOverlays(.hidden)
+        .onReceive(NotificationCenter.default.publisher(for: .deviceDidShake)) { _ in
+            store.rollDice(sides: 20, quantity: 1)
+        }
     }
 }
 
