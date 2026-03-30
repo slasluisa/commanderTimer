@@ -10,6 +10,8 @@ final class GameStore: ObservableObject {
     }
 
     @Published var now = Date()
+    @Published var rouletteHighlightID: UUID? = nil
+    @Published var rouletteFinished = false
 
     private let storageKey = "CommanderTimer.appState"
     private var cancellables = Set<AnyCancellable>()
@@ -75,6 +77,59 @@ final class GameStore: ObservableObject {
     func resetGame() {
         let settings = state.settings
         state = AppState.fresh(settings: settings)
+        runRoulette()
+    }
+
+    func runRoulette() {
+        rouletteFinished = false
+        rouletteHighlightID = nil
+        let players = state.players
+        guard players.count >= 2 else {
+            rouletteHighlightID = players.first?.id
+            rouletteFinished = true
+            return
+        }
+
+        let winnerID = state.activePlayerID ?? players.randomElement()!.id
+        let winnerIndex = players.firstIndex(where: { $0.id == winnerID }) ?? 0
+
+        // Hide active player during roulette so "Start Game" button doesn't spoil the winner
+        state.activePlayerID = nil
+
+        // Build a sequence: cycle through players multiple times, ending on the winner
+        // At least 2 full rotations + land on winner
+        let fullRotations = 3
+        let totalSteps = fullRotations * players.count + winnerIndex + 1
+        var delays: [TimeInterval] = []
+        var cumulative: TimeInterval = 0.3
+
+        for step in 0..<totalSteps {
+            delays.append(cumulative)
+            // Ease-out: start fast, slow down toward the end
+            let progress = Double(step) / Double(totalSteps)
+            let interval = 0.06 + 0.28 * pow(progress, 2.2)
+            cumulative += interval
+        }
+
+        for (step, delay) in delays.enumerated() {
+            let playerIndex = step % players.count
+            let pid = players[playerIndex].id
+            let isLast = step == totalSteps - 1
+
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+                self?.rouletteHighlightID = pid
+                if isLast {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+                        self?.state.activePlayerID = winnerID
+                        self?.rouletteFinished = true
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
+                            self?.rouletteHighlightID = nil
+                            self?.rouletteFinished = false
+                        }
+                    }
+                }
+            }
+        }
     }
 
     func setStartingLife(_ life: Int) {
@@ -185,9 +240,13 @@ final class GameStore: ObservableObject {
         guard let source = state.players.first(where: { $0.id == sourceID }) else { return }
         updatePlayer(targetID) { target in
             if let index = target.incomingCommanderDamage.firstIndex(where: { $0.sourcePlayerID == sourceID && $0.slot == slot }) {
+                let oldAmount = target.incomingCommanderDamage[index].amount
+                let delta = amount - oldAmount
+                target.life -= delta
                 target.incomingCommanderDamage[index].amount = amount
                 target.incomingCommanderDamage[index].sourcePlayerName = source.name
             } else {
+                target.life -= amount
                 target.incomingCommanderDamage.append(CommanderDamageEntry(sourcePlayerID: sourceID, sourcePlayerName: source.name, slot: slot, amount: amount))
             }
         }

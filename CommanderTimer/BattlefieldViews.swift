@@ -60,6 +60,8 @@ struct BattlefieldScreen: View {
                 selectedPlayer = player
             }
         }
+        .statusBarHidden(true)
+        .persistentSystemOverlays(.hidden)
     }
 }
 
@@ -97,8 +99,8 @@ struct BattlefieldBoard: View {
                         tile(for: 1, edge: .right)
                     }
                     HStack(spacing: divider) {
-                        tile(for: 2, edge: .left)
-                        tile(for: 3, edge: .right)
+                        tile(for: 3, edge: .left)
+                        tile(for: 2, edge: .right)
                     }
                 }
             default:
@@ -133,6 +135,12 @@ struct BattlefieldBoard: View {
 
 struct BattlefieldTile: View {
     @EnvironmentObject private var store: GameStore
+    @State private var activePulse = false
+    @State private var lifeFlash = false
+    @State private var previousLife: Int? = nil
+    @State private var lifeDelta: Int = 0
+    @State private var showDelta = false
+    @State private var defeatedAppear = false
 
     let player: PlayerState
     let edge: TableEdge
@@ -145,16 +153,24 @@ struct BattlefieldTile: View {
         player.counters.filter { $0.value > 0 }.prefix(3).map { $0 }
     }
 
-    private var clockString: String {
-        store.formattedDuration(store.remainingClock(for: player.id))
-    }
-
     private var isActive: Bool {
         store.state.activePlayerID == player.id
     }
 
     private var isGameStarted: Bool {
         store.state.isGameStarted
+    }
+
+    private var isRouletteHighlighted: Bool {
+        store.rouletteHighlightID == player.id
+    }
+
+    private var isRouletteWinner: Bool {
+        store.rouletteFinished && store.rouletteHighlightID == player.id
+    }
+
+    private var isRouletteRunning: Bool {
+        store.rouletteHighlightID != nil
     }
 
     var body: some View {
@@ -184,32 +200,13 @@ struct BattlefieldTile: View {
                 // Header: name + clock + LIVE badge
                 VStack {
                     HStack(alignment: .center) {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(player.name)
-                                .font(Font.georgia(14, bold: true))
-                                .foregroundStyle(Arcane.cream)
-                                .lineLimit(1)
-                            if isGameStarted {
-                                Text(clockString)
-                                    .font(.system(size: 10).monospacedDigit())
-                                    .foregroundStyle(Arcane.faded)
-                            }
-                        }
+                        Text(player.name)
+                            .font(Font.georgia(14, bold: true))
+                            .foregroundStyle(Arcane.cream)
+                            .lineLimit(1)
                         Spacer()
                         if isActive && isGameStarted {
-                            Text("LIVE")
-                                .font(.system(size: 9, weight: .black))
-                                .foregroundStyle(Arcane.lavender)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 5)
-                                .background(
-                                    Arcane.violet.opacity(0.3),
-                                    in: RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                )
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                        .stroke(Arcane.violet.opacity(0.5), lineWidth: 1)
-                                )
+                            LiveBadge()
                         } else if isActive && !isGameStarted {
                             Text("FIRST")
                                 .font(.system(size: 9, weight: .black))
@@ -230,6 +227,23 @@ struct BattlefieldTile: View {
 
                     Spacer()
 
+                    // Life delta indicator
+                    if showDelta {
+                        HStack {
+                            Spacer()
+                            Text(lifeDelta > 0 ? "+\(lifeDelta)" : "\(lifeDelta)")
+                                .font(.system(size: 14, weight: .black).monospacedDigit())
+                                .foregroundStyle(lifeDelta > 0 ? Arcane.etherBlue : Arcane.bloodRose)
+                                .shadow(color: (lifeDelta > 0 ? Arcane.etherBlue : Arcane.bloodRose).opacity(0.5), radius: 8)
+                                .transition(.asymmetric(
+                                    insertion: .scale(scale: 0.5).combined(with: .opacity),
+                                    removal: .opacity
+                                ))
+                            Spacer()
+                        }
+                        .rotationEffect(.degrees(edge.rotation))
+                    }
+
                     if !nonZeroCounters.isEmpty {
                         HStack(spacing: 6) {
                             ForEach(nonZeroCounters) { counter in
@@ -241,14 +255,56 @@ struct BattlefieldTile: View {
                     }
                 }
 
+                // Life flash overlay
+                if lifeFlash {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(
+                            lifeDelta > 0
+                                ? Arcane.etherBlue.opacity(0.08)
+                                : Arcane.bloodRose.opacity(0.1)
+                        )
+                        .allowsHitTesting(false)
+                }
+
+                // Roulette highlight overlay
+                if isRouletteHighlighted {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(
+                            isRouletteWinner
+                                ? Arcane.relicGold.opacity(0.15)
+                                : Arcane.violet.opacity(0.1)
+                        )
+                        .allowsHitTesting(false)
+
+                    if isRouletteWinner {
+                        VStack(spacing: 4) {
+                            Image(systemName: "crown.fill")
+                                .font(.system(size: 32))
+                                .foregroundStyle(Arcane.relicGold)
+                                .shadow(color: Arcane.relicGold.opacity(0.6), radius: 12)
+                        }
+                        .rotationEffect(.degrees(edge.rotation))
+                        .transition(.scale.combined(with: .opacity))
+                    }
+                }
+
                 // Eliminated overlay
                 if player.isEliminated {
-                    Arcane.void.opacity(0.75)
-                    RadialGradient(colors: [Arcane.bloodRose.opacity(0.1), .clear], center: .center, startRadius: 0, endRadius: 150)
+                    Arcane.void.opacity(defeatedAppear ? 0.8 : 0)
+                    RadialGradient(
+                        colors: [Arcane.bloodRose.opacity(defeatedAppear ? 0.12 : 0), .clear],
+                        center: .center,
+                        startRadius: 0,
+                        endRadius: 150
+                    )
                     VStack(spacing: 6) {
+                        Image(systemName: "xmark.seal.fill")
+                            .font(.system(size: 28))
+                            .foregroundStyle(Arcane.bloodRose.opacity(0.6))
+                            .shadow(color: Arcane.bloodRose.opacity(0.4), radius: 12)
                         Text("DEFEATED")
                             .font(Font.georgia(22, bold: true))
-                            .tracking(2)
+                            .tracking(3)
                             .foregroundStyle(Arcane.bloodRose)
                             .shadow(color: Arcane.bloodRose.opacity(0.6), radius: 12)
                         Text(player.defeatMessage)
@@ -257,19 +313,79 @@ struct BattlefieldTile: View {
                     }
                     .padding(20)
                     .multilineTextAlignment(.center)
+                    .scaleEffect(defeatedAppear ? 1 : 0.8)
+                    .opacity(defeatedAppear ? 1 : 0)
+                    .onAppear {
+                        withAnimation(.easeOut(duration: 0.4)) {
+                            defeatedAppear = true
+                        }
+                    }
+                    .onDisappear {
+                        defeatedAppear = false
+                    }
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .stroke(
-                        isActive ? Arcane.violet.opacity(0.7) : Arcane.relicGold.opacity(0.08),
-                        lineWidth: isActive ? 2 : 0.5
+                        isRouletteWinner
+                            ? Arcane.relicGold.opacity(0.9)
+                            : isRouletteHighlighted
+                                ? Arcane.violet.opacity(0.7)
+                                : isActive && !isRouletteRunning
+                                    ? Arcane.violet.opacity(activePulse ? 0.8 : 0.4)
+                                    : Arcane.relicGold.opacity(0.08),
+                        lineWidth: isRouletteWinner ? 3 : isRouletteHighlighted ? 2.5 : isActive && !isRouletteRunning ? 2.5 : 0.5
                     )
             )
-            .shadow(color: isActive ? Arcane.violet.opacity(0.25) : .clear, radius: 8)
+            .shadow(
+                color: isRouletteWinner
+                    ? Arcane.relicGold.opacity(0.5)
+                    : isRouletteHighlighted
+                        ? Arcane.violet.opacity(0.3)
+                        : isActive && !isRouletteRunning
+                            ? Arcane.violet.opacity(activePulse ? 0.35 : 0.15)
+                            : .clear,
+                radius: isRouletteWinner ? 16 : 12
+            )
+            .animation(.easeOut(duration: 0.08), value: isRouletteHighlighted)
+            .animation(.easeOut(duration: 0.3), value: isRouletteWinner)
             .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .onLongPressGesture(minimumDuration: 0.45, perform: onEdit)
+            .onChange(of: isActive) { _, active in
+                if active {
+                    withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
+                        activePulse = true
+                    }
+                } else {
+                    withAnimation(.easeOut(duration: 0.3)) {
+                        activePulse = false
+                    }
+                }
+            }
+            .onChange(of: player.life) { oldValue, newValue in
+                let delta = newValue - oldValue
+                guard delta != 0 else { return }
+                lifeDelta = delta
+                withAnimation(.easeOut(duration: 0.15)) {
+                    lifeFlash = true
+                    showDelta = true
+                }
+                withAnimation(.easeOut(duration: 0.4).delay(0.15)) {
+                    lifeFlash = false
+                }
+                withAnimation(.easeOut(duration: 0.3).delay(1.2)) {
+                    showDelta = false
+                }
+            }
+            .onAppear {
+                if isActive {
+                    withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
+                        activePulse = true
+                    }
+                }
+            }
         }
     }
 
@@ -287,15 +403,61 @@ struct BattlefieldTile: View {
                 )
             }
         } else {
-            LinearGradient(
-                colors: [
-                    Color(hex: player.theme.secondaryHex).opacity(0.8),
-                    Color(hex: player.theme.primaryHex).opacity(0.9)
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .overlay(Arcane.void.opacity(0.45))
+            ZStack {
+                LinearGradient(
+                    colors: [
+                        Color(hex: player.theme.secondaryHex).opacity(0.8),
+                        Color(hex: player.theme.primaryHex).opacity(0.9)
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                .overlay(Arcane.void.opacity(0.45))
+
+                // Subtle inner texture
+                RadialGradient(
+                    colors: [
+                        Color(hex: player.theme.primaryHex).opacity(0.15),
+                        Color.clear
+                    ],
+                    center: UnitPoint(x: 0.7, y: 0.8),
+                    startRadius: 0,
+                    endRadius: 300
+                )
+            }
+        }
+    }
+}
+
+// MARK: - LiveBadge
+
+struct LiveBadge: View {
+    @State private var pulse = false
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Circle()
+                .fill(Arcane.violet)
+                .frame(width: 6, height: 6)
+                .shadow(color: Arcane.violet.opacity(pulse ? 0.8 : 0.3), radius: pulse ? 6 : 3)
+            Text("LIVE")
+                .font(.system(size: 9, weight: .black))
+                .foregroundStyle(Arcane.lavender)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
+        .background(
+            Arcane.violet.opacity(0.3),
+            in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .stroke(Arcane.violet.opacity(0.5), lineWidth: 1)
+        )
+        .onAppear {
+            withAnimation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) {
+                pulse = true
+            }
         }
     }
 }
@@ -313,9 +475,46 @@ struct RotatedLifeFace: View {
     let onPassTurn: () -> Void
     let onStartGame: () -> Void
 
+    private var remainingSeconds: TimeInterval {
+        store.remainingClock(for: player.id)
+    }
+
+    private var clockString: String {
+        store.formattedDuration(remainingSeconds)
+    }
+
+    private var isClockLow: Bool {
+        store.state.chessClock.isEnabled && remainingSeconds > 0 && remainingSeconds <= 60
+    }
+
+    private var isClockCritical: Bool {
+        store.state.chessClock.isEnabled && remainingSeconds > 0 && remainingSeconds <= 15
+    }
+
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 4) {
             Spacer()
+
+            // Clock timer above life total
+            if isGameStarted && store.state.chessClock.isEnabled {
+                Text(clockString)
+                    .font(Font.georgia(42, bold: true))
+                    .minimumScaleFactor(0.3)
+                    .lineLimit(1)
+                    .monospacedDigit()
+                    .foregroundStyle(
+                        isClockCritical ? Arcane.bloodRose :
+                        isClockLow ? Arcane.relicGold :
+                        Arcane.lavender
+                    )
+                    .shadow(
+                        color: isClockCritical ? Arcane.bloodRose.opacity(0.5) :
+                               isClockLow ? Arcane.relicGold.opacity(0.4) :
+                               Arcane.violet.opacity(0.3),
+                        radius: 12
+                    )
+                    .contentTransition(.numericText())
+            }
 
             // Life total with horizontal +/- buttons
             HStack(spacing: 16) {
@@ -330,9 +529,14 @@ struct RotatedLifeFace: View {
                         .font(Font.georgia(80, bold: true))
                         .minimumScaleFactor(0.3)
                         .lineLimit(1)
-                        .foregroundStyle(Arcane.cream)
+                        .foregroundStyle(
+                            player.life <= 0 ? Arcane.bloodRose :
+                            player.life <= 5 ? Arcane.relicGold :
+                            Arcane.cream
+                        )
                         .shadow(color: Arcane.violet.opacity(0.5), radius: 16)
                         .contentTransition(.numericText())
+                        .animation(.snappy(duration: 0.25), value: player.life)
                 }
                 .buttonStyle(.plain)
 
@@ -365,16 +569,20 @@ struct RotatedLifeFace: View {
                     .buttonStyle(.plain)
                 } else {
                     Button(action: onPassTurn) {
-                        Text("Pass Turn")
-                            .font(.system(size: 12, weight: .bold))
-                            .foregroundStyle(Arcane.lavender)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 8)
-                            .background(
-                                Arcane.violet.opacity(0.25),
-                                in: Capsule()
-                            )
-                            .overlay(Capsule().stroke(Arcane.violet.opacity(0.4), lineWidth: 1))
+                        HStack(spacing: 6) {
+                            Image(systemName: "arrow.right.circle.fill")
+                                .font(.system(size: 14, weight: .semibold))
+                            Text("Pass Turn")
+                                .font(.system(size: 16, weight: .bold))
+                        }
+                        .foregroundStyle(Arcane.lavender)
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 12)
+                        .background(
+                            Arcane.violet.opacity(0.25),
+                            in: Capsule()
+                        )
+                        .overlay(Capsule().stroke(Arcane.violet.opacity(0.4), lineWidth: 1))
                     }
                     .buttonStyle(.plain)
                 }
@@ -398,10 +606,10 @@ struct LifeAdjustButton: View {
             Image(systemName: symbol)
                 .font(.system(size: 22, weight: .bold))
                 .foregroundStyle(Color.white.opacity(0.5))
-                .frame(width: 44, height: 44)
-                .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .frame(width: 48, height: 48)
+                .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .stroke(Color.white.opacity(0.1), lineWidth: 1)
                 )
         }
@@ -417,11 +625,18 @@ struct LifeAdjustButton: View {
 // MARK: - CenterHub (small menu orb only)
 
 struct CenterHub: View {
+    @State private var breathing = false
     let onOpenMenu: () -> Void
 
     var body: some View {
         Button(action: onOpenMenu) {
             ZStack {
+                // Outer glow ring
+                Circle()
+                    .fill(Arcane.violet.opacity(breathing ? 0.12 : 0.06))
+                    .frame(width: 56, height: 56)
+                    .blur(radius: 4)
+
                 Circle()
                     .fill(
                         RadialGradient(
@@ -434,15 +649,28 @@ struct CenterHub: View {
                     .frame(width: 44, height: 44)
                     .overlay(
                         Circle()
-                            .stroke(Arcane.relicGold.opacity(0.3), lineWidth: 1.5)
+                            .stroke(
+                                LinearGradient(
+                                    colors: [Arcane.relicGold.opacity(0.5), Arcane.relicGold.opacity(0.15)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ),
+                                lineWidth: 1.5
+                            )
                     )
                     .shadow(color: Arcane.violet.opacity(0.3), radius: 10)
 
-                Image(systemName: "line.3.horizontal")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(Arcane.relicGold.opacity(0.7))
+                Image(systemName: "sparkle")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Arcane.relicGold.opacity(0.8))
+                    .shadow(color: Arcane.relicGold.opacity(0.4), radius: 4)
             }
         }
         .buttonStyle(.plain)
+        .onAppear {
+            withAnimation(.easeInOut(duration: 2.5).repeatForever(autoreverses: true)) {
+                breathing = true
+            }
+        }
     }
 }

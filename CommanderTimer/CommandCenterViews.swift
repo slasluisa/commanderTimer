@@ -123,6 +123,7 @@ struct CommandCenterSheet: View {
 
 struct GameCenterView: View {
     @EnvironmentObject private var store: GameStore
+    @Environment(\.dismiss) private var dismiss
     let onEditPlayer: (PlayerState) -> Void
 
     var body: some View {
@@ -209,7 +210,10 @@ struct GameCenterView: View {
                 // Reset section
                 SectionCard(title: "Reset", subtitle: "Start a fresh game with current settings") {
                     Button("New Game") {
-                        store.resetGame()
+                        dismiss()
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                            store.resetGame()
+                        }
                     }
                     .buttonStyle(DestructiveButtonStyle())
                 }
@@ -487,6 +491,7 @@ private struct ModesView: View {
 
 private struct SettingsView: View {
     @EnvironmentObject private var store: GameStore
+    @Environment(\.dismiss) private var dismiss
     @State private var startingLife: Double = 40
     @State private var defaultPlayers: Double = 4
     @State private var defaultChessMinutes: Double = 20
@@ -522,7 +527,7 @@ private struct SettingsView: View {
                             label: "Chess clock (min)",
                             value: "\(Int(defaultChessMinutes))",
                             binding: $defaultChessMinutes,
-                            range: 5...60,
+                            range: 1...60,
                             step: 1
                         )
                     }
@@ -538,7 +543,10 @@ private struct SettingsView: View {
                         .buttonStyle(ArcaneButtonStyle())
 
                         Button("New Game") {
-                            store.resetGame()
+                            dismiss()
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                                store.resetGame()
+                            }
                         }
                         .buttonStyle(DestructiveButtonStyle())
                     }
