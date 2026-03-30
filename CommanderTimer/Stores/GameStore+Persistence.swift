@@ -41,120 +41,9 @@ extension GameStore {
         clockController.setBank(for: playerID, seconds: seconds)
     }
 
-    func nextAlivePlayerID(after currentID: UUID) -> UUID? {
-        TurnRules.nextAlivePlayerID(players: state.players, after: currentID)
-    }
-
-    func updatePlayer(_ playerID: UUID, mutate: (inout PlayerState) -> Void) {
-        guard let index = state.players.firstIndex(where: { $0.id == playerID }) else { return }
-        mutate(&state.players[index])
-    }
-
-    func reseatPlayers() {
-        for index in state.players.indices {
-            state.players[index].seat = index + 1
-            if state.players[index].name.hasPrefix("Player ") {
-                state.players[index].name = "Player \(index + 1)"
-            }
-        }
-    }
-
-    func syncAncillaryState() {
-        let ids = Set(state.players.map(\.id))
-
-        for player in state.players where !state.turnMetrics.contains(where: { $0.playerID == player.id }) {
-            state.turnMetrics.append(PlayerTurnMetric(playerID: player.id))
-        }
-        state.turnMetrics.removeAll { !ids.contains($0.playerID) }
-
-        let fullBank = state.chessClock.minutesPerPlayer * 60
-        for player in state.players where !state.chessClock.banks.contains(where: { $0.playerID == player.id }) {
-            state.chessClock.banks.append(PlayerBank(playerID: player.id, secondsRemaining: fullBank))
-        }
-        state.chessClock.banks.removeAll { !ids.contains($0.playerID) }
-
-        for playerIndex in state.players.indices {
-            state.players[playerIndex].incomingCommanderDamage.removeAll { !ids.contains($0.sourcePlayerID) }
-        }
-
-        refreshCommanderDamageNames()
-        validateStateSnapshot(context: "sync ancillary state")
-    }
-
-    func refreshCommanderDamageNames() {
-        let names = Dictionary(uniqueKeysWithValues: state.players.map { ($0.id, $0.name) })
-        for playerIndex in state.players.indices {
-            for damageIndex in state.players[playerIndex].incomingCommanderDamage.indices {
-                let sourceID = state.players[playerIndex].incomingCommanderDamage[damageIndex].sourcePlayerID
-                state.players[playerIndex].incomingCommanderDamage[damageIndex].sourcePlayerName =
-                    names[sourceID] ?? "Unknown"
-            }
-        }
-    }
-
     func addToolHistory(_ message: String) {
         state.toolHistory.insert(ToolHistoryEntry(message: message), at: 0)
         state.toolHistory = Array(state.toolHistory.prefix(25))
-    }
-
-    func log(_ message: String) {
-        state.gameLog.insert(GameLogEntry(message: message, turnNumber: state.turnNumber), at: 0)
-        state.gameLog = Array(state.gameLog.prefix(200))
-    }
-
-    func playerName(_ id: UUID) -> String {
-        state.players.first(where: { $0.id == id })?.name ?? "Unknown"
-    }
-
-    func deck(for kind: ModeKind) -> ModeDeck {
-        switch kind {
-        case .planechase:
-            return state.modes.planechase
-        case .archenemy:
-            return state.modes.archenemy
-        case .bounty:
-            return state.modes.bounty
-        }
-    }
-
-    func setDeck(_ deck: ModeDeck, for kind: ModeKind) {
-        switch kind {
-        case .planechase:
-            state.modes.planechase = deck
-        case .archenemy:
-            state.modes.archenemy = deck
-        case .bounty:
-            state.modes.bounty = deck
-        }
-    }
-
-    func checkElimination(for playerID: UUID) {
-        guard let player = state.players.first(where: { $0.id == playerID }),
-            !player.isEliminated
-        else { return }
-
-        if let reason = EliminationRules.eliminationReason(for: player, settings: state.settings) {
-            toggleElimination(for: playerID)
-            log(reason)
-        }
-    }
-
-    func snapshotPlayer(_ playerID: UUID) {
-        guard let player = state.players.first(where: { $0.id == playerID }) else { return }
-        lastSnapshot = UndoSnapshot(playerID: playerID, player: player)
-        canUndo = true
-    }
-
-    func cancelRoulette() {
-        rouletteGeneration = UUID()
-        rouletteWorkItems.forEach { $0.cancel() }
-        rouletteWorkItems.removeAll()
-        rouletteHighlightID = nil
-        rouletteFinished = false
-    }
-
-    func migrateLegacyThemeImagesIfNeeded() {
-        persistenceCoordinator.migrateLegacyThemeImagesIfNeeded()
     }
 
     static func applyOrientationLock(_ lock: OrientationLock) {
@@ -230,10 +119,8 @@ final class ClockController {
         if let currentPlayerID = store.state.activePlayerID,
             let metricIndex = store.state.turnMetrics.firstIndex(where: { $0.playerID == currentPlayerID })
         {
-            store.updateTurnMetrics {
-                $0[metricIndex].turnsTaken += 1
-                $0[metricIndex].totalActiveSeconds += elapsed
-            }
+            store.state.turnMetrics[metricIndex].turnsTaken += 1
+            store.state.turnMetrics[metricIndex].totalActiveSeconds += elapsed
         }
 
         if store.state.chessClock.isEnabled,
@@ -246,7 +133,7 @@ final class ClockController {
     }
 
     func setBank(for playerID: UUID, seconds: TimeInterval) {
-        store.updateChessClock {
+        store.mutateChessClock {
             if let index = $0.banks.firstIndex(where: { $0.playerID == playerID }) {
                 $0.banks[index].secondsRemaining = max(0, seconds)
             }
@@ -256,19 +143,17 @@ final class ClockController {
 
     func toggleGameClock() {
         if store.state.gameClock.runningSince == nil {
-            store.updateGameClock { $0.runningSince = store.now }
+            store.state.gameClock.runningSince = store.now
         } else {
-            store.updateGameClock {
-                $0.accumulated = gameElapsed()
-                $0.runningSince = nil
-            }
+            store.state.gameClock.accumulated = gameElapsed()
+            store.state.gameClock.runningSince = nil
         }
         store.playFeedback(.tap)
     }
 
     func toggleChessClock() {
         guard store.state.chessClock.isEnabled else {
-            store.updateChessClock {
+            store.mutateChessClock {
                 $0.isEnabled = true
                 $0.isRunning = true
                 $0.activePlayerID = store.state.activePlayerID
@@ -280,12 +165,12 @@ final class ClockController {
 
         if store.state.chessClock.isRunning {
             applyElapsedTurnTime()
-            store.updateChessClock {
+            store.mutateChessClock {
                 $0.isRunning = false
                 $0.runningSince = nil
             }
         } else {
-            store.updateChessClock {
+            store.mutateChessClock {
                 $0.isRunning = true
                 $0.activePlayerID = store.state.activePlayerID
                 $0.runningSince = store.now
@@ -296,8 +181,8 @@ final class ClockController {
 
     func setChessMinutes(_ minutes: Double) {
         let clamped = min(90, max(1, minutes))
-        store.updateSettings { $0.defaultChessMinutes = clamped }
-        store.updateChessClock {
+        store.state.settings.defaultChessMinutes = clamped
+        store.mutateChessClock {
             $0.minutesPerPlayer = clamped
             $0.banks = store.state.players.map { player in
                 let current = remainingClock(for: player.id)
@@ -399,5 +284,20 @@ final class PersistenceCoordinator {
         store.appendPersistenceRecoveryMessage(
             "Could not save the latest game changes. Recent progress may be lost if the app closes."
         )
+    }
+}
+
+// MARK: - Persistence Internals
+
+@MainActor
+private extension GameStore {
+    func mutateChessClock(_ mutate: (inout ChessClockState) -> Void) {
+        mutate(&state.chessClock)
+    }
+
+    func appendPersistenceRecoveryMessage(_ message: String) {
+        guard !message.isEmpty else { return }
+        guard persistenceRecoveryMessages.contains(message) == false else { return }
+        persistenceRecoveryMessages.append(message)
     }
 }

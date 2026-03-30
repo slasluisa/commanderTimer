@@ -6,8 +6,8 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 
 - [x] Break the remaining mixed-concern files into focused units, starting with `CommanderTimer/Views/Shared/SharedComponents.swift`, `CommanderTimer/Views/CommandCenter/CommandCenterGameViews.swift`, `CommanderTimer/Views/Battlefield/BattlefieldTileViews.swift`, and `CommanderTimer/Views/Shared/CardViews.swift`.
 - [x] Move non-view concerns out of `Views/Shared`, especially audio, haptics, date/random providers, and shake detection, into `Services` or a dedicated `Support` area.
-- [ ] Reduce the public surface area of `GameStore` where possible so outside callers use higher-level intents instead of low-level mutation helpers.
-- [ ] Make helper mutation methods on `GameStore` internal/private unless they are intentionally part of the app's state-management API.
+- [x] Reduce the public surface area of `GameStore` where possible so outside callers use higher-level intents instead of low-level mutation helpers.
+- [x] Make helper mutation methods on `GameStore` internal/private unless they are intentionally part of the app's state-management API.
 - [x] Add a short architecture decision record for the key patterns in the app: single app store, collaborator engines, persistence versioning, async service seams, and view-model responsibilities.
 - [x] Enforce the folder boundaries described in `docs/architecture-rules.md` and `docs/project-structure.md` so the codebase matches the docs exactly.
 - [x] Add a review rule that no new file may mix UI, service logic, and platform integration concerns without a documented exception.

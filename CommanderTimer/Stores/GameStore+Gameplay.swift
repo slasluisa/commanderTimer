@@ -140,14 +140,12 @@ final class TurnEngine {
             AppLogger.state.warning("Starting a game without an active player selection.")
         }
         DiagnosticsCenter.shared.recordAnalytics("game_started", metadata: ["players": "\(store.state.players.count)"])
-        store.setGameStarted(true)
-        store.setTurnStartedAt(store.now)
-        store.updateGameClock { $0.runningSince = store.now }
-        store.updateChessClock {
-            $0.isRunning = true
-            $0.activePlayerID = store.state.activePlayerID
-            $0.runningSince = store.now
-        }
+        store.state.isGameStarted = true
+        store.state.turnStartedAt = store.now
+        store.state.gameClock.runningSince = store.now
+        store.state.chessClock.isRunning = true
+        store.state.chessClock.activePlayerID = store.state.activePlayerID
+        store.state.chessClock.runningSince = store.now
         store.log("Game started")
         store.playFeedback(.success)
     }
@@ -159,11 +157,10 @@ final class TurnEngine {
         }
         DiagnosticsCenter.shared.recordAnalytics("game_reset", metadata: ["players": "\(store.state.players.count)"])
         let settings = store.state.settings
-        store.replaceState(
-            with: AppState.fresh(settings: settings) { players in
-                store.randomizer.element(from: players)?.id
-            }
-        )
+        store.state = AppState.fresh(settings: settings) { players in
+            store.randomizer.element(from: players)?.id
+        }
+        store.validateStateSnapshot(context: "replace state")
         store.lastSnapshot = nil
         store.canUndo = false
         store.playFeedback(.impact)
@@ -186,7 +183,7 @@ final class TurnEngine {
         let generation = UUID()
         store.rouletteGeneration = generation
 
-        store.setActivePlayer(nil)
+        store.state.activePlayerID = nil
 
         let fullRotations = 3
         let totalSteps = fullRotations * players.count + winnerIndex + 1
@@ -213,7 +210,7 @@ final class TurnEngine {
                 guard isLast else { return }
                 let winnerWorkItem = DispatchWorkItem { [weak store = store] in
                     guard let store, store.rouletteGeneration == generation else { return }
-                    store.setActivePlayer(winnerID)
+                    store.state.activePlayerID = winnerID
                     store.rouletteFinished = true
                     store.playFeedback(.success)
 
@@ -240,7 +237,7 @@ final class TurnEngine {
         else { return }
         var players = store.state.players
         players[index] = snapshot.player
-        store.setPlayers(players)
+        store.state.players = players
         store.lastSnapshot = nil
         store.canUndo = false
         store.playFeedback(.tap)
@@ -261,13 +258,12 @@ final class TurnEngine {
             )
             return
         }
-        store.setActivePlayer(next)
-        store.setTurnNumber(store.state.turnNumber + 1)
-        store.setTurnStartedAt(store.now)
-        store.updateChessClock {
-            $0.activePlayerID = next
-            $0.runningSince = $0.isEnabled && $0.isRunning ? store.now : nil
-        }
+        store.state.activePlayerID = next
+        store.state.turnNumber += 1
+        store.state.turnStartedAt = store.now
+        store.state.chessClock.activePlayerID = next
+        store.state.chessClock.runningSince =
+            store.state.chessClock.isEnabled && store.state.chessClock.isRunning ? store.now : nil
         store.log("Turn passed to \(store.playerName(next))")
         store.playFeedback(.tap)
         store.validateStateSnapshot(context: "advance turn")
@@ -283,7 +279,7 @@ final class PlayerStore {
     }
 
     func setStartingLife(_ life: Int) {
-        store.updateSettings { $0.startingLife = life }
+        store.state.settings.startingLife = life
     }
 
     func setPlayerCount(_ newCount: Int) {
@@ -294,21 +290,17 @@ final class PlayerStore {
             let extra = (store.state.players.count..<clamped).map {
                 PlayerState.fresh(index: $0, startingLife: store.state.settings.startingLife)
             }
-            var players = store.state.players
-            players.append(contentsOf: extra)
-            store.setPlayers(players)
+            store.state.players.append(contentsOf: extra)
         } else {
             let removedIDs = Set(store.state.players.suffix(from: clamped).map(\.id))
-            store.setPlayers(Array(store.state.players.prefix(clamped)))
-            store.updateTurnMetrics { $0.removeAll { removedIDs.contains($0.playerID) } }
-            store.updateChessClock { $0.banks.removeAll { removedIDs.contains($0.playerID) } }
+            store.state.players = Array(store.state.players.prefix(clamped))
+            store.state.turnMetrics.removeAll { removedIDs.contains($0.playerID) }
+            store.state.chessClock.banks.removeAll { removedIDs.contains($0.playerID) }
             if let activePlayerID = store.state.activePlayerID, removedIDs.contains(activePlayerID) {
-                store.setActivePlayer(store.state.players.first?.id)
-                store.setTurnStartedAt(store.now)
-                store.updateChessClock {
-                    $0.activePlayerID = store.state.activePlayerID
-                    $0.runningSince = store.now
-                }
+                store.state.activePlayerID = store.state.players.first?.id
+                store.state.turnStartedAt = store.now
+                store.state.chessClock.activePlayerID = store.state.activePlayerID
+                store.state.chessClock.runningSince = store.now
             }
         }
 
@@ -369,12 +361,10 @@ final class PlayerStore {
                 AppLogger.state.warning(
                     "Eliminating \(name, privacy: .public) left the game without a replacement active player.")
             }
-            store.setActivePlayer(replacementID)
-            store.setTurnStartedAt(store.now)
-            store.updateChessClock {
-                $0.activePlayerID = store.state.activePlayerID
-                $0.runningSince = store.now
-            }
+            store.state.activePlayerID = replacementID
+            store.state.turnStartedAt = store.now
+            store.state.chessClock.activePlayerID = store.state.activePlayerID
+            store.state.chessClock.runningSince = store.now
         }
         store.validateStateSnapshot(context: "toggle elimination")
     }
@@ -478,40 +468,128 @@ final class PlayerStore {
     }
 
     func setSoundEnabled(_ enabled: Bool) {
-        store.updateSettings { $0.soundEnabled = enabled }
+        store.state.settings.soundEnabled = enabled
         store.soundPlayer.isEnabled = enabled
     }
 
     func setMonarch(_ playerID: UUID?) {
-        store.updateTokens { $0.monarchID = $0.monarchID == playerID ? nil : playerID }
+        store.state.tokens.monarchID = store.state.tokens.monarchID == playerID ? nil : playerID
         store.playFeedback(.tap)
     }
 
     func setInitiative(_ playerID: UUID?) {
-        store.updateTokens { $0.initiativeID = $0.initiativeID == playerID ? nil : playerID }
+        store.state.tokens.initiativeID = store.state.tokens.initiativeID == playerID ? nil : playerID
         store.playFeedback(.tap)
     }
 
     func toggleDayNight() {
-        store.updateTokens {
-            switch $0.dayNight {
-            case .none:
-                $0.dayNight = .day
-            case .day:
-                $0.dayNight = .night
-            case .night:
-                $0.dayNight = .day
-            }
+        switch store.state.tokens.dayNight {
+        case .none:
+            store.state.tokens.dayNight = .day
+        case .day:
+            store.state.tokens.dayNight = .night
+        case .night:
+            store.state.tokens.dayNight = .day
         }
         store.playFeedback(.tap)
     }
 
     func clearDayNight() {
-        store.updateTokens { $0.dayNight = .none }
+        store.state.tokens.dayNight = .none
     }
 
     func setOrientationLock(_ lock: OrientationLock) {
-        store.updateSettings { $0.orientationLock = lock }
+        store.state.settings.orientationLock = lock
         GameStore.applyOrientationLock(lock)
+    }
+}
+
+// MARK: - Gameplay Internals
+
+@MainActor
+private extension GameStore {
+    func updatePlayer(_ playerID: UUID, mutate: (inout PlayerState) -> Void) {
+        guard let index = state.players.firstIndex(where: { $0.id == playerID }) else { return }
+        mutate(&state.players[index])
+    }
+
+    func reseatPlayers() {
+        for index in state.players.indices {
+            state.players[index].seat = index + 1
+            if state.players[index].name.hasPrefix("Player ") {
+                state.players[index].name = "Player \(index + 1)"
+            }
+        }
+    }
+
+    func syncAncillaryState() {
+        let ids = Set(state.players.map(\.id))
+
+        for player in state.players where !state.turnMetrics.contains(where: { $0.playerID == player.id }) {
+            state.turnMetrics.append(PlayerTurnMetric(playerID: player.id))
+        }
+        state.turnMetrics.removeAll { !ids.contains($0.playerID) }
+
+        let fullBank = state.chessClock.minutesPerPlayer * 60
+        for player in state.players where !state.chessClock.banks.contains(where: { $0.playerID == player.id }) {
+            state.chessClock.banks.append(PlayerBank(playerID: player.id, secondsRemaining: fullBank))
+        }
+        state.chessClock.banks.removeAll { !ids.contains($0.playerID) }
+
+        for playerIndex in state.players.indices {
+            state.players[playerIndex].incomingCommanderDamage.removeAll { !ids.contains($0.sourcePlayerID) }
+        }
+
+        refreshCommanderDamageNames()
+        validateStateSnapshot(context: "sync ancillary state")
+    }
+
+    func refreshCommanderDamageNames() {
+        let names = Dictionary(uniqueKeysWithValues: state.players.map { ($0.id, $0.name) })
+        for playerIndex in state.players.indices {
+            for damageIndex in state.players[playerIndex].incomingCommanderDamage.indices {
+                let sourceID = state.players[playerIndex].incomingCommanderDamage[damageIndex].sourcePlayerID
+                state.players[playerIndex].incomingCommanderDamage[damageIndex].sourcePlayerName =
+                    names[sourceID] ?? "Unknown"
+            }
+        }
+    }
+
+    func log(_ message: String) {
+        state.gameLog.insert(GameLogEntry(message: message, turnNumber: state.turnNumber), at: 0)
+        state.gameLog = Array(state.gameLog.prefix(200))
+    }
+
+    func playerName(_ id: UUID) -> String {
+        state.players.first(where: { $0.id == id })?.name ?? "Unknown"
+    }
+
+    func nextAlivePlayerID(after currentID: UUID) -> UUID? {
+        TurnRules.nextAlivePlayerID(players: state.players, after: currentID)
+    }
+
+    func checkElimination(for playerID: UUID) {
+        guard let player = state.players.first(where: { $0.id == playerID }),
+            !player.isEliminated
+        else { return }
+
+        if let reason = EliminationRules.eliminationReason(for: player, settings: state.settings) {
+            toggleElimination(for: playerID)
+            log(reason)
+        }
+    }
+
+    func snapshotPlayer(_ playerID: UUID) {
+        guard let player = state.players.first(where: { $0.id == playerID }) else { return }
+        lastSnapshot = UndoSnapshot(playerID: playerID, player: player)
+        canUndo = true
+    }
+
+    func cancelRoulette() {
+        rouletteGeneration = UUID()
+        rouletteWorkItems.forEach { $0.cancel() }
+        rouletteWorkItems.removeAll()
+        rouletteHighlightID = nil
+        rouletteFinished = false
     }
 }

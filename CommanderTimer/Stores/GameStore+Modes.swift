@@ -37,6 +37,33 @@ extension GameStore {
     }
 }
 
+// MARK: - Mode Internals
+
+@MainActor
+private extension GameStore {
+    func deck(for kind: ModeKind) -> ModeDeck {
+        switch kind {
+        case .planechase:
+            return state.modes.planechase
+        case .archenemy:
+            return state.modes.archenemy
+        case .bounty:
+            return state.modes.bounty
+        }
+    }
+
+    func setDeck(_ deck: ModeDeck, for kind: ModeKind) {
+        switch kind {
+        case .planechase:
+            state.modes.planechase = deck
+        case .archenemy:
+            state.modes.archenemy = deck
+        case .bounty:
+            state.modes.bounty = deck
+        }
+    }
+}
+
 // MARK: - ModeStore
 
 @MainActor

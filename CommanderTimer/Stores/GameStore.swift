@@ -58,7 +58,7 @@ final class GameStore: ObservableObject {
         gameHistory = loaded.history
         persistenceRecoveryMessages = loaded.recoveryMessages
 
-        migrateLegacyThemeImagesIfNeeded()
+        persistenceCoordinator.migrateLegacyThemeImagesIfNeeded()
         soundPlayer.isEnabled = state.settings.soundEnabled
         Self.applyOrientationLock(state.settings.orientationLock)
         validateStateSnapshot(context: "initial load")
@@ -106,75 +106,24 @@ final class GameStore: ObservableObject {
         clockController.remainingClock(for: playerID)
     }
 
-    func replaceState(with newState: AppState) {
-        state = newState
-        validateStateSnapshot(context: "replace state")
-    }
-
-    func setPlayers(_ players: [PlayerState]) {
-        state.players = players
-    }
-
-    func setActivePlayer(_ playerID: UUID?) {
-        state.activePlayerID = playerID
-    }
-
-    func setGameStarted(_ isStarted: Bool) {
-        state.isGameStarted = isStarted
-    }
-
-    func setTurnNumber(_ turnNumber: Int) {
-        state.turnNumber = turnNumber
-    }
-
-    func setTurnStartedAt(_ date: Date) {
-        state.turnStartedAt = date
-    }
-
-    func updateGameClock(_ mutate: (inout StopwatchState) -> Void) {
-        mutate(&state.gameClock)
-    }
-
-    func updateChessClock(_ mutate: (inout ChessClockState) -> Void) {
-        mutate(&state.chessClock)
-    }
-
-    func updateTurnMetrics(_ mutate: (inout [PlayerTurnMetric]) -> Void) {
-        mutate(&state.turnMetrics)
-    }
-
-    func updateSettings(_ mutate: (inout AppSettings) -> Void) {
-        mutate(&state.settings)
-    }
-
-    func updateTokens(_ mutate: (inout GameTokens) -> Void) {
-        mutate(&state.tokens)
-    }
-
     func setAutoEliminateOnZeroLife(_ enabled: Bool) {
-        updateSettings { $0.autoEliminateOnZeroLife = enabled }
+        state.settings.autoEliminateOnZeroLife = enabled
     }
 
     func setDefaultPlayerCountSetting(_ count: Int) {
-        updateSettings { $0.defaultPlayerCount = count }
+        state.settings.defaultPlayerCount = count
     }
 
     func setPoisonThreshold(_ threshold: Int) {
-        updateSettings { $0.poisonThreshold = threshold }
+        state.settings.poisonThreshold = threshold
     }
 
     func setCommanderDamageThreshold(_ threshold: Int) {
-        updateSettings { $0.commanderDamageThreshold = threshold }
+        state.settings.commanderDamageThreshold = threshold
     }
 
     func clearPersistenceRecoveryMessages() {
         persistenceRecoveryMessages.removeAll()
-    }
-
-    func appendPersistenceRecoveryMessage(_ message: String) {
-        guard !message.isEmpty else { return }
-        guard persistenceRecoveryMessages.contains(message) == false else { return }
-        persistenceRecoveryMessages.append(message)
     }
 
     func validateStateSnapshot(context: String) {
