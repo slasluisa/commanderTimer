@@ -2,10 +2,10 @@
 
 ## Baseline
 
-Measured on March 30, 2026 from a simulator-backed unit test run with code coverage enabled:
+Measured on March 30, 2026 from merged simulator-backed unit and UI test runs with code coverage enabled:
 
-- Whole app line coverage: `26.56%` (`3133/11798`)
-- Core logic line coverage: `62.67%` (`1145/1827`)
+- Whole app line coverage: `70.78%` (`8928/12613`)
+- Core logic line coverage: `88.08%` (`1810/2055`)
 
 Core logic for the current coverage gate means:
 
@@ -23,14 +23,14 @@ Core logic for the current coverage gate means:
 
 The repo now enforces these minimum line coverage thresholds through `scripts/check-coverage.sh`:
 
-- Whole app line coverage: `>= 25%`
-- Core logic line coverage: `>= 60%`
+- Whole app line coverage: `>= 60%`
+- Core logic line coverage: `>= 85%`
 
-These floors are intentionally slightly below the current measured baseline so they block meaningful regressions without making routine refactors brittle.
+These floors now match the A+ testing bar for the repo's merged unit-plus-UI workflow and are enforced in CI after both suites complete.
 
 ## Commands
 
-Coverage was measured with:
+Coverage is measured by merging the unit and UI result bundles:
 
 ```sh
 xcodebuild build-for-testing \
@@ -49,7 +49,18 @@ xcodebuild test-without-building \
   -only-testing:CommanderTimerTests \
   CODE_SIGNING_ALLOWED=NO
 
-xcrun xccov view --report --json /tmp/CommanderTimerCoverage-unit.xcresult
+xcodebuild test-without-building \
+  -scheme CommanderTimer \
+  -destination 'platform=iOS Simulator,id=<simulator-id>' \
+  -derivedDataPath /tmp/ctcov \
+  -resultBundlePath /tmp/CommanderTimerCoverage-ui.xcresult \
+  -enableCodeCoverage YES \
+  -only-testing:CommanderTimerUITests \
+  CODE_SIGNING_ALLOWED=NO
+
+scripts/check-coverage.sh \
+  /tmp/CommanderTimerCoverage-unit.xcresult \
+  /tmp/CommanderTimerCoverage-ui.xcresult
 ```
 
 ## Branch Coverage Note

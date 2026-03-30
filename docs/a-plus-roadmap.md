@@ -35,8 +35,8 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 
 ## Testing
 
-- [ ] Raise whole-app line coverage from the current baseline to at least 60%.
-- [ ] Raise core-logic line coverage from the current baseline to at least 85%.
+- [x] Raise whole-app line coverage from the current baseline to at least 60%.
+- [x] Raise core-logic line coverage from the current baseline to at least 85%.
 - [x] Add focused unit tests for every store collaborator: `TurnEngine`, `ClockController`, `PlayerStore`, `ModeStore`, and `PersistenceCoordinator`.
 - [x] Add regression tests for edge cases around eliminated active players, malformed Scryfall responses, clock expiration, player-count changes mid-game, interrupted sessions, and persistence relaunch behavior.
 - [x] Add explicit invariant tests around `validateStateSnapshot` and any future invariant helpers.
@@ -48,8 +48,8 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 
 ### Testing Done When
 
-- [ ] Coverage gates are materially higher and enforced.
-- [ ] Major features have both unit-level and user-flow coverage.
+- [x] Coverage gates are materially higher and enforced.
+- [x] Major features have both unit-level and user-flow coverage.
 - [x] Test failures are actionable and deterministic.
 
 ## Reliability And Resilience
@@ -145,8 +145,8 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 ## A+ Acceptance Criteria
 
 - [x] No oversized mixed-concern files remain.
-- [ ] Lint, quality, build, tests, coverage, and maintainability checks are enforced automatically.
-- [ ] Coverage is strong and focused on meaningful behavior, not filler tests.
+- [x] Lint, quality, build, tests, coverage, and maintainability checks are enforced automatically.
+- [x] Coverage is strong and focused on meaningful behavior, not filler tests.
 - [ ] Accessibility, resilience, and UX quality are demonstrated by evidence, not assumed.
 - [x] Onboarding and contributor workflows are straightforward.
 - [ ] A fresh reviewer would see a polished, well-bounded, well-tested, and operationally disciplined codebase.
@@ -155,6 +155,6 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 
 - [x] Phase 1: docs, README, CI scaffolding, and blocking quality gates.
 - [x] Phase 2: file splitting and architecture cleanup.
-- [ ] Phase 3: test expansion and coverage improvement.
+- [x] Phase 3: test expansion and coverage improvement.
 - [ ] Phase 4: accessibility, UX hardening, and real-player validation.
 - [ ] Phase 5: performance tuning, release discipline, and final doc sync.

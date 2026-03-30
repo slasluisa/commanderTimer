@@ -52,8 +52,6 @@ jobs:
             -enableCodeCoverage YES \
             -only-testing:CommanderTimerTests \
             CODE_SIGNING_ALLOWED=NO
-      - name: Enforce coverage
-        run: ./scripts/check-coverage.sh "$RESULT_BUNDLE"
       - name: Upload unit xcresult
         if: always()
         uses: actions/upload-artifact@v4
@@ -104,3 +102,32 @@ jobs:
           name: CommanderTimer-ui-xcresult
           path: /tmp/CommanderTimerCI-ui.xcresult
           if-no-files-found: ignore
+
+  coverage:
+    runs-on: macos-latest
+    needs:
+      - unit-tests
+      - ui-tests
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download unit xcresult
+        uses: actions/download-artifact@v4
+        with:
+          name: CommanderTimer-unit-xcresult
+          path: /tmp/commanderTimer-coverage/unit
+      - name: Download UI xcresult
+        uses: actions/download-artifact@v4
+        with:
+          name: CommanderTimer-ui-xcresult
+          path: /tmp/commanderTimer-coverage/ui
+      - name: Enforce merged coverage
+        run: |
+          UNIT_RESULT="$(find /tmp/commanderTimer-coverage/unit -name '*.xcresult' -type d | head -n 1)"
+          UI_RESULT="$(find /tmp/commanderTimer-coverage/ui -name '*.xcresult' -type d | head -n 1)"
+
+          if [[ -z "$UNIT_RESULT" || -z "$UI_RESULT" ]]; then
+            echo "Expected both unit and UI xcresult bundles to be available." >&2
+            exit 1
+          fi
+
+          ./scripts/check-coverage.sh "$UNIT_RESULT" "$UI_RESULT"

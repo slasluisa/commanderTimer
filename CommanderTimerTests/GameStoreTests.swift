@@ -481,6 +481,100 @@ final class GameStoreTests: XCTestCase {
     }
 
     @MainActor
+    func testPublicPlayerConfigurationMutatorsUpdateStateAndCounters() throws {
+        let store = try makeStore()
+        let playerID = store.state.players[0].id
+        let originalCount = store.state.players.count
+        let commanderTaxID = try XCTUnwrap(
+            store.state.players[0].counters.first(where: { $0.name == "Commander Tax" })?.id
+        )
+
+        store.setStartingLife(35)
+        store.setPlayerCount(originalCount + 1)
+        store.setCommanderNames(for: playerID, primary: "Alela", partner: "Ishai")
+        store.setMessages(for: playerID, victory: "Victory", defeat: "Defeat")
+        store.setTheme(for: playerID, theme: PlayerTheme.presets[1])
+        store.castCommander(for: playerID)
+        store.addCustomCounter(for: playerID, name: "  ")
+        store.addCustomCounter(for: playerID, name: "Energy Reserve")
+        let customCounterID = try XCTUnwrap(
+            store.state.players[0].counters.first(where: { $0.name == "Energy Reserve" })?.id
+        )
+        store.removeCounter(for: playerID, counterID: customCounterID)
+        store.setCounter(for: playerID, counterID: commanderTaxID, value: 7)
+        store.removeCounter(for: playerID, counterID: commanderTaxID)
+        store.setOrientationLock(.landscape)
+
+        let updatedPlayer = try XCTUnwrap(store.state.players.first(where: { $0.id == playerID }))
+        let addedPlayer = try XCTUnwrap(store.state.players.last)
+
+        XCTAssertEqual(store.state.settings.startingLife, 35)
+        XCTAssertEqual(store.state.players.count, originalCount + 1)
+        XCTAssertEqual(addedPlayer.life, 35)
+        XCTAssertEqual(updatedPlayer.primaryCommanderName, "Alela")
+        XCTAssertEqual(updatedPlayer.partnerCommanderName, "Ishai")
+        XCTAssertEqual(updatedPlayer.victoryMessage, "Victory")
+        XCTAssertEqual(updatedPlayer.defeatMessage, "Defeat")
+        XCTAssertEqual(updatedPlayer.theme, PlayerTheme.presets[1])
+        XCTAssertEqual(
+            updatedPlayer.counters.first(where: { $0.name == "Commander Tax" })?.value,
+            0
+        )
+        XCTAssertNil(updatedPlayer.counters.first(where: { $0.name == "Energy Reserve" }))
+        XCTAssertEqual(store.state.settings.orientationLock, .landscape)
+    }
+
+    @MainActor
+    func testClockAndBankMutatorsUpdateStateThroughPublicStoreAPI() throws {
+        let seededDate = Date(timeIntervalSinceReferenceDate: 6_000)
+        let store = try makeStore(dateProvider: FixedDateProvider(value: seededDate))
+        let activePlayerID = store.state.players[0].id
+        store.state.activePlayerID = activePlayerID
+        store.state.gameClock.accumulated = 10
+
+        store.toggleGameClock()
+
+        XCTAssertEqual(store.state.gameClock.runningSince, seededDate)
+
+        store.now = seededDate.addingTimeInterval(15)
+        store.toggleGameClock()
+
+        XCTAssertNil(store.state.gameClock.runningSince)
+        XCTAssertEqual(store.state.gameClock.accumulated, 25, accuracy: 0.1)
+        XCTAssertEqual(store.elapsed(for: store.state.gameClock), 25, accuracy: 0.1)
+
+        store.setBank(for: activePlayerID, seconds: 480)
+        XCTAssertEqual(store.remainingClock(for: activePlayerID), 480, accuracy: 0.1)
+
+        store.state.chessClock.isEnabled = true
+        store.state.chessClock.isRunning = true
+        store.state.chessClock.activePlayerID = activePlayerID
+        store.state.chessClock.runningSince = seededDate
+        store.now = seededDate.addingTimeInterval(30)
+
+        store.setChessMinutes(5)
+
+        XCTAssertEqual(store.state.settings.defaultChessMinutes, 5)
+        XCTAssertEqual(store.state.chessClock.minutesPerPlayer, 5)
+        XCTAssertEqual(store.remainingClock(for: activePlayerID), 270, accuracy: 0.1)
+    }
+
+    @MainActor
+    func testRunRouletteThroughPublicStoreAPIEventuallyRestoresChosenPlayer() async throws {
+        let store = try makeStore()
+        let chosenPlayerID = store.state.players[0].id
+        store.state.activePlayerID = chosenPlayerID
+
+        store.runRoulette()
+
+        XCTAssertNil(store.state.activePlayerID)
+
+        await waitUntil("Expected roulette to finish and restore the chosen player.") {
+            store.rouletteFinished && store.state.activePlayerID == chosenPlayerID
+        }
+    }
+
+    @MainActor
     func testModeStoreHighRollSkipsEliminatedPlayers() throws {
         let store = try makeStore(randomizer: PredictableRandomizer(value: 17))
         store.state.players[0].isEliminated = true
@@ -657,5 +751,22 @@ final class GameStoreTests: XCTestCase {
             baseDirectoryURL: directory,
             userDefaults: userDefaults
         )
+    }
+
+    @MainActor
+    private func waitUntil(
+        _ message: @autoclosure () -> String,
+        timeoutNanoseconds: UInt64 = 6_000_000_000,
+        condition: @escaping @MainActor () -> Bool
+    ) async {
+        let deadline = DispatchTime.now().uptimeNanoseconds + timeoutNanoseconds
+        while DispatchTime.now().uptimeNanoseconds < deadline {
+            if condition() {
+                return
+            }
+            await Task.yield()
+            try? await Task.sleep(nanoseconds: 10_000_000)
+        }
+        XCTFail(message())
     }
 }

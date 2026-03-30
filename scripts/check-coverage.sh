@@ -2,21 +2,54 @@
 
 set -euo pipefail
 
-if [[ $# -ne 1 ]]; then
-  echo "Usage: $0 /path/to/result.xcresult" >&2
+if [[ $# -lt 1 ]]; then
+  echo "Usage: $0 /path/to/result.xcresult [/path/to/another-result.xcresult ...]" >&2
   exit 64
 fi
 
-RESULT_BUNDLE="$1"
-MIN_APP_LINE_COVERAGE="${MIN_APP_LINE_COVERAGE:-25}"
-MIN_CORE_LOGIC_LINE_COVERAGE="${MIN_CORE_LOGIC_LINE_COVERAGE:-60}"
+RESULT_BUNDLES=("$@")
+MIN_APP_LINE_COVERAGE="${MIN_APP_LINE_COVERAGE:-60}"
+MIN_CORE_LOGIC_LINE_COVERAGE="${MIN_CORE_LOGIC_LINE_COVERAGE:-85}"
 
-if [[ ! -d "$RESULT_BUNDLE" ]]; then
-  echo "Coverage result bundle not found: $RESULT_BUNDLE" >&2
-  exit 66
+for result_bundle in "${RESULT_BUNDLES[@]}"; do
+  if [[ ! -d "$result_bundle" ]]; then
+    echo "Coverage result bundle not found: $result_bundle" >&2
+    exit 66
+  fi
+done
+
+TEMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/commanderTimerCoverage.XXXXXX")"
+trap 'rm -rf "$TEMP_DIR"' EXIT
+
+if [[ ${#RESULT_BUNDLES[@]} -eq 1 ]]; then
+  COVERAGE_JSON="$(xcrun xccov view --report --json "${RESULT_BUNDLES[1]}")"
+else
+  merge_args=()
+  export_index=1
+
+  for result_bundle in "${RESULT_BUNDLES[@]}"; do
+    export_dir="$TEMP_DIR/export-$export_index"
+    xcrun xcresulttool export coverage --path "$result_bundle" --output-path "$export_dir" >/dev/null
+
+    coverage_report="$(find "$export_dir" -name '*CoverageReport' -type f | head -n 1)"
+    coverage_archive="$(find "$export_dir" -name '*CoverageArchive' -type d | head -n 1)"
+
+    if [[ -z "$coverage_report" || -z "$coverage_archive" ]]; then
+      echo "Could not export coverage report/archive from: $result_bundle" >&2
+      exit 65
+    fi
+
+    merge_args+=("$coverage_report" "$coverage_archive")
+    ((export_index += 1))
+  done
+
+  xcrun xccov merge \
+    --outReport "$TEMP_DIR/merged.xccovreport" \
+    --outArchive "$TEMP_DIR/merged.xccovarchive" \
+    "${merge_args[@]}" >/dev/null
+
+  COVERAGE_JSON="$(xcrun xccov view --json "$TEMP_DIR/merged.xccovreport")"
 fi
-
-COVERAGE_JSON="$(xcrun xccov view --report --json "$RESULT_BUNDLE")"
 
 APP_LINE_COVERAGE="$(
   printf '%s' "$COVERAGE_JSON" | jq -r '

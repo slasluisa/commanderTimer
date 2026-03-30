@@ -16,7 +16,7 @@
 - `scripts/format-swift.sh /path/to/repo`
 - `scripts/check-quality.sh /path/to/repo`
 - `scripts/check-maintainability.sh /path/to/repo`
-- `scripts/check-coverage.sh /path/to/result.xcresult`
+- `scripts/check-coverage.sh /path/to/unit.xcresult /path/to/ui.xcresult`
 
 ## Recommended Local Validation
 
