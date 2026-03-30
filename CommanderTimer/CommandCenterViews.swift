@@ -561,6 +561,18 @@ private struct SettingsView: View {
                     }
                 }
 
+                SectionCard(title: "Orientation", subtitle: "Lock screen rotation") {
+                    Picker("Lock", selection: Binding(
+                        get: { store.state.settings.orientationLock },
+                        set: { store.setOrientationLock($0) }
+                    )) {
+                        ForEach(OrientationLock.allCases, id: \.self) { lock in
+                            Text(lock.label).tag(lock)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                }
+
                 SectionCard(title: "Included Feature Set", subtitle: "What's in this app") {
                     Text("Life totals, commander damage, partner commanders, poison and custom counters, dice and coin tools, Scryfall card search, Planechase, Archenemy, Bounty, a game stopwatch, turn tracker, and a speed-chess style player timer.")
                         .font(.palatino(14, italic: true))

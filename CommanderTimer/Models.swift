@@ -32,14 +32,29 @@ struct AppState: Codable {
     }
 }
 
+enum OrientationLock: String, Codable, CaseIterable {
+    case off
+    case portrait
+    case landscape
+
+    var label: String {
+        switch self {
+        case .off: return "Off"
+        case .portrait: return "Portrait"
+        case .landscape: return "Landscape"
+        }
+    }
+}
+
 struct AppSettings: Codable {
     var startingLife: Int
     var defaultPlayerCount: Int
     var defaultChessMinutes: Double
     var prefersReducedAnimations: Bool
     var soundEnabled: Bool
+    var orientationLock: OrientationLock
 
-    static let defaultSettings = AppSettings(startingLife: 40, defaultPlayerCount: 4, defaultChessMinutes: 20, prefersReducedAnimations: false, soundEnabled: true)
+    static let defaultSettings = AppSettings(startingLife: 40, defaultPlayerCount: 4, defaultChessMinutes: 20, prefersReducedAnimations: false, soundEnabled: true, orientationLock: .off)
 }
 
 struct StopwatchState: Codable {

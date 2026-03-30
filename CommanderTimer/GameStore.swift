@@ -31,6 +31,7 @@ final class GameStore: ObservableObject {
             state = AppState.fresh()
         }
         SoundManager.shared.isEnabled = state.settings.soundEnabled
+        Self.applyOrientationLock(state.settings.orientationLock)
 
         Timer.publish(every: 1, on: .main, in: .common)
             .autoconnect()
@@ -343,6 +344,22 @@ final class GameStore: ObservableObject {
     func setSoundEnabled(_ enabled: Bool) {
         state.settings.soundEnabled = enabled
         SoundManager.shared.isEnabled = enabled
+    }
+
+    func setOrientationLock(_ lock: OrientationLock) {
+        state.settings.orientationLock = lock
+        Self.applyOrientationLock(lock)
+    }
+
+    private static func applyOrientationLock(_ lock: OrientationLock) {
+        switch lock {
+        case .off:
+            AppDelegate.orientationLock = .all
+        case .portrait:
+            AppDelegate.orientationLock = .portrait
+        case .landscape:
+            AppDelegate.orientationLock = .landscape
+        }
     }
 
     func setChessMinutes(_ minutes: Double) {
