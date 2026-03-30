@@ -81,7 +81,7 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 
 - [x] Maintainability scripts are required checks.
 - [x] No structurally fragile "grab bag" files remain.
-- [ ] Common edits are localized to clear files and modules.
+- [x] Common edits are localized to clear files and modules.
 
 ## Accessibility And UX Engineering
 

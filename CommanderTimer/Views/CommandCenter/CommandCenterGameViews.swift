@@ -57,20 +57,22 @@ struct GameCenterView: View {
 
                 SectionCard(title: "Tokens", subtitle: "Monarch, initiative, and day/night cycle") {
                     VStack(alignment: .leading, spacing: 12) {
-                        tokenRow(
+                        CommandCenterTokenAssignmentSection(
                             icon: "crown.fill",
                             label: "Monarch",
                             tint: Arcane.relicGold,
+                            players: store.state.players,
                             currentID: store.state.tokens.monarchID,
                             onSelect: { store.setMonarch($0) }
                         )
 
                         Divider().background(Color.white.opacity(0.08))
 
-                        tokenRow(
+                        CommandCenterTokenAssignmentSection(
                             icon: "shield.lefthalf.filled",
                             label: "Initiative",
                             tint: Arcane.etherBlue,
+                            players: store.state.players,
                             currentID: store.state.tokens.initiativeID,
                             onSelect: { store.setInitiative($0) }
                         )
@@ -200,56 +202,6 @@ struct GameCenterView: View {
             .padding(16)
         }
         .background(Arcane.voidToObsidian.ignoresSafeArea())
-    }
-
-    @ViewBuilder
-    private func tokenRow(
-        icon: String, label: String, tint: Color, currentID: UUID?, onSelect: @escaping (UUID) -> Void
-    ) -> some View {
-        let alivePlayers = store.state.players.filter { !$0.isEliminated }
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Image(systemName: icon)
-                    .foregroundStyle(tint)
-                Text(label)
-                    .font(.georgia(14, bold: true))
-                    .foregroundStyle(Arcane.cream)
-                Spacer()
-                if let currentID, let name = store.state.players.first(where: { $0.id == currentID })?.name {
-                    Text(name)
-                        .font(.georgia(14))
-                        .foregroundStyle(tint)
-                        .accessibilityIdentifier("token-\(label.lowercased())-current")
-                }
-            }
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 80), spacing: 8)], alignment: .leading, spacing: 8) {
-                ForEach(alivePlayers) { player in
-                    Button {
-                        onSelect(player.id)
-                    } label: {
-                        Text(player.name)
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(currentID == player.id ? Arcane.void : Arcane.cream)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
-                            .background(
-                                currentID == player.id ? tint : Arcane.dusk,
-                                in: Capsule()
-                            )
-                            .overlay(Capsule().stroke(tint.opacity(0.3), lineWidth: 1))
-                    }
-                    .buttonStyle(.plain)
-                    .frame(minHeight: 44)
-                    .accessibilityLabel("\(label): \(player.name)")
-                    .accessibilityHint(
-                        currentID == player.id
-                            ? "\(player.name) already has \(label.lowercased())."
-                            : "Assigns \(label.lowercased()) to \(player.name)."
-                    )
-                    .accessibilityIdentifier("token-\(label.lowercased())-player-\(player.seat)")
-                }
-            }
-        }
     }
 }
 

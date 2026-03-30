@@ -47,6 +47,7 @@
 		A10000000000000000000027 /* CardDetailViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000029 /* CardDetailViews.swift */; };
 		A10000000000000000000028 /* GameHistoryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002A /* GameHistoryViews.swift */; };
 		A10000000000000000000029 /* BattlefieldTileBackgroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002B /* BattlefieldTileBackgroundView.swift */; };
+		A1000000000000000000002A /* CommandCenterTokenViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002C /* CommandCenterTokenViews.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -110,6 +111,7 @@
 		A20000000000000000000029 /* CardDetailViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardDetailViews.swift; sourceTree = "<group>"; };
 		A2000000000000000000002A /* GameHistoryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameHistoryViews.swift; sourceTree = "<group>"; };
 		A2000000000000000000002B /* BattlefieldTileBackgroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattlefieldTileBackgroundView.swift; sourceTree = "<group>"; };
+		A2000000000000000000002C /* CommandCenterTokenViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandCenterTokenViews.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -252,6 +254,7 @@
 			children = (
 				A2000000000000000000000B /* CommandCenterViews.swift */,
 				A20000000000000000000013 /* CommandCenterGameViews.swift */,
+				A2000000000000000000002C /* CommandCenterTokenViews.swift */,
 				A2000000000000000000002A /* GameHistoryViews.swift */,
 				A20000000000000000000014 /* CommandCenterToolsModesViews.swift */,
 				A20000000000000000000015 /* CommandCenterSettingsPlayerViews.swift */,
@@ -454,6 +457,7 @@
 				A10000000000000000000011 /* CardSearchViewModel.swift in Sources */,
 				A10000000000000000000012 /* ModesViewModel.swift in Sources */,
 				A10000000000000000000013 /* CommandCenterGameViews.swift in Sources */,
+				A1000000000000000000002A /* CommandCenterTokenViews.swift in Sources */,
 				A10000000000000000000028 /* GameHistoryViews.swift in Sources */,
 				A10000000000000000000014 /* CommandCenterToolsModesViews.swift in Sources */,
 				A10000000000000000000015 /* CommandCenterSettingsPlayerViews.swift in Sources */,
