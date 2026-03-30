@@ -12,6 +12,7 @@
 		A10000000000000000000003 /* GameStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* GameStore.swift */; };
 		A10000000000000000000004 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* ContentView.swift */; };
 		A10000000000000000000005 /* ScryfallService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* ScryfallService.swift */; };
+		A10000000000000000000006 /* ArcaneTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* ArcaneTheme.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -20,6 +21,7 @@
 		A20000000000000000000003 /* GameStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameStore.swift; sourceTree = "<group>"; };
 		A20000000000000000000004 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		A20000000000000000000005 /* ScryfallService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScryfallService.swift; sourceTree = "<group>"; };
+		A20000000000000000000006 /* ArcaneTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArcaneTheme.swift; sourceTree = "<group>"; };
 		A20000000000000000000007 /* CommanderTimer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CommanderTimer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -50,6 +52,7 @@
 				A20000000000000000000003 /* GameStore.swift */,
 				A20000000000000000000004 /* ContentView.swift */,
 				A20000000000000000000005 /* ScryfallService.swift */,
+				A20000000000000000000006 /* ArcaneTheme.swift */,
 			);
 			path = CommanderTimer;
 			sourceTree = "<group>";
@@ -135,6 +138,7 @@
 				A10000000000000000000003 /* GameStore.swift in Sources */,
 				A10000000000000000000004 /* ContentView.swift in Sources */,
 				A10000000000000000000005 /* ScryfallService.swift in Sources */,
+				A10000000000000000000006 /* ArcaneTheme.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
