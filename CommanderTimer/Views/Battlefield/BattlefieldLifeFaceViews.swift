@@ -49,13 +49,10 @@ struct RotatedLifeFace: View {
     let edge: TableEdge
     let isActive: Bool
     let isGameStarted: Bool
+    let remainingSeconds: TimeInterval
     let onManualLife: () -> Void
     let onPassTurn: () -> Void
     let onStartGame: () -> Void
-
-    private var remainingSeconds: TimeInterval {
-        store.remainingClock(for: player.id)
-    }
 
     private var clockString: String {
         store.formattedDuration(remainingSeconds)

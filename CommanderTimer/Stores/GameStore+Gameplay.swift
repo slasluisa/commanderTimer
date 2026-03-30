@@ -130,8 +130,8 @@ final class TurnEngine {
         self.store = store
     }
 
-    func currentTurnElapsed() -> TimeInterval {
-        store.now.timeIntervalSince(store.state.turnStartedAt)
+    func currentTurnElapsed(at date: Date) -> TimeInterval {
+        date.timeIntervalSince(store.state.turnStartedAt)
     }
 
     func startGame() {

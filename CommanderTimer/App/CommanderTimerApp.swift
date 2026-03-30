@@ -15,14 +15,19 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 struct CommanderTimerApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
-    @StateObject private var store = GameStore()
+    @StateObject private var store = GameStore(startTicker: false)
+    @StateObject private var clockTicker = ClockTicker()
 
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .environmentObject(store)
+                .environmentObject(clockTicker)
                 .task {
                     DiagnosticsCenter.shared.appDidLaunch()
+                }
+                .onReceive(clockTicker.$now.dropFirst()) { value in
+                    store.handleTick(value)
                 }
                 .onChange(of: scenePhase) { _, newValue in
                     switch newValue {

@@ -30,7 +30,7 @@ extension GameStore {
     }
 
     func elapsed(for stopwatch: StopwatchState) -> TimeInterval {
-        clockController.elapsed(for: stopwatch)
+        clockController.elapsed(for: stopwatch, at: now)
     }
 
     func applyElapsedTurnTime() {
@@ -68,11 +68,11 @@ final class ClockController {
         self.store = store
     }
 
-    func gameElapsed() -> TimeInterval {
-        elapsed(for: store.state.gameClock)
+    func gameElapsed(at date: Date) -> TimeInterval {
+        elapsed(for: store.state.gameClock, at: date)
     }
 
-    func remainingClock(for playerID: UUID) -> TimeInterval {
+    func remainingClock(for playerID: UUID, at date: Date) -> TimeInterval {
         let base = store.state.chessClock.banks.first(where: { $0.playerID == playerID })?.secondsRemaining ?? 0
         guard store.state.chessClock.isEnabled,
             store.state.chessClock.isRunning,
@@ -81,7 +81,7 @@ final class ClockController {
         else {
             return max(0, base)
         }
-        return max(0, base - store.now.timeIntervalSince(runningSince))
+        return max(0, base - date.timeIntervalSince(runningSince))
     }
 
     func handleTick(_ tick: Date) {
@@ -94,7 +94,7 @@ final class ClockController {
                 AppLogger.state.warning("Chess clock is running for a player that no longer exists.")
                 return
             }
-            let remaining = remainingClock(for: activePlayerID)
+            let remaining = remainingClock(for: activePlayerID, at: tick)
             if remaining <= 0 {
                 setBank(for: activePlayerID, seconds: 0)
                 if let player = store.state.players.first(where: { $0.id == activePlayerID }), !player.isEliminated {
@@ -107,9 +107,9 @@ final class ClockController {
         }
     }
 
-    func elapsed(for stopwatch: StopwatchState) -> TimeInterval {
+    func elapsed(for stopwatch: StopwatchState, at date: Date) -> TimeInterval {
         if let runningSince = stopwatch.runningSince {
-            return stopwatch.accumulated + store.now.timeIntervalSince(runningSince)
+            return stopwatch.accumulated + date.timeIntervalSince(runningSince)
         }
         return stopwatch.accumulated
     }
@@ -127,7 +127,7 @@ final class ClockController {
             store.state.chessClock.isRunning,
             let currentPlayerID = store.state.chessClock.activePlayerID
         {
-            let remaining = remainingClock(for: currentPlayerID)
+            let remaining = remainingClock(for: currentPlayerID, at: store.now)
             setBank(for: currentPlayerID, seconds: remaining)
         }
     }
@@ -145,7 +145,7 @@ final class ClockController {
         if store.state.gameClock.runningSince == nil {
             store.state.gameClock.runningSince = store.now
         } else {
-            store.state.gameClock.accumulated = gameElapsed()
+            store.state.gameClock.accumulated = gameElapsed(at: store.now)
             store.state.gameClock.runningSince = nil
         }
         store.playFeedback(.tap)
@@ -185,7 +185,7 @@ final class ClockController {
         store.mutateChessClock {
             $0.minutesPerPlayer = clamped
             $0.banks = store.state.players.map { player in
-                let current = remainingClock(for: player.id)
+                let current = remainingClock(for: player.id, at: store.now)
                 return PlayerBank(playerID: player.id, secondsRemaining: min(clamped * 60, current))
             }
         }

@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 // MARK: - DateProviding
@@ -35,5 +36,35 @@ struct SystemRandomizer: Randomizing {
 
     func element<T>(from values: [T]) -> T? {
         values.randomElement()
+    }
+}
+
+// MARK: - ClockTicker
+
+@MainActor
+final class ClockTicker: ObservableObject {
+    @Published private(set) var now: Date
+
+    private var cancellable: AnyCancellable?
+
+    init(startImmediately: Bool = true, initialDate: Date = .now) {
+        now = initialDate
+        if startImmediately {
+            start()
+        }
+    }
+
+    func start() {
+        guard cancellable == nil else { return }
+        cancellable = Timer.publish(every: 1, on: .main, in: .common)
+            .autoconnect()
+            .sink { [weak self] value in
+                self?.now = value
+            }
+    }
+
+    func stop() {
+        cancellable?.cancel()
+        cancellable = nil
     }
 }

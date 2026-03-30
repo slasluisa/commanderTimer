@@ -4,11 +4,11 @@ import SwiftUI
 
 struct BattlefieldTile: View {
     @EnvironmentObject private var store: GameStore
+    @EnvironmentObject private var clockTicker: ClockTicker
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
     @State private var activePulse = false
     @State private var clockPulse = false
     @State private var lifeFlash = false
-    @State private var previousLife: Int? = nil
     @State private var lifeDelta: Int = 0
     @State private var showDelta = false
     @State private var defeatedAppear = false
@@ -44,14 +44,16 @@ struct BattlefieldTile: View {
         store.rouletteHighlightID != nil
     }
 
+    private var remainingSeconds: TimeInterval {
+        store.remainingClock(for: player.id, at: clockTicker.now)
+    }
+
     private var isClockLow: Bool {
-        store.state.chessClock.isEnabled && store.remainingClock(for: player.id) > 0
-            && store.remainingClock(for: player.id) <= 60
+        store.state.chessClock.isEnabled && remainingSeconds > 0 && remainingSeconds <= 60
     }
 
     private var isClockCritical: Bool {
-        store.state.chessClock.isEnabled && store.remainingClock(for: player.id) > 0
-            && store.remainingClock(for: player.id) <= 15
+        store.state.chessClock.isEnabled && remainingSeconds > 0 && remainingSeconds <= 15
     }
 
     private var hasTokenBadge: Bool {
@@ -65,7 +67,7 @@ struct BattlefieldTile: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack {
-                tileBackground
+                BattlefieldTileBackgroundView(player: player)
 
                 RadialGradient(
                     colors: [Color.white.opacity(0.08), Color.clear],
@@ -79,6 +81,7 @@ struct BattlefieldTile: View {
                     edge: edge,
                     isActive: isActive,
                     isGameStarted: isGameStarted,
+                    remainingSeconds: remainingSeconds,
                     onManualLife: onManualLife,
                     onPassTurn: onPassTurn,
                     onStartGame: onStartGame
@@ -291,8 +294,4 @@ struct BattlefieldTile: View {
         }
     }
 
-    @ViewBuilder
-    private var tileBackground: some View {
-        BattlefieldTileBackgroundView(player: player)
-    }
 }

@@ -4,12 +4,21 @@ import SwiftUI
 
 struct ToolsView: View {
     @EnvironmentObject private var store: GameStore
+    @EnvironmentObject private var clockTicker: ClockTicker
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var dieSides = 20.0
     @State private var quantity = 1.0
 
     private var shouldStackActions: Bool {
         horizontalSizeClass == .compact
+    }
+
+    private var gameDurationLabel: String {
+        store.formattedDuration(store.gameElapsed(at: clockTicker.now))
+    }
+
+    private var turnDurationLabel: String {
+        store.formattedDuration(store.currentTurnElapsed(at: clockTicker.now))
     }
 
     var body: some View {
@@ -50,8 +59,8 @@ struct ToolsView: View {
                 SectionCard(title: "Timers", subtitle: "Game stopwatch, current turn, and speed-chess player banks") {
                     VStack(alignment: .leading, spacing: 12) {
                         AdaptiveStack(isVertical: shouldStackActions, spacing: 10) {
-                            MetricPill(title: "Game", value: store.formattedDuration(store.gameElapsed()))
-                            MetricPill(title: "Turn", value: store.formattedDuration(store.currentTurnElapsed()))
+                            MetricPill(title: "Game", value: gameDurationLabel)
+                            MetricPill(title: "Turn", value: turnDurationLabel)
                             MetricPill(title: "Active", value: store.activePlayer?.name ?? "None")
                         }
 

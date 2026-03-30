@@ -71,10 +71,10 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 ## Performance And Maintainability
 
 - [x] Enforce automated file-size/type-size thresholds in CI using the existing maintainability scripts as a base.
-- [ ] Measure and optimize the heaviest SwiftUI screens for unnecessary recomputation and broad state invalidation.
+- [x] Measure and optimize the heaviest SwiftUI screens for unnecessary recomputation and broad state invalidation.
 - [x] Split large screens into smaller feature views with clear ownership and easier preview/test seams.
 - [x] Add lightweight performance budgets for launch time, card-search latency, and persistence frequency.
-- [ ] Review `GameStore` publications and state shape for overly broad updates that cause avoidable redraws.
+- [x] Review `GameStore` publications and state shape for overly broad updates that cause avoidable redraws.
 - [x] Add a maintainability rule that new code should minimize reasons for multiple people to touch the same file.
 
 ### Performance And Maintainability Done When

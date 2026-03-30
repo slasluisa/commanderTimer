@@ -8,7 +8,7 @@ import UIKit
 final class GameStore: ObservableObject {
     @Published var state: AppState
 
-    @Published var now: Date
+    var now: Date
     @Published var rouletteHighlightID: UUID? = nil
     @Published var rouletteFinished = false
     @Published var canUndo = false
@@ -87,11 +87,19 @@ final class GameStore: ObservableObject {
     }
 
     func gameElapsed() -> TimeInterval {
-        clockController.gameElapsed()
+        clockController.gameElapsed(at: now)
+    }
+
+    func gameElapsed(at date: Date) -> TimeInterval {
+        clockController.gameElapsed(at: date)
     }
 
     func currentTurnElapsed() -> TimeInterval {
-        turnEngine.currentTurnElapsed()
+        turnEngine.currentTurnElapsed(at: now)
+    }
+
+    func currentTurnElapsed(at date: Date) -> TimeInterval {
+        turnEngine.currentTurnElapsed(at: date)
     }
 
     func totalTurnTime(for playerID: UUID) -> TimeInterval {
@@ -103,7 +111,11 @@ final class GameStore: ObservableObject {
     }
 
     func remainingClock(for playerID: UUID) -> TimeInterval {
-        clockController.remainingClock(for: playerID)
+        clockController.remainingClock(for: playerID, at: now)
+    }
+
+    func remainingClock(for playerID: UUID, at date: Date) -> TimeInterval {
+        clockController.remainingClock(for: playerID, at: date)
     }
 
     func setAutoEliminateOnZeroLife(_ enabled: Bool) {

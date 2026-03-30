@@ -19,3 +19,9 @@ These are lightweight engineering budgets for routine review and release checks.
 - Does this change broaden the number of views invalidated by one state mutation?
 - Does this async flow cancel superseded work?
 - Does this feature increase the amount or frequency of data persisted on each state change?
+
+## Current Render Hotspots
+
+- Live clock updates should flow through `ClockTicker`, not through a widely observed `@Published` field on `GameStore`.
+- Battlefield timer rendering should derive one `remainingSeconds` snapshot per tile render and pass it down, rather than re-querying the store in multiple nested views.
+- Command center timer pills should read timer values from the shared ticker-driven timestamp so non-timer screens do not redraw every second.

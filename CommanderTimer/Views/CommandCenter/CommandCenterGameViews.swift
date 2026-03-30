@@ -4,6 +4,7 @@ import SwiftUI
 
 struct GameCenterView: View {
     @EnvironmentObject private var store: GameStore
+    @EnvironmentObject private var clockTicker: ClockTicker
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let onEditPlayer: (PlayerState) -> Void
@@ -12,14 +13,22 @@ struct GameCenterView: View {
         dynamicTypeSize.isAccessibilitySize
     }
 
+    private var gameDurationLabel: String {
+        store.formattedDuration(store.gameElapsed(at: clockTicker.now))
+    }
+
+    private var turnDurationLabel: String {
+        store.formattedDuration(store.currentTurnElapsed(at: clockTicker.now))
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 SectionCard(title: "Match", subtitle: "Active player, game clock, and turn timer") {
                     VStack(spacing: 14) {
                         AdaptiveStack(isVertical: shouldStackMetrics, spacing: 10) {
-                            MetricPill(title: "Game", value: store.formattedDuration(store.gameElapsed()))
-                            MetricPill(title: "Turn", value: store.formattedDuration(store.currentTurnElapsed()))
+                            MetricPill(title: "Game", value: gameDurationLabel)
+                            MetricPill(title: "Turn", value: turnDurationLabel)
                             MetricPill(title: "Active", value: store.activePlayer?.name ?? "None")
                         }
 
