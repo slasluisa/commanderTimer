@@ -42,7 +42,7 @@ private struct PersistenceRandomizer: Randomizing {
     }
 }
 
-private struct TestPersistedEnvelope<T: Decodable>: Decodable {
+private struct TestPersistedEnvelope<T: Codable>: Codable {
     let version: Int
     let payload: T
 }
@@ -137,6 +137,24 @@ final class AppPersistenceTests: XCTestCase {
     }
 
     @MainActor
+    func testOlderVersionedStateFileIsMigratedOnLoad() throws {
+        let persistence = try makePersistence()
+        var state = AppState.fresh()
+        state.players[0].name = "Schema Migrated"
+        let url = try persistence.ensureBaseDirectory().appendingPathComponent("app-state.json")
+        let oldEnvelope = TestPersistedEnvelope(version: 0, payload: state)
+
+        try JSONEncoder().encode(oldEnvelope).write(to: url, options: .atomic)
+        let loaded = persistence.loadAppData()
+        let migratedData = try Data(contentsOf: url)
+        let envelope = try JSONDecoder().decode(TestPersistedEnvelope<AppState>.self, from: migratedData)
+
+        XCTAssertEqual(loaded.state.players[0].name, "Schema Migrated")
+        XCTAssertTrue(loaded.recoveryMessages.contains("Migrated saved game state from file schema v0."))
+        XCTAssertEqual(envelope.version, 1)
+    }
+
+    @MainActor
     func testWriteFailureIsExposedForDevelopers() throws {
         let fileManager = FileManager.default
         let tempDirectory = fileManager.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
@@ -183,6 +201,23 @@ final class AppPersistenceTests: XCTestCase {
         XCTAssertTrue(loaded.history.isEmpty)
         XCTAssertTrue(loaded.recoveryMessages.contains("Recovered from corrupted game history."))
         XCTAssertTrue(contents.contains { $0.lastPathComponent.contains("game-history.corrupted-") })
+    }
+
+    @MainActor
+    func testLoadAppDataPreservesHealthyStateWhenHistoryFileIsCorrupted() throws {
+        let persistence = try makePersistence()
+        let baseDirectory = try persistence.ensureBaseDirectory()
+        var state = AppState.fresh()
+        state.players[0].name = "Healthy State"
+
+        persistence.saveState(state)
+        try Data("broken history".utf8).write(to: baseDirectory.appendingPathComponent("game-history.json"))
+
+        let loaded = persistence.loadAppData()
+
+        XCTAssertEqual(loaded.state.players[0].name, "Healthy State")
+        XCTAssertTrue(loaded.history.isEmpty)
+        XCTAssertTrue(loaded.recoveryMessages.contains("Recovered from corrupted game history."))
     }
 
     @MainActor
