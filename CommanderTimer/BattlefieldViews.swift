@@ -148,8 +148,8 @@ struct BattlefieldTile: View {
 
                 // Inner radial glow overlay
                 RadialGradient(
-                    colors: [Color.white.opacity(0.05), Color.clear],
-                    center: .center,
+                    colors: [Color.white.opacity(0.08), Color.clear],
+                    center: UnitPoint(x: 0.4, y: 0.3),
                     startRadius: 0,
                     endRadius: geometry.size.width * 0.6
                 )
@@ -203,14 +203,16 @@ struct BattlefieldTile: View {
 
                 if player.isEliminated {
                     Arcane.void.opacity(0.75)
+                    RadialGradient(colors: [Arcane.bloodRose.opacity(0.1), .clear], center: .center, startRadius: 0, endRadius: 150)
                     VStack(spacing: 6) {
                         Text("DEFEATED")
                             .font(Font.georgia(22, bold: true))
+                            .tracking(2)
                             .foregroundStyle(Arcane.bloodRose)
                             .shadow(color: Arcane.bloodRose.opacity(0.6), radius: 12)
                         Text(player.defeatMessage)
-                            .font(Font.georgia(12))
-                            .foregroundStyle(Arcane.cream.opacity(0.8))
+                            .font(.palatino(13, italic: true))
+                            .foregroundStyle(Color(hex: "#C8B4DC").opacity(0.5))
                     }
                     .padding(20)
                     .multilineTextAlignment(.center)
@@ -220,8 +222,8 @@ struct BattlefieldTile: View {
             .overlay(
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .stroke(
-                        isActive ? Arcane.violet.opacity(0.85) : Arcane.relicGold.opacity(0.35),
-                        lineWidth: isActive ? 3 : 1
+                        isActive ? Arcane.violet.opacity(0.85) : Arcane.relicGold.opacity(0.12),
+                        lineWidth: isActive ? 2 : 1
                     )
             )
             .shadow(color: isActive ? Arcane.violet.opacity(0.3) : .clear, radius: 12)
@@ -313,9 +315,9 @@ struct LifeAdjustButton: View {
                 .font(.system(size: 28, weight: .black))
                 .foregroundStyle(Color.white.opacity(0.5))
                 .frame(width: 44, height: 44)
-                .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .stroke(Color.white.opacity(0.1), lineWidth: 1)
                 )
         }
@@ -353,7 +355,7 @@ struct CenterHub: View {
                         .frame(width: 72, height: 72)
                         .overlay(
                             Circle()
-                                .stroke(Arcane.relicGold.opacity(0.7), lineWidth: 1.5)
+                                .stroke(Arcane.relicGold.opacity(0.3), lineWidth: 2)
                         )
                         .shadow(color: Arcane.violet.opacity(0.5), radius: 14)
 
@@ -363,7 +365,7 @@ struct CenterHub: View {
                         Text(isClockRunning ? "Clock On" : "Paused")
                             .font(.caption2.weight(.semibold))
                     }
-                    .foregroundStyle(Arcane.cream)
+                    .foregroundStyle(Arcane.relicGold.opacity(0.7))
                 }
             }
             .buttonStyle(.plain)

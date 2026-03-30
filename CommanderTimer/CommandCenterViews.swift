@@ -75,7 +75,7 @@ struct CommandCenterSheet: View {
                                 Text(tab.label)
                                     .font(.system(size: 10, weight: .medium))
                             }
-                            .foregroundStyle(selection == tab ? Arcane.violet : Arcane.faded)
+                            .foregroundStyle(selection == tab ? Arcane.lavender : Arcane.faded)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
                             .overlay(
@@ -395,14 +395,7 @@ private struct ModesView: View {
             }
             .padding(16)
         }
-        .background(
-            LinearGradient(
-                colors: [Color(hex: "#171123"), Color(hex: "#2A1F4F")],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .ignoresSafeArea()
-        )
+        .background(Color.clear)
     }
 
     private func currentDeck(for kind: ModeKind) -> ModeDeck {
