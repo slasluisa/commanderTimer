@@ -444,6 +444,24 @@ final class GameStoreTests: XCTestCase {
     }
 
     @MainActor
+    func testPlayerStoreToggleEliminationReassignsActivePlayer() throws {
+        let seededDate = Date(timeIntervalSinceReferenceDate: 2_333)
+        let store = try makeStore(dateProvider: FixedDateProvider(value: seededDate))
+        let activePlayerID = store.state.players[0].id
+        let expectedNextPlayerID = store.state.players[1].id
+        store.state.activePlayerID = activePlayerID
+        store.state.chessClock.activePlayerID = activePlayerID
+        store.state.chessClock.runningSince = seededDate.addingTimeInterval(-12)
+
+        store.playerStore.toggleElimination(for: activePlayerID)
+
+        XCTAssertEqual(store.state.activePlayerID, expectedNextPlayerID)
+        XCTAssertEqual(store.state.turnStartedAt, seededDate)
+        XCTAssertEqual(store.state.chessClock.activePlayerID, expectedNextPlayerID)
+        XCTAssertEqual(store.state.chessClock.runningSince, seededDate)
+    }
+
+    @MainActor
     func testClockControllerHandleTickTimesOutActivePlayer() throws {
         let seededDate = Date(timeIntervalSinceReferenceDate: 3_000)
         let store = try makeStore(dateProvider: FixedDateProvider(value: seededDate))
