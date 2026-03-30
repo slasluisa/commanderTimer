@@ -62,6 +62,16 @@ final class GameStore: ObservableObject {
         return max(0, base - now.timeIntervalSince(runningSince))
     }
 
+    func startGame() {
+        guard !state.isGameStarted else { return }
+        state.isGameStarted = true
+        state.turnStartedAt = now
+        state.gameClock.runningSince = now
+        state.chessClock.isRunning = true
+        state.chessClock.activePlayerID = state.activePlayerID
+        state.chessClock.runningSince = now
+    }
+
     func resetGame() {
         let settings = state.settings
         state = AppState.fresh(settings: settings)
@@ -229,6 +239,7 @@ final class GameStore: ObservableObject {
     }
 
     func advanceTurn() {
+        guard state.isGameStarted else { return }
         applyElapsedTurnTime()
         guard let currentID = state.activePlayerID,
               let next = nextAlivePlayerID(after: currentID) else {

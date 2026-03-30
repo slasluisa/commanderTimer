@@ -3,6 +3,7 @@ import Foundation
 struct AppState: Codable {
     var players: [PlayerState]
     var activePlayerID: UUID?
+    var isGameStarted: Bool
     var turnNumber: Int
     var turnStartedAt: Date
     var gameClock: StopwatchState
@@ -14,14 +15,15 @@ struct AppState: Codable {
 
     static func fresh(settings: AppSettings = .defaultSettings) -> AppState {
         let players = (0..<settings.defaultPlayerCount).map { PlayerState.fresh(index: $0, startingLife: settings.startingLife) }
-        let firstPlayerID = players.first?.id
+        let randomFirstPlayer = players.randomElement()?.id
         return AppState(
             players: players,
-            activePlayerID: firstPlayerID,
+            activePlayerID: randomFirstPlayer,
+            isGameStarted: false,
             turnNumber: 1,
             turnStartedAt: .now,
-            gameClock: StopwatchState(accumulated: 0, runningSince: .now),
-            chessClock: ChessClockState.makeFresh(players: players, minutesPerPlayer: settings.defaultChessMinutes),
+            gameClock: StopwatchState(accumulated: 0, runningSince: nil),
+            chessClock: ChessClockState.makeFresh(players: players, minutesPerPlayer: settings.defaultChessMinutes, running: false),
             turnMetrics: players.map { PlayerTurnMetric(playerID: $0.id) },
             toolHistory: [],
             modes: .empty,
@@ -52,13 +54,13 @@ struct ChessClockState: Codable {
     var runningSince: Date?
     var banks: [PlayerBank]
 
-    static func makeFresh(players: [PlayerState], minutesPerPlayer: Double) -> ChessClockState {
+    static func makeFresh(players: [PlayerState], minutesPerPlayer: Double, running: Bool = true) -> ChessClockState {
         ChessClockState(
             isEnabled: true,
-            isRunning: true,
+            isRunning: running,
             minutesPerPlayer: minutesPerPlayer,
             activePlayerID: players.first?.id,
-            runningSince: .now,
+            runningSince: running ? .now : nil,
             banks: players.map { PlayerBank(playerID: $0.id, secondsRemaining: minutesPerPlayer * 60) }
         )
     }
