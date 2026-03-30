@@ -17,7 +17,37 @@
 		A10000000000000000000009 /* BattlefieldViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* BattlefieldViews.swift */; };
 		A1000000000000000000000A /* CardViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000A /* CardViews.swift */; };
 		A1000000000000000000000B /* CommandCenterViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000B /* CommandCenterViews.swift */; };
+		A1000000000000000000000C /* ThemeImageStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000C /* ThemeImageStore.swift */; };
+		A1000000000000000000000D /* AppPersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000D /* AppPersistence.swift */; };
+		A1000000000000000000000E /* GameStore+Gameplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000E /* GameStore+Gameplay.swift */; };
+		A1000000000000000000000F /* GameStore+Modes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000F /* GameStore+Modes.swift */; };
+		A10000000000000000000010 /* GameStore+Persistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* GameStore+Persistence.swift */; };
+		A10000000000000000000011 /* CardSearchViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011 /* CardSearchViewModel.swift */; };
+		A10000000000000000000012 /* ModesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012 /* ModesViewModel.swift */; };
+		A10000000000000000000013 /* CommandCenterGameViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000013 /* CommandCenterGameViews.swift */; };
+		A10000000000000000000014 /* CommandCenterToolsModesViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* CommandCenterToolsModesViews.swift */; };
+		A10000000000000000000015 /* CommandCenterSettingsPlayerViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* CommandCenterSettingsPlayerViews.swift */; };
+		A10000000000000000000016 /* AppPersistenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000018 /* AppPersistenceTests.swift */; };
+		A10000000000000000000017 /* GameStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000019 /* GameStoreTests.swift */; };
+		A10000000000000000000018 /* CommanderTimerUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001A /* CommanderTimerUITests.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		AA0000000000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A70000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A50000000000000000000001;
+			remoteInfo = CommanderTimer;
+		};
+		AA0000000000000000000002 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A70000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A50000000000000000000001;
+			remoteInfo = CommanderTimer;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		A20000000000000000000001 /* CommanderTimerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderTimerApp.swift; sourceTree = "<group>"; };
@@ -31,10 +61,39 @@
 		A20000000000000000000009 /* BattlefieldViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattlefieldViews.swift; sourceTree = "<group>"; };
 		A2000000000000000000000A /* CardViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardViews.swift; sourceTree = "<group>"; };
 		A2000000000000000000000B /* CommandCenterViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandCenterViews.swift; sourceTree = "<group>"; };
+		A2000000000000000000000C /* ThemeImageStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeImageStore.swift; sourceTree = "<group>"; };
+		A2000000000000000000000D /* AppPersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPersistence.swift; sourceTree = "<group>"; };
+		A2000000000000000000000E /* GameStore+Gameplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameStore+Gameplay.swift"; sourceTree = "<group>"; };
+		A2000000000000000000000F /* GameStore+Modes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameStore+Modes.swift"; sourceTree = "<group>"; };
+		A20000000000000000000010 /* GameStore+Persistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameStore+Persistence.swift"; sourceTree = "<group>"; };
+		A20000000000000000000011 /* CardSearchViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardSearchViewModel.swift; sourceTree = "<group>"; };
+		A20000000000000000000012 /* ModesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModesViewModel.swift; sourceTree = "<group>"; };
+		A20000000000000000000013 /* CommandCenterGameViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandCenterGameViews.swift; sourceTree = "<group>"; };
+		A20000000000000000000014 /* CommandCenterToolsModesViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandCenterToolsModesViews.swift; sourceTree = "<group>"; };
+		A20000000000000000000015 /* CommandCenterSettingsPlayerViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandCenterSettingsPlayerViews.swift; sourceTree = "<group>"; };
+		A20000000000000000000016 /* CommanderTimerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CommanderTimerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A20000000000000000000017 /* CommanderTimerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CommanderTimerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A20000000000000000000018 /* AppPersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPersistenceTests.swift; sourceTree = "<group>"; };
+		A20000000000000000000019 /* GameStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameStoreTests.swift; sourceTree = "<group>"; };
+		A2000000000000000000001A /* CommanderTimerUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderTimerUITests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		A30000000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A30000000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A30000000000000000000003 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -48,6 +107,8 @@
 			isa = PBXGroup;
 			children = (
 				A40000000000000000000002 /* CommanderTimer */,
+				A40000000000000000000004 /* CommanderTimerTests */,
+				A40000000000000000000005 /* CommanderTimerUITests */,
 				A40000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -65,6 +126,16 @@
 				A20000000000000000000009 /* BattlefieldViews.swift */,
 				A2000000000000000000000A /* CardViews.swift */,
 				A2000000000000000000000B /* CommandCenterViews.swift */,
+				A2000000000000000000000C /* ThemeImageStore.swift */,
+				A2000000000000000000000D /* AppPersistence.swift */,
+				A2000000000000000000000E /* GameStore+Gameplay.swift */,
+				A2000000000000000000000F /* GameStore+Modes.swift */,
+				A20000000000000000000010 /* GameStore+Persistence.swift */,
+				A20000000000000000000011 /* CardSearchViewModel.swift */,
+				A20000000000000000000012 /* ModesViewModel.swift */,
+				A20000000000000000000013 /* CommandCenterGameViews.swift */,
+				A20000000000000000000014 /* CommandCenterToolsModesViews.swift */,
+				A20000000000000000000015 /* CommandCenterSettingsPlayerViews.swift */,
 			);
 			path = CommanderTimer;
 			sourceTree = "<group>";
@@ -73,8 +144,27 @@
 			isa = PBXGroup;
 			children = (
 				A20000000000000000000007 /* CommanderTimer.app */,
+				A20000000000000000000016 /* CommanderTimerTests.xctest */,
+				A20000000000000000000017 /* CommanderTimerUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		A40000000000000000000004 /* CommanderTimerTests */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000018 /* AppPersistenceTests.swift */,
+				A20000000000000000000019 /* GameStoreTests.swift */,
+			);
+			path = CommanderTimerTests;
+			sourceTree = "<group>";
+		};
+		A40000000000000000000005 /* CommanderTimerUITests */ = {
+			isa = PBXGroup;
+			children = (
+				A2000000000000000000001A /* CommanderTimerUITests.swift */,
+			);
+			path = CommanderTimerUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -97,6 +187,42 @@
 			productReference = A20000000000000000000007 /* CommanderTimer.app */;
 			productType = "com.apple.product-type.application";
 		};
+		A50000000000000000000002 /* CommanderTimerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A80000000000000000000003 /* Build configuration list for PBXNativeTarget "CommanderTimerTests" */;
+			buildPhases = (
+				A60000000000000000000003 /* Sources */,
+				A30000000000000000000002 /* Frameworks */,
+				A60000000000000000000004 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AB0000000000000000000001 /* PBXTargetDependency */,
+			);
+			name = CommanderTimerTests;
+			productName = CommanderTimerTests;
+			productReference = A20000000000000000000016 /* CommanderTimerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A50000000000000000000003 /* CommanderTimerUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A80000000000000000000004 /* Build configuration list for PBXNativeTarget "CommanderTimerUITests" */;
+			buildPhases = (
+				A60000000000000000000005 /* Sources */,
+				A30000000000000000000003 /* Frameworks */,
+				A60000000000000000000006 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AB0000000000000000000002 /* PBXTargetDependency */,
+			);
+			name = CommanderTimerUITests;
+			productName = CommanderTimerUITests;
+			productReference = A20000000000000000000017 /* CommanderTimerUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -109,6 +235,14 @@
 				TargetAttributes = {
 					A50000000000000000000001 = {
 						CreatedOnToolsVersion = 26.4;
+					};
+					A50000000000000000000002 = {
+						CreatedOnToolsVersion = 26.4;
+						TestTargetID = A50000000000000000000001;
+					};
+					A50000000000000000000003 = {
+						CreatedOnToolsVersion = 26.4;
+						TestTargetID = A50000000000000000000001;
 					};
 				};
 			};
@@ -126,12 +260,28 @@
 			projectRoot = "";
 			targets = (
 				A50000000000000000000001 /* CommanderTimer */,
+				A50000000000000000000002 /* CommanderTimerTests */,
+				A50000000000000000000003 /* CommanderTimerUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		A60000000000000000000002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A60000000000000000000004 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A60000000000000000000006 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -155,10 +305,50 @@
 				A10000000000000000000009 /* BattlefieldViews.swift in Sources */,
 				A1000000000000000000000A /* CardViews.swift in Sources */,
 				A1000000000000000000000B /* CommandCenterViews.swift in Sources */,
+				A1000000000000000000000C /* ThemeImageStore.swift in Sources */,
+				A1000000000000000000000D /* AppPersistence.swift in Sources */,
+				A1000000000000000000000E /* GameStore+Gameplay.swift in Sources */,
+				A1000000000000000000000F /* GameStore+Modes.swift in Sources */,
+				A10000000000000000000010 /* GameStore+Persistence.swift in Sources */,
+				A10000000000000000000011 /* CardSearchViewModel.swift in Sources */,
+				A10000000000000000000012 /* ModesViewModel.swift in Sources */,
+				A10000000000000000000013 /* CommandCenterGameViews.swift in Sources */,
+				A10000000000000000000014 /* CommandCenterToolsModesViews.swift in Sources */,
+				A10000000000000000000015 /* CommandCenterSettingsPlayerViews.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A60000000000000000000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000016 /* AppPersistenceTests.swift in Sources */,
+				A10000000000000000000017 /* GameStoreTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A60000000000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000018 /* CommanderTimerUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		AB0000000000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A50000000000000000000001 /* CommanderTimer */;
+			targetProxy = AA0000000000000000000001 /* PBXContainerItemProxy */;
+		};
+		AB0000000000000000000002 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A50000000000000000000001 /* CommanderTimer */;
+			targetProxy = AA0000000000000000000002 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		A90000000000000000000001 /* Debug */ = {
@@ -309,6 +499,104 @@
 			};
 			name = Release;
 		};
+		A90000000000000000000005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = MZM5ZJZFCZ;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.solomon.CommanderTimerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CommanderTimer.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CommanderTimer";
+				TEST_TARGET_NAME = CommanderTimer;
+			};
+			name = Debug;
+		};
+		A90000000000000000000006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = MZM5ZJZFCZ;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.solomon.CommanderTimerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CommanderTimer.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CommanderTimer";
+				TEST_TARGET_NAME = CommanderTimer;
+			};
+			name = Release;
+		};
+		A90000000000000000000007 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = MZM5ZJZFCZ;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.solomon.CommanderTimerUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = CommanderTimer;
+			};
+			name = Debug;
+		};
+		A90000000000000000000008 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = MZM5ZJZFCZ;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.solomon.CommanderTimerUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = CommanderTimer;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -326,6 +614,24 @@
 			buildConfigurations = (
 				A90000000000000000000003 /* Debug */,
 				A90000000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A80000000000000000000003 /* Build configuration list for PBXNativeTarget "CommanderTimerTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A90000000000000000000005 /* Debug */,
+				A90000000000000000000006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A80000000000000000000004 /* Build configuration list for PBXNativeTarget "CommanderTimerUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A90000000000000000000007 /* Debug */,
+				A90000000000000000000008 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

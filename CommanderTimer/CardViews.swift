@@ -3,12 +3,8 @@ import SwiftUI
 // MARK: - Card Search View
 
 struct CardSearchView: View {
-    @State private var searchText = ""
-    @State private var cards: [ScryfallCard] = []
+    @StateObject private var viewModel = CardSearchViewModel()
     @State private var selectedCard: ScryfallCard?
-    @State private var printings: [ScryfallCard] = []
-    @State private var isLoading = false
-    @State private var errorMessage: String?
 
     var body: some View {
         ScrollView {
@@ -17,17 +13,16 @@ struct CardSearchView: View {
                 HStack(spacing: 10) {
                     Image(systemName: "magnifyingglass")
                         .foregroundStyle(Arcane.mist)
-                    TextField("Search any MTG card", text: $searchText)
+                    TextField("Search any MTG card", text: $viewModel.searchText)
                         .foregroundStyle(Arcane.cream)
                         .tint(Arcane.violet)
+                        .accessibilityIdentifier("card-search-field")
                         .onSubmit {
-                            Task { await search() }
+                            viewModel.submitSearch()
                         }
-                    if !searchText.isEmpty {
+                    if !viewModel.searchText.isEmpty {
                         Button {
-                            searchText = ""
-                            cards = []
-                            errorMessage = nil
+                            viewModel.clearSearch()
                         } label: {
                             Image(systemName: "xmark.circle.fill")
                                 .foregroundStyle(Arcane.mist)
@@ -48,7 +43,7 @@ struct CardSearchView: View {
                 .padding(.top, 16)
                 .padding(.bottom, 12)
 
-                if let errorMessage {
+                if let errorMessage = viewModel.errorMessage {
                     Text(errorMessage)
                         .font(.subheadline)
                         .foregroundStyle(Arcane.bloodRose)
@@ -58,12 +53,10 @@ struct CardSearchView: View {
                 }
 
                 LazyVStack(spacing: 10) {
-                    ForEach(cards) { card in
+                    ForEach(viewModel.cards) { card in
                         Button {
                             selectedCard = card
-                            Task {
-                                await loadPrintings(for: card)
-                            }
+                            viewModel.ensurePrintingsLoaded(for: card)
                         } label: {
                             HStack(spacing: 14) {
                                 AsyncCardImage(url: card.displayImageURL)
@@ -95,13 +88,14 @@ struct CardSearchView: View {
                         }
                         .buttonStyle(.plain)
                         .padding(.horizontal, 16)
+                        .accessibilityIdentifier("card-result-\(card.id)")
                     }
                 }
                 .padding(.bottom, 16)
             }
         }
         .overlay {
-            if isLoading {
+            if viewModel.isLoading {
                 ZStack {
                     Color.black.opacity(0.4)
                     VStack(spacing: 12) {
@@ -119,30 +113,14 @@ struct CardSearchView: View {
         }
         .navigationTitle("Card Search")
         .background(Arcane.voidToObsidian.ignoresSafeArea())
+        .onChange(of: selectedCard) { _, card in
+            guard let card else { return }
+            viewModel.ensurePrintingsLoaded(for: card)
+        }
         .sheet(item: $selectedCard) { card in
-            CardDetailSheet(card: card, printings: printings)
+            CardDetailSheet(card: card, printings: viewModel.printings(for: card))
         }
-    }
-
-    private func search() async {
-        guard !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        isLoading = true
-        errorMessage = nil
-        do {
-            cards = try await ScryfallService.shared.searchCards(query: searchText)
-        } catch {
-            errorMessage = "Card lookup failed. Check your connection and try again."
-        }
-        isLoading = false
-    }
-
-    private func loadPrintings(for card: ScryfallCard) async {
-        guard let uri = card.printsSearchURI else { return }
-        do {
-            printings = try await ScryfallService.shared.printings(for: uri)
-        } catch {
-            printings = []
-        }
+        .accessibilityIdentifier("card-search-view")
     }
 }
 
@@ -223,6 +201,7 @@ struct CardDetailSheet: View {
             .toolbarColorScheme(.dark, for: .navigationBar)
             .background(Arcane.voidToObsidian.ignoresSafeArea())
         }
+        .accessibilityIdentifier("card-detail-sheet")
     }
 }
 

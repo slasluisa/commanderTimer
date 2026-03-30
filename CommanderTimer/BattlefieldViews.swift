@@ -72,6 +72,20 @@ struct BattlefieldScreen: View {
         } message: {
             Text("Start a new game? Current game will be lost.")
         }
+        .alert("Recovered Saved Data", isPresented: Binding(
+            get: { !store.persistenceRecoveryMessages.isEmpty },
+            set: { newValue in
+                if !newValue {
+                    store.persistenceRecoveryMessages.removeAll()
+                }
+            }
+        )) {
+            Button("OK", role: .cancel) {
+                store.persistenceRecoveryMessages.removeAll()
+            }
+        } message: {
+            Text(store.persistenceRecoveryMessages.joined(separator: "\n"))
+        }
         .statusBarHidden(true)
         .persistentSystemOverlays(.hidden)
         .onReceive(NotificationCenter.default.publisher(for: .deviceDidShake)) { _ in
@@ -417,7 +431,7 @@ struct BattlefieldTile: View {
 
     @ViewBuilder
     private var tileBackground: some View {
-        if let imageData = player.theme.imageData, let uiImage = UIImage(data: imageData) {
+        if let uiImage = ThemeImageStore.shared.uiImage(for: player.theme.imageAssetID) {
             ZStack {
                 Image(uiImage: uiImage)
                     .resizable()
@@ -590,6 +604,8 @@ struct RotatedLifeFace: View {
                         .animation(.snappy(duration: 0.25), value: player.life)
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("life-total-button-\(player.seat)")
+                .accessibilityLabel("\(player.name) life total \(player.life)")
 
                 LifeAdjustButton(symbol: "plus") {
                     store.adjustLife(for: player.id, by: 1)
@@ -618,6 +634,7 @@ struct RotatedLifeFace: View {
                             .shadow(color: Arcane.relicGold.opacity(0.3), radius: 8)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("start-game-button-\(player.seat)")
                 } else {
                     Button(action: onPassTurn) {
                         HStack(spacing: 6) {
@@ -636,6 +653,7 @@ struct RotatedLifeFace: View {
                         .overlay(Capsule().stroke(Arcane.violet.opacity(0.4), lineWidth: 1))
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("pass-turn-button-\(player.seat)")
                 }
             }
 
@@ -665,6 +683,8 @@ struct LifeAdjustButton: View {
                 )
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(symbol == "minus" ? "Decrease life" : "Increase life")
+        .accessibilityHint("Long press to change life by ten.")
         .simultaneousGesture(
             LongPressGesture(minimumDuration: 0.4).onEnded { _ in
                 onLongPress()
@@ -719,6 +739,11 @@ struct CenterHub: View {
                 .shadow(color: Arcane.relicGold.opacity(0.4), radius: 4)
         }
         .contentShape(Circle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Command center")
+        .accessibilityHint("Tap to open menu. Long press to start a new game.")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("command-center-button")
         .onTapGesture {
             if !didLongPress {
                 onOpenMenu()
@@ -752,6 +777,7 @@ struct CenterHub: View {
                     .overlay(Capsule().stroke(Arcane.violet.opacity(0.4), lineWidth: 1))
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("undo-button")
                 .transition(.scale.combined(with: .opacity))
                 .offset(y: 36)
             }
