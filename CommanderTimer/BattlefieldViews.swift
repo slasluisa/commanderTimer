@@ -197,6 +197,10 @@ struct BattlefieldTile: View {
         store.state.chessClock.isEnabled && store.remainingClock(for: player.id) > 0 && store.remainingClock(for: player.id) <= 15
     }
 
+    private var hasTokenBadge: Bool {
+        store.state.tokens.monarchID == player.id || store.state.tokens.initiativeID == player.id
+    }
+
     var body: some View {
         GeometryReader { geometry in
             ZStack {
@@ -234,8 +238,14 @@ struct BattlefieldTile: View {
                         .rotationEffect(.degrees(edge.rotation))
                 }
 
-                if !nonZeroCounters.isEmpty {
+                if !nonZeroCounters.isEmpty || hasTokenBadge {
                     HStack(spacing: 6) {
+                        if store.state.tokens.monarchID == player.id {
+                            TokenBadge(icon: "crown.fill", label: "Monarch", tint: Arcane.relicGold)
+                        }
+                        if store.state.tokens.initiativeID == player.id {
+                            TokenBadge(icon: "shield.lefthalf.filled", label: "Initiative", tint: Arcane.etherBlue)
+                        }
                         ForEach(nonZeroCounters) { counter in
                             SmallCounterBadge(counter: counter)
                         }
