@@ -1,0 +1,62 @@
+SHELL := /bin/zsh
+REPO_ROOT := $(CURDIR)
+PROJECT := CommanderTimer.xcodeproj
+SCHEME := CommanderTimer
+SIMULATOR_ID ?= $(shell zsh ./scripts/find-simulator-id.sh 'iPhone' 2>/dev/null)
+IOS_SIM_DESTINATION := platform=iOS Simulator,id=$(SIMULATOR_ID)
+DERIVED_DATA := /tmp/commanderTimer-build
+UNIT_RESULT_BUNDLE := /tmp/CommanderTimer-unit.xcresult
+UI_RESULT_BUNDLE := /tmp/CommanderTimer-ui.xcresult
+
+.PHONY: format lint maintainability build build-for-testing unit-test ui-test
+
+format:
+	./scripts/format-swift.sh "$(REPO_ROOT)"
+
+lint:
+	./scripts/check-quality.sh "$(REPO_ROOT)"
+	./scripts/check-static-rules.sh "$(REPO_ROOT)"
+
+maintainability:
+	./scripts/check-maintainability.sh "$(REPO_ROOT)"
+
+build:
+	xcodebuild build \
+		-scheme "$(SCHEME)" \
+		-project "$(PROJECT)" \
+		-destination 'generic/platform=iOS Simulator' \
+		-derivedDataPath "$(DERIVED_DATA)" \
+		CODE_SIGNING_ALLOWED=NO
+
+build-for-testing:
+	xcodebuild build-for-testing \
+		-scheme "$(SCHEME)" \
+		-project "$(PROJECT)" \
+		-destination 'generic/platform=iOS Simulator' \
+		-derivedDataPath "$(DERIVED_DATA)" \
+		-enableCodeCoverage YES \
+		CODE_SIGNING_ALLOWED=NO
+
+unit-test:
+	@if [ -z "$(SIMULATOR_ID)" ]; then echo "No available iPhone simulator found."; exit 1; fi
+	xcodebuild test \
+		-scheme "$(SCHEME)" \
+		-project "$(PROJECT)" \
+		-destination '$(IOS_SIM_DESTINATION)' \
+		-derivedDataPath "$(DERIVED_DATA)" \
+		-resultBundlePath "$(UNIT_RESULT_BUNDLE)" \
+		-enableCodeCoverage YES \
+		-only-testing:CommanderTimerTests \
+		CODE_SIGNING_ALLOWED=NO
+
+ui-test:
+	@if [ -z "$(SIMULATOR_ID)" ]; then echo "No available iPhone simulator found."; exit 1; fi
+	xcodebuild test \
+		-scheme "$(SCHEME)" \
+		-project "$(PROJECT)" \
+		-destination '$(IOS_SIM_DESTINATION)' \
+		-derivedDataPath "$(DERIVED_DATA)" \
+		-resultBundlePath "$(UI_RESULT_BUNDLE)" \
+		-enableCodeCoverage YES \
+		-only-testing:CommanderTimerUITests \
+		CODE_SIGNING_ALLOWED=NO

@@ -4,33 +4,33 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 
 ## Architecture
 
-- [ ] Break the remaining mixed-concern files into focused units, starting with `CommanderTimer/Views/Shared/SharedComponents.swift`, `CommanderTimer/Views/CommandCenter/CommandCenterGameViews.swift`, `CommanderTimer/Views/Battlefield/BattlefieldTileViews.swift`, and `CommanderTimer/Views/Shared/CardViews.swift`.
-- [ ] Move non-view concerns out of `Views/Shared`, especially audio, haptics, date/random providers, and shake detection, into `Services` or a dedicated `Support` area.
+- [x] Break the remaining mixed-concern files into focused units, starting with `CommanderTimer/Views/Shared/SharedComponents.swift`, `CommanderTimer/Views/CommandCenter/CommandCenterGameViews.swift`, `CommanderTimer/Views/Battlefield/BattlefieldTileViews.swift`, and `CommanderTimer/Views/Shared/CardViews.swift`.
+- [x] Move non-view concerns out of `Views/Shared`, especially audio, haptics, date/random providers, and shake detection, into `Services` or a dedicated `Support` area.
 - [ ] Reduce the public surface area of `GameStore` where possible so outside callers use higher-level intents instead of low-level mutation helpers.
 - [ ] Make helper mutation methods on `GameStore` internal/private unless they are intentionally part of the app's state-management API.
-- [ ] Add a short architecture decision record for the key patterns in the app: single app store, collaborator engines, persistence versioning, async service seams, and view-model responsibilities.
-- [ ] Enforce the folder boundaries described in `docs/architecture-rules.md` and `docs/project-structure.md` so the codebase matches the docs exactly.
-- [ ] Add a review rule that no new file may mix UI, service logic, and platform integration concerns without a documented exception.
+- [x] Add a short architecture decision record for the key patterns in the app: single app store, collaborator engines, persistence versioning, async service seams, and view-model responsibilities.
+- [x] Enforce the folder boundaries described in `docs/architecture-rules.md` and `docs/project-structure.md` so the codebase matches the docs exactly.
+- [x] Add a review rule that no new file may mix UI, service logic, and platform integration concerns without a documented exception.
 
 ### Architecture Done When
 
-- [ ] No view file exceeds 250-300 lines without a strong reason.
-- [ ] No file combines unrelated UI and service/platform concerns.
-- [ ] The code layout cleanly matches the documented architecture.
+- [x] No view file exceeds 250-300 lines without a strong reason.
+- [x] No file combines unrelated UI and service/platform concerns.
+- [x] The code layout cleanly matches the documented architecture.
 
 ## Code Quality
 
-- [ ] Pay down the existing formatting/style backlog so `scripts/check-quality.sh` can become a blocking check instead of an advisory one.
-- [ ] Add a second static quality layer for rules that formatting alone does not catch, such as max file size, max type size, and forbidden direct `AppState` mutation from views.
+- [x] Pay down the existing formatting/style backlog so `scripts/check-quality.sh` can become a blocking check instead of an advisory one.
+- [x] Add a second static quality layer for rules that formatting alone does not catch, such as max file size, max type size, and forbidden direct `AppState` mutation from views.
 - [ ] Standardize sectioning and organization patterns for Swift files so larger files read consistently.
-- [ ] Define a "new code quality bar" for feature work: tests required, accessibility IDs where relevant, docs updated when architecture changes, and no new style drift.
+- [x] Define a "new code quality bar" for feature work: tests required, accessibility IDs where relevant, docs updated when architecture changes, and no new style drift.
 - [ ] Add a light naming/style guide for views, stores, rule types, and support helpers.
-- [ ] Replace ad hoc conventions with enforceable scripts where practical.
+- [x] Replace ad hoc conventions with enforceable scripts where practical.
 
 ### Code Quality Done When
 
-- [ ] `scripts/check-quality.sh` passes cleanly.
-- [ ] The repo can turn lint/format checks into required CI gates.
+- [x] `scripts/check-quality.sh` passes cleanly.
+- [x] The repo can turn lint/format checks into required CI gates.
 - [ ] New code follows consistent organization and naming rules.
 
 ## Testing
@@ -44,7 +44,7 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 - [ ] Add snapshot-style or structural UI tests for the highest-value screens so refactors do not silently break rendering/state presentation.
 - [ ] Expand UI tests to cover dynamic type, orientation changes, empty/loading/error states, repeated modal flows, and persistence across relaunch.
 - [ ] Add tests for diagnostics storage, recovery from corrupted diagnostics data, and event retention limits.
-- [ ] Make tests easy to run locally with one documented command for unit tests and one for UI tests.
+- [x] Make tests easy to run locally with one documented command for unit tests and one for UI tests.
 
 ### Testing Done When
 
@@ -70,17 +70,17 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 
 ## Performance And Maintainability
 
-- [ ] Enforce automated file-size/type-size thresholds in CI using the existing maintainability scripts as a base.
+- [x] Enforce automated file-size/type-size thresholds in CI using the existing maintainability scripts as a base.
 - [ ] Measure and optimize the heaviest SwiftUI screens for unnecessary recomputation and broad state invalidation.
-- [ ] Split large screens into smaller feature views with clear ownership and easier preview/test seams.
+- [x] Split large screens into smaller feature views with clear ownership and easier preview/test seams.
 - [ ] Add lightweight performance budgets for launch time, card-search latency, and persistence frequency.
 - [ ] Review `GameStore` publications and state shape for overly broad updates that cause avoidable redraws.
-- [ ] Add a maintainability rule that new code should minimize reasons for multiple people to touch the same file.
+- [x] Add a maintainability rule that new code should minimize reasons for multiple people to touch the same file.
 
 ### Performance And Maintainability Done When
 
-- [ ] Maintainability scripts are required checks.
-- [ ] No structurally fragile "grab bag" files remain.
+- [x] Maintainability scripts are required checks.
+- [x] No structurally fragile "grab bag" files remain.
 - [ ] Common edits are localized to clear files and modules.
 
 ## Accessibility And UX Engineering
@@ -101,60 +101,60 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 
 ## Developer Experience
 
-- [ ] Add a top-level `README.md` covering setup, architecture summary, app purpose, test commands, simulator commands, and troubleshooting.
-- [ ] Add a single entrypoint for common workflows such as `format`, `lint`, `build`, `test`, `coverage`, and `maintainability`.
-- [ ] Document all environment variables used by tests, stubs, and app behavior overrides.
-- [ ] Add a "where to debug first" guide for gameplay issues, persistence issues, and networking issues.
-- [ ] Document the expected review checklist for changes that touch state, persistence, or async flows.
-- [ ] Make it possible for a new engineer to build and understand the app quickly without reading the whole repo.
+- [x] Add a top-level `README.md` covering setup, architecture summary, app purpose, test commands, simulator commands, and troubleshooting.
+- [x] Add a single entrypoint for common workflows such as `format`, `lint`, `build`, `test`, `coverage`, and `maintainability`.
+- [x] Document all environment variables used by tests, stubs, and app behavior overrides.
+- [x] Add a "where to debug first" guide for gameplay issues, persistence issues, and networking issues.
+- [x] Document the expected review checklist for changes that touch state, persistence, or async flows.
+- [x] Make it possible for a new engineer to build and understand the app quickly without reading the whole repo.
 
 ### Developer Experience Done When
 
-- [ ] A new engineer can clone, build, test, and understand the app in under 15 minutes.
-- [ ] Common commands are obvious and documented.
-- [ ] Debugging starting points are written down.
+- [x] A new engineer can clone, build, test, and understand the app in under 15 minutes.
+- [x] Common commands are obvious and documented.
+- [x] Debugging starting points are written down.
 
 ## CI And Release Discipline
 
-- [ ] Add CI workflows for formatting, quality checks, build-for-testing, unit tests, UI tests, coverage gates, and maintainability gates.
-- [ ] Publish useful artifacts from CI such as coverage summaries, test results, failure screenshots, and `xcresult` references.
+- [x] Add CI workflows for formatting, quality checks, build-for-testing, unit tests, UI tests, coverage gates, and maintainability gates.
+- [x] Publish useful artifacts from CI such as coverage summaries, test results, failure screenshots, and `xcresult` references.
 - [ ] Make required checks blocking for merges.
-- [ ] Add a release checklist covering accessibility pass, persistence migration review, smoke tests, and any release-specific validation.
-- [ ] Ensure the repo has a repeatable path from local validation to release confidence.
+- [x] Add a release checklist covering accessibility pass, persistence migration review, smoke tests, and any release-specific validation.
+- [x] Ensure the repo has a repeatable path from local validation to release confidence.
 
 ### CI And Release Done When
 
-- [ ] Repo quality is enforced automatically instead of socially.
-- [ ] Every change gets the same baseline validation.
+- [x] Repo quality is enforced automatically instead of socially.
+- [x] Every change gets the same baseline validation.
 - [ ] Release confidence does not depend on tribal knowledge.
 
 ## Docs And Reviewability
 
-- [ ] Keep `docs/architecture-rules.md`, `docs/project-structure.md`, and `docs/testing-coverage.md` synchronized with the code after structural changes.
+- [x] Keep `docs/architecture-rules.md`, `docs/project-structure.md`, and `docs/testing-coverage.md` synchronized with the code after structural changes.
 - [ ] Add per-feature docs for gameplay flows, state transitions, and persistence impact where needed.
 - [ ] Add a short changelog or release-notes discipline for major behavior changes.
-- [ ] Tighten the PR checklist so each meaningful change states what changed, how it was tested, which invariants it touches, and which docs changed.
-- [ ] Review all existing docs for drift and either update or delete stale ones.
+- [x] Tighten the PR checklist so each meaningful change states what changed, how it was tested, which invariants it touches, and which docs changed.
+- [x] Review all existing docs for drift and either update or delete stale ones.
 
 ### Docs Done When
 
-- [ ] Docs describe the current codebase, not a past version of it.
+- [x] Docs describe the current codebase, not a past version of it.
 - [ ] Reviewers can understand design intent and test scope quickly.
 - [ ] Major behavior changes are easy to audit.
 
 ## A+ Acceptance Criteria
 
-- [ ] No oversized mixed-concern files remain.
+- [x] No oversized mixed-concern files remain.
 - [ ] Lint, quality, build, tests, coverage, and maintainability checks are enforced automatically.
 - [ ] Coverage is strong and focused on meaningful behavior, not filler tests.
 - [ ] Accessibility, resilience, and UX quality are demonstrated by evidence, not assumed.
-- [ ] Onboarding and contributor workflows are straightforward.
+- [x] Onboarding and contributor workflows are straightforward.
 - [ ] A fresh reviewer would see a polished, well-bounded, well-tested, and operationally disciplined codebase.
 
 ## Suggested Working Order
 
-- [ ] Phase 1: docs, README, CI scaffolding, and blocking quality gates.
-- [ ] Phase 2: file splitting and architecture cleanup.
+- [x] Phase 1: docs, README, CI scaffolding, and blocking quality gates.
+- [x] Phase 2: file splitting and architecture cleanup.
 - [ ] Phase 3: test expansion and coverage improvement.
 - [ ] Phase 4: accessibility, UX hardening, and real-player validation.
 - [ ] Phase 5: performance tuning, release discipline, and final doc sync.
