@@ -95,12 +95,12 @@ struct BattlefieldBoard: View {
             case 4:
                 VStack(spacing: divider) {
                     HStack(spacing: divider) {
-                        tile(for: 0, edge: .left)
-                        tile(for: 1, edge: .right)
+                        tile(for: 0, edge: .top)
+                        tile(for: 1, edge: .top)
                     }
                     HStack(spacing: divider) {
-                        tile(for: 3, edge: .left)
-                        tile(for: 2, edge: .right)
+                        tile(for: 3, edge: .bottom)
+                        tile(for: 2, edge: .bottom)
                     }
                 }
             default:
