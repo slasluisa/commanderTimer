@@ -16,6 +16,7 @@
 		A10000000000000000000007 /* SharedComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* SharedComponents.swift */; };
 		A10000000000000000000009 /* BattlefieldViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* BattlefieldViews.swift */; };
 		A1000000000000000000000A /* CardViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000A /* CardViews.swift */; };
+		A1000000000000000000000B /* CommandCenterViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000B /* CommandCenterViews.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -28,6 +29,7 @@
 		A20000000000000000000008 /* SharedComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedComponents.swift; sourceTree = "<group>"; };
 		A20000000000000000000009 /* BattlefieldViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattlefieldViews.swift; sourceTree = "<group>"; };
 		A2000000000000000000000A /* CardViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardViews.swift; sourceTree = "<group>"; };
+		A2000000000000000000000B /* CommandCenterViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandCenterViews.swift; sourceTree = "<group>"; };
 		A20000000000000000000007 /* CommanderTimer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CommanderTimer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -62,6 +64,7 @@
 				A20000000000000000000008 /* SharedComponents.swift */,
 				A20000000000000000000009 /* BattlefieldViews.swift */,
 				A2000000000000000000000A /* CardViews.swift */,
+				A2000000000000000000000B /* CommandCenterViews.swift */,
 			);
 			path = CommanderTimer;
 			sourceTree = "<group>";
@@ -151,6 +154,7 @@
 				A10000000000000000000007 /* SharedComponents.swift in Sources */,
 				A10000000000000000000009 /* BattlefieldViews.swift in Sources */,
 				A1000000000000000000000A /* CardViews.swift in Sources */,
+				A1000000000000000000000B /* CommandCenterViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
