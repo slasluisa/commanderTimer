@@ -623,6 +623,11 @@ struct PlayerDetailSheet: View {
                 if let player {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 18) {
+                            // Commander damage section
+                            SectionCard(title: "Commander Damage", subtitle: "Incoming damage per commander slot") {
+                                CommanderDamageEditor(playerID: playerID)
+                            }
+
                             // Profile section
                             SectionCard(title: "Profile", subtitle: "Name, commander, and flavor messages") {
                                 VStack(spacing: 12) {
@@ -712,11 +717,6 @@ struct PlayerDetailSheet: View {
                                         .buttonStyle(ArcaneButtonStyle())
                                     }
                                 }
-                            }
-
-                            // Commander damage section
-                            SectionCard(title: "Commander Damage", subtitle: "Incoming damage per commander slot") {
-                                CommanderDamageEditor(playerID: playerID)
                             }
                         }
                         .padding(16)

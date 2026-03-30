@@ -23,6 +23,7 @@ struct BattlefieldScreen: View {
     @State private var manualLifePlayer: PlayerState?
     @State private var showingCommandCenter = false
     @State private var commandCenterTab: CommandCenterTab = .game
+    @State private var showingNewGameConfirm = false
 
     var body: some View {
         ZStack {
@@ -41,7 +42,10 @@ struct BattlefieldScreen: View {
                     .ignoresSafeArea()
 
                     // Small menu orb in center
-                    CenterHub(onOpenMenu: { showingCommandCenter = true })
+                    CenterHub(
+                        onOpenMenu: { showingCommandCenter = true },
+                        onNewGame: { showingNewGameConfirm = true }
+                    )
                         .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
                 }
             }
@@ -59,6 +63,14 @@ struct BattlefieldScreen: View {
                 showingCommandCenter = false
                 selectedPlayer = player
             }
+        }
+        .alert("New Game", isPresented: $showingNewGameConfirm) {
+            Button("New Game", role: .destructive) {
+                store.resetGame()
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Start a new game? Current game will be lost.")
         }
         .statusBarHidden(true)
         .persistentSystemOverlays(.hidden)
@@ -617,47 +629,57 @@ struct LifeAdjustButton: View {
 
 struct CenterHub: View {
     @State private var breathing = false
+    @State private var didLongPress = false
     let onOpenMenu: () -> Void
+    let onNewGame: () -> Void
 
     var body: some View {
-        Button(action: onOpenMenu) {
-            ZStack {
-                // Outer glow ring
-                Circle()
-                    .fill(Arcane.violet.opacity(breathing ? 0.12 : 0.06))
-                    .frame(width: 56, height: 56)
-                    .blur(radius: 4)
+        ZStack {
+            // Outer glow ring
+            Circle()
+                .fill(Arcane.violet.opacity(breathing ? 0.12 : 0.06))
+                .frame(width: 56, height: 56)
+                .blur(radius: 4)
 
-                Circle()
-                    .fill(
-                        RadialGradient(
-                            colors: [Arcane.amethyst, Arcane.void],
-                            center: UnitPoint(x: 0.35, y: 0.35),
-                            startRadius: 0,
-                            endRadius: 22
+            Circle()
+                .fill(
+                    RadialGradient(
+                        colors: [Arcane.amethyst, Arcane.void],
+                        center: UnitPoint(x: 0.35, y: 0.35),
+                        startRadius: 0,
+                        endRadius: 22
+                    )
+                )
+                .frame(width: 44, height: 44)
+                .overlay(
+                    Circle()
+                        .stroke(
+                            LinearGradient(
+                                colors: [Arcane.relicGold.opacity(0.5), Arcane.relicGold.opacity(0.15)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            lineWidth: 1.5
                         )
-                    )
-                    .frame(width: 44, height: 44)
-                    .overlay(
-                        Circle()
-                            .stroke(
-                                LinearGradient(
-                                    colors: [Arcane.relicGold.opacity(0.5), Arcane.relicGold.opacity(0.15)],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ),
-                                lineWidth: 1.5
-                            )
-                    )
-                    .shadow(color: Arcane.violet.opacity(0.3), radius: 10)
+                )
+                .shadow(color: Arcane.violet.opacity(0.3), radius: 10)
 
-                Image(systemName: "sparkle")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(Arcane.relicGold.opacity(0.8))
-                    .shadow(color: Arcane.relicGold.opacity(0.4), radius: 4)
-            }
+            Image(systemName: "sparkle")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(Arcane.relicGold.opacity(0.8))
+                .shadow(color: Arcane.relicGold.opacity(0.4), radius: 4)
         }
-        .buttonStyle(.plain)
+        .contentShape(Circle())
+        .onTapGesture {
+            if !didLongPress {
+                onOpenMenu()
+            }
+            didLongPress = false
+        }
+        .onLongPressGesture(minimumDuration: 0.5) {
+            didLongPress = true
+            onNewGame()
+        }
         .onAppear {
             withAnimation(.easeInOut(duration: 2.5).repeatForever(autoreverses: true)) {
                 breathing = true
