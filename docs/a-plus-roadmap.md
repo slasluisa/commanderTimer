@@ -118,7 +118,7 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 
 - [x] Add CI workflows for formatting, quality checks, build-for-testing, unit tests, UI tests, coverage gates, and maintainability gates.
 - [x] Publish useful artifacts from CI such as coverage summaries, test results, failure screenshots, and `xcresult` references.
-- [ ] Make required checks blocking for merges. This requires GitHub branch protection or equivalent repository-admin settings outside the codebase.
+- [ ] Make required checks blocking for merges. Blocked on GitHub branch protection or equivalent repository-admin settings outside the codebase.
 - [x] Add a release checklist covering accessibility pass, persistence migration review, smoke tests, and any release-specific validation.
 - [x] Ensure the repo has a repeatable path from local validation to release confidence.
 
@@ -147,14 +147,14 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 - [x] No oversized mixed-concern files remain.
 - [x] Lint, quality, build, tests, coverage, and maintainability checks are enforced automatically.
 - [x] Coverage is strong and focused on meaningful behavior, not filler tests.
-- [ ] Accessibility, resilience, and UX quality are demonstrated by evidence, not assumed.
+- [ ] Accessibility, resilience, and UX quality are demonstrated by evidence, not assumed. Deferred in this pass by explicit user instruction to skip accessibility work.
 - [x] Onboarding and contributor workflows are straightforward.
-- [ ] A fresh reviewer would see a polished, well-bounded, well-tested, and operationally disciplined codebase.
+- [ ] A fresh reviewer would see a polished, well-bounded, well-tested, and operationally disciplined codebase. Remaining blockers are the deferred accessibility pass and external merge-protection settings.
 
 ## Suggested Working Order
 
 - [x] Phase 1: docs, README, CI scaffolding, and blocking quality gates.
 - [x] Phase 2: file splitting and architecture cleanup.
 - [x] Phase 3: test expansion and coverage improvement.
-- [ ] Phase 4: accessibility, UX hardening, and real-player validation.
-- [ ] Phase 5: performance tuning, release discipline, and final doc sync.
+- [ ] Phase 4: accessibility, UX hardening, and real-player validation. Deferred by explicit user instruction.
+- [ ] Phase 5: performance tuning, release discipline, and final doc sync. Only the external merge-protection step remains open.
