@@ -54,7 +54,7 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 
 ## Reliability And Resilience
 
-- [ ] Fail fast in debug builds when critical state invariants are violated.
+- [x] Fail fast in debug builds when critical state invariants are violated.
 - [ ] Add stronger fault-injection tests for persistence write failures, partial save scenarios, corrupted files, and migration edge cases.
 - [ ] Version diagnostics data similarly to app persistence and add migration behavior/tests.
 - [ ] Ensure all async tasks have explicit cancellation and teardown behavior, especially in view models and any future long-lived flows.
@@ -65,7 +65,7 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 ### Reliability Done When
 
 - [ ] Corrupted storage, offline mode, retries, and recovery messaging are all tested.
-- [ ] Debug builds surface invariant failures early.
+- [x] Debug builds surface invariant failures early.
 - [ ] Failure handling is intentional instead of best-effort.
 
 ## Performance And Maintainability
