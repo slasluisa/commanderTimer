@@ -139,7 +139,7 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 ### Docs Done When
 
 - [x] Docs describe the current codebase, not a past version of it.
-- [ ] Reviewers can understand design intent and test scope quickly.
+- [x] Reviewers can understand design intent and test scope quickly.
 - [x] Major behavior changes are easy to audit.
 
 ## A+ Acceptance Criteria

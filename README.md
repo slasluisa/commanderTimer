@@ -54,6 +54,7 @@ See [architecture-rules.md](/Users/solomon/code/commanderTimer/docs/architecture
 
 Naming and file-organization rules live in [swift-organization-guide.md](/Users/solomon/code/commanderTimer/docs/swift-organization-guide.md). Performance guardrails live in [performance-budgets.md](/Users/solomon/code/commanderTimer/docs/performance-budgets.md).
 Feature-level behavior and data-flow notes live in [feature-flows.md](/Users/solomon/code/commanderTimer/docs/feature-flows.md).
+Reviewer orientation and expected test scope live in [reviewer-guide.md](/Users/solomon/code/commanderTimer/docs/reviewer-guide.md).
 
 ## Troubleshooting
 
