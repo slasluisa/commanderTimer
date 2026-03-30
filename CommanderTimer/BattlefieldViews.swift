@@ -197,62 +197,56 @@ struct BattlefieldTile: View {
                 )
                 .padding(geometry.size.width * 0.06)
 
-                // Header: name + clock + LIVE badge
-                VStack {
-                    HStack(alignment: .center) {
-                        Text(player.name)
-                            .font(Font.georgia(14, bold: true))
-                            .foregroundStyle(Arcane.cream)
-                            .lineLimit(1)
-                        Spacer()
-                        if isActive && isGameStarted {
-                            LiveBadge()
-                        } else if isActive && !isGameStarted {
-                            Text("FIRST")
-                                .font(.system(size: 9, weight: .black))
-                                .foregroundStyle(Arcane.relicGold)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 5)
-                                .background(
-                                    Arcane.relicGold.opacity(0.15),
-                                    in: RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                )
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                        .stroke(Arcane.relicGold.opacity(0.3), lineWidth: 1)
-                                )
+                // Header: name + LIVE badge
+                HStack(alignment: .center) {
+                    Text(player.name)
+                        .font(Font.georgia(14, bold: true))
+                        .foregroundStyle(Arcane.cream)
+                        .lineLimit(1)
+                    Spacer()
+                    if isActive && isGameStarted {
+                        LiveBadge()
+                    } else if isActive && !isGameStarted {
+                        Text("FIRST")
+                            .font(.system(size: 9, weight: .black))
+                            .foregroundStyle(Arcane.relicGold)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 5)
+                            .background(
+                                Arcane.relicGold.opacity(0.15),
+                                in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    .stroke(Arcane.relicGold.opacity(0.3), lineWidth: 1)
+                            )
+                    }
+                }
+                .padding(14)
+                .rotationEffect(.degrees(edge.rotation))
+
+                // Life delta indicator
+                if showDelta {
+                    Text(lifeDelta > 0 ? "+\(lifeDelta)" : "\(lifeDelta)")
+                        .font(.system(size: 14, weight: .black).monospacedDigit())
+                        .foregroundStyle(lifeDelta > 0 ? Arcane.etherBlue : Arcane.bloodRose)
+                        .shadow(color: (lifeDelta > 0 ? Arcane.etherBlue : Arcane.bloodRose).opacity(0.5), radius: 8)
+                        .transition(.asymmetric(
+                            insertion: .scale(scale: 0.5).combined(with: .opacity),
+                            removal: .opacity
+                        ))
+                        .rotationEffect(.degrees(edge.rotation))
+                }
+
+                if !nonZeroCounters.isEmpty {
+                    HStack(spacing: 6) {
+                        ForEach(nonZeroCounters) { counter in
+                            SmallCounterBadge(counter: counter)
                         }
+                        Spacer()
                     }
                     .padding(14)
-
-                    Spacer()
-
-                    // Life delta indicator
-                    if showDelta {
-                        HStack {
-                            Spacer()
-                            Text(lifeDelta > 0 ? "+\(lifeDelta)" : "\(lifeDelta)")
-                                .font(.system(size: 14, weight: .black).monospacedDigit())
-                                .foregroundStyle(lifeDelta > 0 ? Arcane.etherBlue : Arcane.bloodRose)
-                                .shadow(color: (lifeDelta > 0 ? Arcane.etherBlue : Arcane.bloodRose).opacity(0.5), radius: 8)
-                                .transition(.asymmetric(
-                                    insertion: .scale(scale: 0.5).combined(with: .opacity),
-                                    removal: .opacity
-                                ))
-                            Spacer()
-                        }
-                        .rotationEffect(.degrees(edge.rotation))
-                    }
-
-                    if !nonZeroCounters.isEmpty {
-                        HStack(spacing: 6) {
-                            ForEach(nonZeroCounters) { counter in
-                                SmallCounterBadge(counter: counter)
-                            }
-                            Spacer()
-                        }
-                        .padding(14)
-                    }
+                    .rotationEffect(.degrees(edge.rotation))
                 }
 
                 // Life flash overlay
