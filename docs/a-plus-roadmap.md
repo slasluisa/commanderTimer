@@ -66,7 +66,7 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 
 - [ ] Corrupted storage, offline mode, retries, and recovery messaging are all tested.
 - [x] Debug builds surface invariant failures early.
-- [ ] Failure handling is intentional instead of best-effort.
+- [x] Failure handling is intentional instead of best-effort.
 
 ## Performance And Maintainability
 

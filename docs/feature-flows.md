@@ -23,3 +23,4 @@
 - `DiagnosticsCenter` records launch, scene, feature-flow, and failure events to a versioned on-disk file.
 - Corrupted diagnostics files are quarantined instead of blocking app launch.
 - Flow markers from settings and player detail screens make incomplete user journeys easier to reconstruct during debugging.
+- Audio setup failures and theme-image storage failures are recorded as diagnostics so those degradations are visible even when gameplay continues.

@@ -29,7 +29,7 @@
 
 ## Current Format Notes
 
-- The format is plain `Codable` JSON without an explicit schema version yet.
+- Files are wrapped in a versioned `PersistedEnvelope` container and currently use schema version `1`.
 - `AppState`, `AppSettings`, and related types use custom decoding defaults for newer fields so older payloads can still load.
 - History is capped in memory to the most recent 50 completed games before save.
 - Current save writes are atomic file writes triggered by the store's debounced persistence pipeline.
