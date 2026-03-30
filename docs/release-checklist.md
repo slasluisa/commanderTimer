@@ -10,6 +10,7 @@
 - [ ] Review persisted state changes and migration implications.
 - [ ] Review diagnostics/logging impact for new failure paths.
 - [ ] Confirm docs are up to date for structure, state, and workflows.
+- [ ] Confirm `docs/feature-flows.md` still matches any gameplay, persistence, or async flow changes.
 - [ ] Smoke test launch, reset game, player editing, card search, and mode loading.
 
 ## If Persistence Changed

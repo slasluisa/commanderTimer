@@ -53,6 +53,7 @@ The app and tests support environment overrides for stub networking, persistence
 See [architecture-rules.md](/Users/solomon/code/commanderTimer/docs/architecture-rules.md), [architecture-decisions.md](/Users/solomon/code/commanderTimer/docs/architecture-decisions.md), and [app-state.md](/Users/solomon/code/commanderTimer/docs/app-state.md).
 
 Naming and file-organization rules live in [swift-organization-guide.md](/Users/solomon/code/commanderTimer/docs/swift-organization-guide.md). Performance guardrails live in [performance-budgets.md](/Users/solomon/code/commanderTimer/docs/performance-budgets.md).
+Feature-level behavior and data-flow notes live in [feature-flows.md](/Users/solomon/code/commanderTimer/docs/feature-flows.md).
 
 ## Troubleshooting
 
