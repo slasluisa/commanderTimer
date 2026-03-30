@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import UIKit
 
 @MainActor
 final class GameStore: ObservableObject {
@@ -72,11 +73,13 @@ final class GameStore: ObservableObject {
         state.chessClock.isRunning = true
         state.chessClock.activePlayerID = state.activePlayerID
         state.chessClock.runningSince = now
+        Haptics.success()
     }
 
     func resetGame() {
         let settings = state.settings
         state = AppState.fresh(settings: settings)
+        Haptics.heavy()
         runRoulette()
     }
 
@@ -118,10 +121,12 @@ final class GameStore: ObservableObject {
 
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
                 self?.rouletteHighlightID = pid
+                Haptics.tick()
                 if isLast {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
                         self?.state.activePlayerID = winnerID
                         self?.rouletteFinished = true
+                        Haptics.success()
                         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
                             self?.rouletteHighlightID = nil
                             self?.rouletteFinished = false
@@ -164,12 +169,18 @@ final class GameStore: ObservableObject {
         updatePlayer(playerID) { player in
             player.life += delta
         }
+        if abs(delta) >= 10 {
+            Haptics.medium()
+        } else {
+            Haptics.light()
+        }
     }
 
     func setLife(for playerID: UUID, to value: Int) {
         updatePlayer(playerID) { player in
             player.life = value
         }
+        Haptics.medium()
     }
 
     func renamePlayer(_ playerID: UUID, to name: String) {
@@ -182,6 +193,11 @@ final class GameStore: ObservableObject {
     func toggleElimination(for playerID: UUID) {
         updatePlayer(playerID) { player in
             player.isEliminated.toggle()
+        }
+        if let player = state.players.first(where: { $0.id == playerID }), player.isEliminated {
+            Haptics.error()
+        } else {
+            Haptics.medium()
         }
         if state.activePlayerID == playerID, activePlayer?.isEliminated == true {
             state.activePlayerID = nextAlivePlayerID(after: playerID) ?? state.players.first?.id
@@ -309,6 +325,7 @@ final class GameStore: ObservableObject {
         state.turnStartedAt = now
         state.chessClock.activePlayerID = next
         state.chessClock.runningSince = state.chessClock.isEnabled && state.chessClock.isRunning ? now : nil
+        Haptics.medium()
     }
 
     func highRoll() {
@@ -319,15 +336,18 @@ final class GameStore: ObservableObject {
         guard let winner = rolls.max(by: { $0.1 < $1.1 }) else { return }
         let description = rolls.map { "\($0.0) \($0.1)" }.joined(separator: " • ")
         addToolHistory("High roll: \(description). Winner: \(winner.0)")
+        Haptics.medium()
     }
 
     func rollDice(sides: Int, quantity: Int) {
         let values = (0..<quantity).map { _ in Int.random(in: 1...sides) }
         addToolHistory("Rolled \(quantity)d\(sides): \(values.map(String.init).joined(separator: ", "))")
+        Haptics.medium()
     }
 
     func flipCoin() {
         addToolHistory("Coin flip: \(Bool.random() ? "Heads" : "Tails")")
+        Haptics.medium()
     }
 
     func updateModeDeck(_ kind: ModeKind, cards: [ModeCard]) {
@@ -378,12 +398,17 @@ final class GameStore: ObservableObject {
         now = tick
         if state.chessClock.isEnabled,
            state.chessClock.isRunning,
-           let activePlayerID = state.chessClock.activePlayerID,
-           remainingClock(for: activePlayerID) <= 0 {
-            setBank(for: activePlayerID, seconds: 0)
-            if let player = state.players.first(where: { $0.id == activePlayerID }), !player.isEliminated {
-                toggleElimination(for: activePlayerID)
-                addToolHistory("\(player.name) timed out.")
+           let activePlayerID = state.chessClock.activePlayerID {
+            let remaining = remainingClock(for: activePlayerID)
+            if remaining <= 0 {
+                setBank(for: activePlayerID, seconds: 0)
+                if let player = state.players.first(where: { $0.id == activePlayerID }), !player.isEliminated {
+                    toggleElimination(for: activePlayerID)
+                    addToolHistory("\(player.name) timed out.")
+                }
+            } else if remaining <= 10 && Int(remaining) != Int(remaining + 1) {
+                // Tick warning every second in last 10 seconds
+                Haptics.warning()
             }
         }
     }
