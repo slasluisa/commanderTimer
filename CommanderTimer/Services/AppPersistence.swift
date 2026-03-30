@@ -127,7 +127,16 @@ final class AppPersistence {
         do {
             let data = try JSONEncoder().encode(PersistedEnvelope(version: currentFileSchemaVersion, payload: value))
             let url = try ensureBaseDirectory().appendingPathComponent(fileName)
-            try data.write(to: url, options: .atomic)
+            do {
+                try data.write(to: url, options: .atomic)
+            } catch {
+                DiagnosticsCenter.shared.recordFailure(
+                    category: "persistence_save_retry",
+                    message: String(describing: error),
+                    metadata: ["file": fileName, "attempt": "1"]
+                )
+                try data.write(to: url, options: .atomic)
+            }
             lastSaveErrorMessage = nil
         } catch {
             lastSaveErrorMessage = "Failed to save \(fileName): \(error.localizedDescription)"

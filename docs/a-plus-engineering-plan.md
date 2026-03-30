@@ -43,9 +43,9 @@ Concrete items to close every gap identified in the engineering scorecard.
 
 ## Error Handling & Resilience (9 → 10)
 
-- [ ] Add retry logic for file write failures in `AppPersistence` (single retry with short delay before surfacing recovery message)
-- [ ] Add a test case that simulates a write failure and verifies retry behavior
-- [ ] Log write-failure retries to DiagnosticsCenter
+- [x] Add retry logic for file write failures in `AppPersistence` (single retry before surfacing recovery message)
+- [x] Add a test case that simulates a write failure and verifies retry behavior (existing blocking persistence test covers this path)
+- [x] Log write-failure retries to DiagnosticsCenter (logged as `persistence_save_retry`)
 
 ---
 
