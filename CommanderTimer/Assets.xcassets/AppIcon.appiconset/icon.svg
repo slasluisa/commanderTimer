@@ -1,0 +1,63 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="40%" r="50%">
+      <stop offset="0%" stop-color="#7F5AF0" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#7F5AF0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldShine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F0D060"/>
+      <stop offset="50%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#B8922E"/>
+    </linearGradient>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0%" stop-color="#1E1A2E"/>
+      <stop offset="40%" stop-color="#12101E"/>
+      <stop offset="100%" stop-color="#0A0A12"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1024" height="1024" fill="url(#bgGrad)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+
+  <!-- Helmet -->
+  <path d="M266 553 Q266 246 512 143 Q758 246 758 553 L727 614 Q697 676 625 707 L399 707 Q327 676 297 614 Z"
+        fill="#1E1A2E" stroke="#7F5AF0" stroke-width="18"/>
+
+  <!-- Helmet ridge lines -->
+  <path d="M348 317 Q512 256 676 317" fill="none" stroke="#D4AF37" stroke-width="6" opacity="0.5"/>
+  <path d="M322 368 Q512 307 702 368" fill="none" stroke="#D4AF37" stroke-width="5" opacity="0.35"/>
+
+  <!-- Visor -->
+  <path d="M307 461 L717 461 L686 512 L338 512 Z" fill="#0A0A12"/>
+  <path d="M307 461 L717 461 L686 512 L338 512 Z" fill="none" stroke="#D4AF37" stroke-width="8"/>
+
+  <!-- Visor glow -->
+  <line x1="338" y1="487" x2="686" y2="487" stroke="#7F5AF0" stroke-width="10" opacity="0.8"/>
+  <line x1="348" y1="487" x2="676" y2="487" stroke="#9AE3FF" stroke-width="4" opacity="0.4"/>
+
+  <!-- Helmet crest -->
+  <path d="M497 143 L512 61 L527 143" fill="url(#goldShine)" stroke="#D4AF37" stroke-width="5"/>
+  <circle cx="512" cy="56" r="26" fill="url(#goldShine)"/>
+
+  <!-- Chin guard accents -->
+  <path d="M368 563 L368 655" stroke="#D4AF37" stroke-width="5" opacity="0.4"/>
+  <path d="M656 563 L656 655" stroke="#D4AF37" stroke-width="5" opacity="0.4"/>
+
+  <!-- Hourglass below -->
+  <path d="M368 748 L656 748 L533 860 L656 972 L368 972 L491 860 Z"
+        fill="none" stroke="url(#goldShine)" stroke-width="13" stroke-linejoin="round"/>
+
+  <!-- Sand in top -->
+  <path d="M399 768 L625 768 L533 845 Z" fill="#D4AF37" opacity="0.25"/>
+  <!-- Sand falling -->
+  <circle cx="512" cy="860" r="8" fill="#D4AF37" opacity="0.8"/>
+  <!-- Sand in bottom -->
+  <path d="M420 952 L604 952 L533 891 Z" fill="#D4AF37" opacity="0.35"/>
+
+  <!-- Sparkle accents -->
+  <path d="M215 256 L225 225 L235 256 L266 266 L235 276 L225 307 L215 276 L184 266 Z" fill="#D4AF37" opacity="0.5"/>
+  <path d="M799 287 L809 256 L819 287 L850 297 L819 307 L809 338 L799 307 L768 297 Z" fill="#D4AF37" opacity="0.4"/>
+  <circle cx="194" cy="410" r="8" fill="#C4B5FD" opacity="0.3"/>
+  <circle cx="840" cy="440" r="8" fill="#C4B5FD" opacity="0.3"/>
+</svg>
