@@ -53,6 +53,11 @@ final class ThemeImageStore {
             AppLogger.persistence.error(
                 "Failed to delete theme image \(url.lastPathComponent, privacy: .public): \(String(describing: error), privacy: .public)"
             )
+            DiagnosticsCenter.shared.recordFailure(
+                category: "theme_image_delete",
+                message: String(describing: error),
+                metadata: ["assetID": assetID ?? "unknown", "file": url.lastPathComponent]
+            )
         }
     }
 
@@ -68,6 +73,11 @@ final class ThemeImageStore {
         } catch {
             AppLogger.persistence.error(
                 "Failed to resolve theme image directory for asset \(assetID, privacy: .public): \(String(describing: error), privacy: .public)"
+            )
+            DiagnosticsCenter.shared.recordFailure(
+                category: "theme_image_directory",
+                message: String(describing: error),
+                metadata: ["assetID": assetID]
             )
             return nil
         }

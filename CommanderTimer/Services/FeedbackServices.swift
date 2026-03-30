@@ -92,11 +92,15 @@ final class SoundManager {
             try AVAudioSession.sharedInstance().setCategory(.ambient, options: .mixWithOthers)
         } catch {
             AppLogger.media.error("Failed to configure audio session: \(String(describing: error), privacy: .public)")
+            DiagnosticsCenter.shared.recordFailure(
+                category: "audio_session", message: String(describing: error))
         }
         do {
             try engine.start()
         } catch {
             AppLogger.media.error("Failed to start audio engine: \(String(describing: error), privacy: .public)")
+            DiagnosticsCenter.shared.recordFailure(
+                category: "audio_engine_start", message: String(describing: error))
         }
         playerNode.play()
 
@@ -117,6 +121,11 @@ final class SoundManager {
             } catch {
                 AppLogger.media.error(
                     "Failed to restart audio engine for sound \(name, privacy: .public): \(String(describing: error), privacy: .public)"
+                )
+                DiagnosticsCenter.shared.recordFailure(
+                    category: "audio_engine_restart",
+                    message: String(describing: error),
+                    metadata: ["sound": name]
                 )
                 return
             }

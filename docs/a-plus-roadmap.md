@@ -58,7 +58,7 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 - [ ] Add stronger fault-injection tests for persistence write failures, partial save scenarios, corrupted files, and migration edge cases.
 - [ ] Version diagnostics data similarly to app persistence and add migration behavior/tests.
 - [x] Ensure all async tasks have explicit cancellation and teardown behavior, especially in view models and any future long-lived flows.
-- [ ] Audit all error paths for useful developer logs and user-facing recovery messaging.
+- [x] Audit all error paths for useful developer logs and user-facing recovery messaging.
 - [x] Review debounced persistence behavior for correctness during rapid state changes and background transitions.
 - [ ] Add tests for background/foreground transitions, interrupted sessions, and relaunch recovery behavior.
 
