@@ -30,6 +30,15 @@
 		A10000000000000000000016 /* AppPersistenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000018 /* AppPersistenceTests.swift */; };
 		A10000000000000000000017 /* GameStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000019 /* GameStoreTests.swift */; };
 		A10000000000000000000018 /* CommanderTimerUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001A /* CommanderTimerUITests.swift */; };
+		A10000000000000000000019 /* ViewModelInjectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001B /* ViewModelInjectionTests.swift */; };
+		A1000000000000000000001A /* BattlefieldTileViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001C /* BattlefieldTileViews.swift */; };
+		A1000000000000000000001B /* BattlefieldCenterHubViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001D /* BattlefieldCenterHubViews.swift */; };
+		A1000000000000000000001C /* PlayerDetailViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001E /* PlayerDetailViews.swift */; };
+		A1000000000000000000001D /* ManualLifeSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001F /* ManualLifeSheet.swift */; };
+		A1000000000000000000001E /* BattlefieldLifeFaceViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000020 /* BattlefieldLifeFaceViews.swift */; };
+		A1000000000000000000001F /* PlayerDetailSupportViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000021 /* PlayerDetailSupportViews.swift */; };
+		A10000000000000000000020 /* AppLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000022 /* AppLogger.swift */; };
+		A10000000000000000000021 /* DiagnosticsCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000023 /* DiagnosticsCenter.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -76,6 +85,15 @@
 		A20000000000000000000018 /* AppPersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPersistenceTests.swift; sourceTree = "<group>"; };
 		A20000000000000000000019 /* GameStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameStoreTests.swift; sourceTree = "<group>"; };
 		A2000000000000000000001A /* CommanderTimerUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderTimerUITests.swift; sourceTree = "<group>"; };
+		A2000000000000000000001B /* ViewModelInjectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModelInjectionTests.swift; sourceTree = "<group>"; };
+		A2000000000000000000001C /* BattlefieldTileViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattlefieldTileViews.swift; sourceTree = "<group>"; };
+		A2000000000000000000001D /* BattlefieldCenterHubViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattlefieldCenterHubViews.swift; sourceTree = "<group>"; };
+		A2000000000000000000001E /* PlayerDetailViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerDetailViews.swift; sourceTree = "<group>"; };
+		A2000000000000000000001F /* ManualLifeSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualLifeSheet.swift; sourceTree = "<group>"; };
+		A20000000000000000000020 /* BattlefieldLifeFaceViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattlefieldLifeFaceViews.swift; sourceTree = "<group>"; };
+		A20000000000000000000021 /* PlayerDetailSupportViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerDetailSupportViews.swift; sourceTree = "<group>"; };
+		A20000000000000000000022 /* AppLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLogger.swift; sourceTree = "<group>"; };
+		A20000000000000000000023 /* DiagnosticsCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticsCenter.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -116,28 +134,116 @@
 		A40000000000000000000002 /* CommanderTimer */ = {
 			isa = PBXGroup;
 			children = (
+				A40000000000000000000006 /* App */,
+				A40000000000000000000007 /* Models */,
+				A40000000000000000000008 /* Stores */,
+				A40000000000000000000009 /* Services */,
+				A4000000000000000000000A /* ViewModels */,
+				A4000000000000000000000B /* Theme */,
+				A4000000000000000000000C /* Views */,
+			);
+			path = CommanderTimer;
+			sourceTree = "<group>";
+		};
+		A40000000000000000000006 /* App */ = {
+			isa = PBXGroup;
+			children = (
 				A20000000000000000000001 /* CommanderTimerApp.swift */,
-				A20000000000000000000002 /* Models.swift */,
-				A20000000000000000000003 /* GameStore.swift */,
 				A20000000000000000000004 /* ContentView.swift */,
-				A20000000000000000000005 /* ScryfallService.swift */,
-				A20000000000000000000006 /* ArcaneTheme.swift */,
-				A20000000000000000000008 /* SharedComponents.swift */,
-				A20000000000000000000009 /* BattlefieldViews.swift */,
-				A2000000000000000000000A /* CardViews.swift */,
-				A2000000000000000000000B /* CommandCenterViews.swift */,
-				A2000000000000000000000C /* ThemeImageStore.swift */,
-				A2000000000000000000000D /* AppPersistence.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		A40000000000000000000007 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000002 /* Models.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		A40000000000000000000008 /* Stores */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000003 /* GameStore.swift */,
 				A2000000000000000000000E /* GameStore+Gameplay.swift */,
 				A2000000000000000000000F /* GameStore+Modes.swift */,
 				A20000000000000000000010 /* GameStore+Persistence.swift */,
+			);
+			path = Stores;
+			sourceTree = "<group>";
+		};
+		A40000000000000000000009 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000022 /* AppLogger.swift */,
+				A20000000000000000000023 /* DiagnosticsCenter.swift */,
+				A20000000000000000000005 /* ScryfallService.swift */,
+				A2000000000000000000000D /* AppPersistence.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		A4000000000000000000000A /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
 				A20000000000000000000011 /* CardSearchViewModel.swift */,
 				A20000000000000000000012 /* ModesViewModel.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		A4000000000000000000000B /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000006 /* ArcaneTheme.swift */,
+				A2000000000000000000000C /* ThemeImageStore.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+		A4000000000000000000000C /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				A4000000000000000000000D /* Battlefield */,
+				A4000000000000000000000E /* CommandCenter */,
+				A4000000000000000000000F /* Shared */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		A4000000000000000000000D /* Battlefield */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000009 /* BattlefieldViews.swift */,
+				A2000000000000000000001C /* BattlefieldTileViews.swift */,
+				A20000000000000000000020 /* BattlefieldLifeFaceViews.swift */,
+				A2000000000000000000001D /* BattlefieldCenterHubViews.swift */,
+				A2000000000000000000001E /* PlayerDetailViews.swift */,
+				A20000000000000000000021 /* PlayerDetailSupportViews.swift */,
+				A2000000000000000000001F /* ManualLifeSheet.swift */,
+			);
+			path = Battlefield;
+			sourceTree = "<group>";
+		};
+		A4000000000000000000000E /* CommandCenter */ = {
+			isa = PBXGroup;
+			children = (
+				A2000000000000000000000B /* CommandCenterViews.swift */,
 				A20000000000000000000013 /* CommandCenterGameViews.swift */,
 				A20000000000000000000014 /* CommandCenterToolsModesViews.swift */,
 				A20000000000000000000015 /* CommandCenterSettingsPlayerViews.swift */,
 			);
-			path = CommanderTimer;
+			path = CommandCenter;
+			sourceTree = "<group>";
+		};
+		A4000000000000000000000F /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000008 /* SharedComponents.swift */,
+				A2000000000000000000000A /* CardViews.swift */,
+			);
+			path = Shared;
 			sourceTree = "<group>";
 		};
 		A40000000000000000000003 /* Products */ = {
@@ -155,6 +261,7 @@
 			children = (
 				A20000000000000000000018 /* AppPersistenceTests.swift */,
 				A20000000000000000000019 /* GameStoreTests.swift */,
+				A2000000000000000000001B /* ViewModelInjectionTests.swift */,
 			);
 			path = CommanderTimerTests;
 			sourceTree = "<group>";
@@ -303,6 +410,9 @@
 				A10000000000000000000006 /* ArcaneTheme.swift in Sources */,
 				A10000000000000000000007 /* SharedComponents.swift in Sources */,
 				A10000000000000000000009 /* BattlefieldViews.swift in Sources */,
+				A1000000000000000000001A /* BattlefieldTileViews.swift in Sources */,
+				A1000000000000000000001E /* BattlefieldLifeFaceViews.swift in Sources */,
+				A1000000000000000000001B /* BattlefieldCenterHubViews.swift in Sources */,
 				A1000000000000000000000A /* CardViews.swift in Sources */,
 				A1000000000000000000000B /* CommandCenterViews.swift in Sources */,
 				A1000000000000000000000C /* ThemeImageStore.swift in Sources */,
@@ -315,6 +425,11 @@
 				A10000000000000000000013 /* CommandCenterGameViews.swift in Sources */,
 				A10000000000000000000014 /* CommandCenterToolsModesViews.swift in Sources */,
 				A10000000000000000000015 /* CommandCenterSettingsPlayerViews.swift in Sources */,
+				A1000000000000000000001C /* PlayerDetailViews.swift in Sources */,
+				A1000000000000000000001F /* PlayerDetailSupportViews.swift in Sources */,
+				A1000000000000000000001D /* ManualLifeSheet.swift in Sources */,
+				A10000000000000000000020 /* AppLogger.swift in Sources */,
+				A10000000000000000000021 /* DiagnosticsCenter.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -324,6 +439,7 @@
 			files = (
 				A10000000000000000000016 /* AppPersistenceTests.swift in Sources */,
 				A10000000000000000000017 /* GameStoreTests.swift in Sources */,
+				A10000000000000000000019 /* ViewModelInjectionTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

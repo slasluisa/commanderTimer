@@ -4,8 +4,13 @@
 *.xcuserstate
 xcuserdata/
 .superpowers/
+.claude/
 DerivedData/
 build/
 .build/
 .swiftpm/
 .idea/
+*.xcresult
+*.dSYM/
+*.log
+*.orig

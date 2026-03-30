@@ -6,19 +6,26 @@ final class CommanderTimerUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
+        let runID = UUID().uuidString
+        let persistenceDirectory = (NSTemporaryDirectory() as NSString)
+            .appendingPathComponent("CommanderTimerUITests-\(runID)")
         app.launchEnvironment["COMMANDER_TIMER_USE_STUB_SCRYFALL"] = "1"
         app.launchEnvironment["COMMANDER_TIMER_RESET_STATE"] = "1"
+        app.launchEnvironment["COMMANDER_TIMER_SKIP_ONBOARDING"] = "1"
+        app.launchEnvironment["COMMANDER_TIMER_PERSISTENCE_DIR"] = persistenceDirectory
+        app.launchEnvironment["COMMANDER_TIMER_USERDEFAULTS_SUITE"] = "CommanderTimerUITests.\(runID)"
         app.launch()
     }
 
     func testNewGameAndPlayerEditingFlow() {
-        XCTAssertTrue(app.buttons["start-game-button-1"].waitForExistence(timeout: 5))
+        let startButton = battlefieldStartButton()
+        XCTAssertTrue(startButton.waitForExistence(timeout: 5))
 
-        app.buttons["start-game-button-1"].tap()
+        startButton.tap()
         openCommandCenter()
         app.buttons["game-new-game-button"].tap()
 
-        XCTAssertTrue(app.buttons["start-game-button-1"].waitForExistence(timeout: 5))
+        XCTAssertTrue(battlefieldStartButton().waitForExistence(timeout: 5))
 
         openCommandCenter()
         let playerRow = app.buttons["player-row-1"]
@@ -49,7 +56,7 @@ final class CommanderTimerUITests: XCTestCase {
         app.buttons["manual-life-key-set"].tap()
 
         XCTAssertTrue(lifeButton.waitForExistence(timeout: 5))
-        XCTAssertTrue(lifeButton.label.contains("42"))
+        XCTAssertEqual(lifeButton.value as? String, "42")
     }
 
     func testCardSearchAndModesFlow() {
@@ -75,11 +82,64 @@ final class CommanderTimerUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["The Eternities Map"].waitForExistence(timeout: 5))
     }
 
+    func testClockControlsFlow() {
+        let startButton = battlefieldStartButton()
+        XCTAssertTrue(startButton.waitForExistence(timeout: 5))
+        startButton.tap()
+
+        openCommandCenter()
+
+        let clockButton = app.buttons["game-clock-toggle"]
+        XCTAssertTrue(clockButton.waitForExistence(timeout: 5))
+        XCTAssertTrue(clockButton.label.contains("Pause"))
+
+        clockButton.tap()
+        XCTAssertTrue(clockButton.label.contains("Resume"))
+
+        clockButton.tap()
+        XCTAssertTrue(clockButton.label.contains("Pause"))
+    }
+
+    func testTokenManagementFlow() {
+        openCommandCenter()
+
+        let monarchButton = app.buttons["token-monarch-player-2"]
+        XCTAssertTrue(monarchButton.waitForExistence(timeout: 5))
+        monarchButton.tap()
+        XCTAssertEqual(app.staticTexts["token-monarch-current"].label, "Player 2")
+
+        let initiativeButton = app.buttons["token-initiative-player-3"]
+        XCTAssertTrue(initiativeButton.waitForExistence(timeout: 5))
+        initiativeButton.tap()
+        XCTAssertEqual(app.staticTexts["token-initiative-current"].label, "Player 3")
+
+        let dayNightToggle = app.buttons["token-day-night-toggle"]
+        XCTAssertTrue(dayNightToggle.waitForExistence(timeout: 5))
+        dayNightToggle.tap()
+
+        let dayNightState = app.staticTexts["token-day-night-state"]
+        XCTAssertTrue(dayNightState.waitForExistence(timeout: 5))
+        XCTAssertEqual(dayNightState.label, "Day")
+
+        dayNightToggle.tap()
+        XCTAssertEqual(dayNightState.label, "Night")
+
+        let clearButton = app.buttons["token-day-night-clear"]
+        XCTAssertTrue(clearButton.waitForExistence(timeout: 5))
+        clearButton.tap()
+        XCTAssertFalse(dayNightState.exists)
+    }
+
     private func openCommandCenter() {
-        if !app.otherElements["command-center-sheet"].exists {
-            app.buttons["command-center-button"].tap()
+        let closeButton = app.buttons["command-center-close"]
+        if !closeButton.exists {
+            app.buttons["center-hub-menu-button"].tap()
         }
-        XCTAssertTrue(app.otherElements["command-center-sheet"].waitForExistence(timeout: 5))
+        XCTAssertTrue(closeButton.waitForExistence(timeout: 5))
+    }
+
+    private func battlefieldStartButton() -> XCUIElement {
+        app.buttons["center-hub-turn-button"]
     }
 
     private func replaceText(in element: XCUIElement, with text: String) {

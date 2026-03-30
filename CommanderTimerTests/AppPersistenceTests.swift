@@ -1,6 +1,51 @@
 import XCTest
 @testable import CommanderTimer
 
+@MainActor
+private final class PersistenceSilentSoundPlayer: SoundPlaying {
+    var isEnabled = false
+
+    func play(_ name: String) {}
+}
+
+@MainActor
+private final class PersistenceNoopHapticsProvider: HapticsProviding {
+    func light() {}
+    func medium() {}
+    func heavy() {}
+    func tick() {}
+    func success() {}
+    func warning() {}
+    func error() {}
+}
+
+private struct PersistenceFixedDateProvider: DateProviding {
+    let value: Date
+
+    func now() -> Date {
+        value
+    }
+}
+
+private struct PersistenceRandomizer: Randomizing {
+    func int(in range: ClosedRange<Int>) -> Int {
+        range.lowerBound
+    }
+
+    func bool() -> Bool {
+        true
+    }
+
+    func element<T>(from values: [T]) -> T? {
+        values.first
+    }
+}
+
+private struct TestPersistedEnvelope<T: Decodable>: Decodable {
+    let version: Int
+    let payload: T
+}
+
 final class AppPersistenceTests: XCTestCase {
     private var temporaryDirectories: [URL] = []
     private var suiteNames: [String] = []
@@ -53,6 +98,54 @@ final class AppPersistenceTests: XCTestCase {
     }
 
     @MainActor
+    func testSavedStateUsesVersionedEnvelope() throws {
+        let persistence = try makePersistence()
+        let state = AppState.fresh()
+
+        persistence.saveState(state)
+
+        let url = try persistence.ensureBaseDirectory().appendingPathComponent("app-state.json")
+        let data = try Data(contentsOf: url)
+        let envelope = try JSONDecoder().decode(TestPersistedEnvelope<AppState>.self, from: data)
+
+        XCTAssertEqual(envelope.version, 1)
+        XCTAssertEqual(envelope.payload.players.count, state.players.count)
+    }
+
+    @MainActor
+    func testUnversionedFileStorageIsMigratedOnLoad() throws {
+        let persistence = try makePersistence()
+        var state = AppState.fresh()
+        state.players[0].name = "Migrated Player"
+        let url = try persistence.ensureBaseDirectory().appendingPathComponent("app-state.json")
+
+        try JSONEncoder().encode(state).write(to: url, options: .atomic)
+        let loaded = persistence.loadAppData()
+        let migratedData = try Data(contentsOf: url)
+        let envelope = try JSONDecoder().decode(TestPersistedEnvelope<AppState>.self, from: migratedData)
+
+        XCTAssertEqual(loaded.state.players[0].name, "Migrated Player")
+        XCTAssertTrue(loaded.recoveryMessages.contains("Migrated saved game state from unversioned file storage."))
+        XCTAssertEqual(envelope.version, 1)
+        XCTAssertEqual(envelope.payload.players[0].name, "Migrated Player")
+    }
+
+    @MainActor
+    func testWriteFailureIsExposedForDevelopers() throws {
+        let fileManager = FileManager.default
+        let tempDirectory = fileManager.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let blockingFile = tempDirectory.appendingPathComponent("blocked")
+        try fileManager.createDirectory(at: tempDirectory, withIntermediateDirectories: true)
+        try Data("blocked".utf8).write(to: blockingFile)
+        temporaryDirectories.append(tempDirectory)
+
+        let persistence = AppPersistence(baseDirectoryURL: blockingFile)
+        persistence.saveState(AppState.fresh())
+
+        XCTAssertNotNil(persistence.lastSaveErrorMessage)
+    }
+
+    @MainActor
     func testCorruptedStateIsRecoveredAndQuarantined() throws {
         let persistence = try makePersistence()
         let stateURL = try persistence.ensureBaseDirectory().appendingPathComponent("app-state.json")
@@ -70,7 +163,154 @@ final class AppPersistenceTests: XCTestCase {
     }
 
     @MainActor
+    func testCorruptedHistoryIsRecoveredAndQuarantined() throws {
+        let persistence = try makePersistence()
+        let historyURL = try persistence.ensureBaseDirectory().appendingPathComponent("game-history.json")
+
+        try Data("not json".utf8).write(to: historyURL)
+        let loaded = persistence.loadAppData()
+        let contents = try FileManager.default.contentsOfDirectory(
+            at: try persistence.ensureBaseDirectory(),
+            includingPropertiesForKeys: nil
+        )
+
+        XCTAssertTrue(loaded.history.isEmpty)
+        XCTAssertTrue(loaded.recoveryMessages.contains("Recovered from corrupted game history."))
+        XCTAssertTrue(contents.contains { $0.lastPathComponent.contains("game-history.corrupted-") })
+    }
+
+    @MainActor
+    func testGameStoreLaunchLoadsPersistedStateAndHistory() throws {
+        let persistence = try makePersistence()
+        var state = AppState.fresh { $0.last?.id }
+        state.players[0].name = "Atraxa"
+        state.turnNumber = 4
+        let history = [
+            CompletedGame(
+                duration: 420,
+                turnCount: 9,
+                players: [
+                    CompletedPlayer(
+                        name: "Atraxa",
+                        finalLife: 18,
+                        wasEliminated: false,
+                        commanderName: "Atraxa, Praetors' Voice",
+                        turnsTaken: 4,
+                        poisonCounters: 3
+                    )
+                ],
+                winnerName: "Atraxa"
+            )
+        ]
+        persistence.saveState(state)
+        persistence.saveHistory(history)
+
+        let store = makeStore(persistence: persistence)
+
+        XCTAssertEqual(store.state.players[0].name, "Atraxa")
+        XCTAssertEqual(store.state.turnNumber, 4)
+        XCTAssertEqual(store.state.activePlayerID, state.activePlayerID)
+        XCTAssertEqual(store.gameHistory.count, 1)
+        XCTAssertEqual(store.gameHistory.first?.winnerName, "Atraxa")
+        XCTAssertTrue(store.persistenceRecoveryMessages.isEmpty)
+    }
+
+    @MainActor
+    func testGameStorePersistsStateAcrossRelaunch() async throws {
+        let persistence = try makePersistence()
+        let store = makeStore(persistence: persistence)
+        let playerID = store.state.players[0].id
+
+        store.renamePlayer(playerID, to: "Persisted Player")
+        store.setSoundEnabled(false)
+        await waitForPersistenceDebounce()
+
+        let relaunched = makeStore(persistence: persistence)
+
+        XCTAssertEqual(relaunched.state.players[0].name, "Persisted Player")
+        XCTAssertFalse(relaunched.state.settings.soundEnabled)
+    }
+
+    @MainActor
+    func testGameStoreLaunchMigratesLegacyUserDefaultsStateAndHistory() throws {
+        let context = try makePersistenceContext()
+        var state = AppState.fresh { $0.first?.id }
+        state.players[0].name = "Legacy Player"
+        let history = [
+            CompletedGame(
+                duration: 90,
+                turnCount: 3,
+                players: [
+                    CompletedPlayer(
+                        name: "Legacy Player",
+                        finalLife: 25,
+                        wasEliminated: false,
+                        commanderName: "Krenko",
+                        turnsTaken: 3,
+                        poisonCounters: 0
+                    )
+                ],
+                winnerName: "Legacy Player"
+            )
+        ]
+        context.userDefaults.set(try JSONEncoder().encode(state), forKey: "CommanderTimer.appState")
+        context.userDefaults.set(try JSONEncoder().encode(history), forKey: "CommanderTimer.gameHistory")
+
+        let store = makeStore(persistence: context.persistence)
+        let migrated = context.persistence.loadAppData()
+
+        XCTAssertEqual(store.state.players[0].name, "Legacy Player")
+        XCTAssertEqual(store.gameHistory.first?.winnerName, "Legacy Player")
+        XCTAssertTrue(store.persistenceRecoveryMessages.contains("Migrated saved game state from legacy storage."))
+        XCTAssertTrue(store.persistenceRecoveryMessages.contains("Migrated game history from legacy storage."))
+        XCTAssertNil(context.userDefaults.data(forKey: "CommanderTimer.appState"))
+        XCTAssertNil(context.userDefaults.data(forKey: "CommanderTimer.gameHistory"))
+        XCTAssertEqual(migrated.state.players[0].name, "Legacy Player")
+        XCTAssertEqual(migrated.history.first?.winnerName, "Legacy Player")
+    }
+
+    @MainActor
+    func testGameStoreLaunchRecoversFromCorruptedPersistedFiles() throws {
+        let persistence = try makePersistence()
+        let baseDirectory = try persistence.ensureBaseDirectory()
+        try Data("broken state".utf8).write(to: baseDirectory.appendingPathComponent("app-state.json"))
+        try Data("broken history".utf8).write(to: baseDirectory.appendingPathComponent("game-history.json"))
+
+        let store = makeStore(persistence: persistence)
+        let contents = try FileManager.default.contentsOfDirectory(at: baseDirectory, includingPropertiesForKeys: nil)
+
+        XCTAssertEqual(store.state.players.count, AppState.fresh().players.count)
+        XCTAssertTrue(store.gameHistory.isEmpty)
+        XCTAssertTrue(store.persistenceRecoveryMessages.contains("Recovered from corrupted saved game state."))
+        XCTAssertTrue(store.persistenceRecoveryMessages.contains("Recovered from corrupted game history."))
+        XCTAssertTrue(contents.contains { $0.lastPathComponent.contains("app-state.corrupted-") })
+        XCTAssertTrue(contents.contains { $0.lastPathComponent.contains("game-history.corrupted-") })
+    }
+
+    @MainActor
     private func makePersistence() throws -> AppPersistence {
+        try makePersistenceContext().persistence
+    }
+
+    @MainActor
+    private func makeStore(persistence: AppPersistence) -> GameStore {
+        GameStore(
+            persistence: persistence,
+            startTicker: false,
+            soundPlayer: PersistenceSilentSoundPlayer(),
+            haptics: PersistenceNoopHapticsProvider(),
+            dateProvider: PersistenceFixedDateProvider(value: Date(timeIntervalSinceReferenceDate: 0)),
+            randomizer: PersistenceRandomizer()
+        )
+    }
+
+    @MainActor
+    private func waitForPersistenceDebounce() async {
+        try? await Task.sleep(nanoseconds: 500_000_000)
+    }
+
+    @MainActor
+    private func makePersistenceContext() throws -> (persistence: AppPersistence, userDefaults: UserDefaults) {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("CommanderTimerPersistenceTests-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -81,9 +321,12 @@ final class AppPersistenceTests: XCTestCase {
         let userDefaults = UserDefaults(suiteName: suiteName) ?? .standard
         userDefaults.removePersistentDomain(forName: suiteName)
 
-        return AppPersistence(
-            fileManager: .default,
-            baseDirectoryURL: directory,
+        return (
+            persistence: AppPersistence(
+                fileManager: .default,
+                baseDirectoryURL: directory,
+                userDefaults: userDefaults
+            ),
             userDefaults: userDefaults
         )
     }

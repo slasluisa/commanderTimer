@@ -1,0 +1,502 @@
+import Foundation
+import UIKit
+
+@MainActor
+extension GameStore {
+    func startGame() {
+        turnEngine.startGame()
+    }
+
+    func resetGame() {
+        turnEngine.resetGame()
+    }
+
+    func runRoulette() {
+        turnEngine.runRoulette()
+    }
+
+    func undo() {
+        turnEngine.undo()
+    }
+
+    func setStartingLife(_ life: Int) {
+        playerStore.setStartingLife(life)
+    }
+
+    func setPlayerCount(_ newCount: Int) {
+        playerStore.setPlayerCount(newCount)
+    }
+
+    func adjustLife(for playerID: UUID, by delta: Int) {
+        playerStore.adjustLife(for: playerID, by: delta)
+    }
+
+    func setLife(for playerID: UUID, to value: Int) {
+        playerStore.setLife(for: playerID, to: value)
+    }
+
+    func renamePlayer(_ playerID: UUID, to name: String) {
+        playerStore.renamePlayer(playerID, to: name)
+    }
+
+    func toggleElimination(for playerID: UUID) {
+        playerStore.toggleElimination(for: playerID)
+    }
+
+    func setCommanderNames(for playerID: UUID, primary: String, partner: String) {
+        playerStore.setCommanderNames(for: playerID, primary: primary, partner: partner)
+    }
+
+    func setTheme(for playerID: UUID, theme: PlayerTheme) {
+        playerStore.setTheme(for: playerID, theme: theme)
+    }
+
+    func setMessages(for playerID: UUID, victory: String, defeat: String) {
+        playerStore.setMessages(for: playerID, victory: victory, defeat: defeat)
+    }
+
+    func setCounter(for playerID: UUID, counterID: UUID, value: Int) {
+        playerStore.setCounter(for: playerID, counterID: counterID, value: value)
+    }
+
+    func castCommander(for playerID: UUID) {
+        playerStore.castCommander(for: playerID)
+    }
+
+    func addCustomCounter(for playerID: UUID, name: String) {
+        playerStore.addCustomCounter(for: playerID, name: name)
+    }
+
+    func removeCounter(for playerID: UUID, counterID: UUID) {
+        playerStore.removeCounter(for: playerID, counterID: counterID)
+    }
+
+    func setCommanderDamage(targetID: UUID, sourceID: UUID, slot: CommanderSlot, amount: Int) {
+        playerStore.setCommanderDamage(targetID: targetID, sourceID: sourceID, slot: slot, amount: amount)
+    }
+
+    func resetCommanderDamage(for targetID: UUID) {
+        playerStore.resetCommanderDamage(for: targetID)
+    }
+
+    func toggleGameClock() {
+        clockController.toggleGameClock()
+    }
+
+    func toggleChessClock() {
+        clockController.toggleChessClock()
+    }
+
+    func setSoundEnabled(_ enabled: Bool) {
+        playerStore.setSoundEnabled(enabled)
+    }
+
+    func setMonarch(_ playerID: UUID?) {
+        playerStore.setMonarch(playerID)
+    }
+
+    func setInitiative(_ playerID: UUID?) {
+        playerStore.setInitiative(playerID)
+    }
+
+    func toggleDayNight() {
+        playerStore.toggleDayNight()
+    }
+
+    func clearDayNight() {
+        playerStore.clearDayNight()
+    }
+
+    func setOrientationLock(_ lock: OrientationLock) {
+        playerStore.setOrientationLock(lock)
+    }
+
+    func setChessMinutes(_ minutes: Double) {
+        clockController.setChessMinutes(minutes)
+    }
+
+    func advanceTurn() {
+        turnEngine.advanceTurn()
+    }
+}
+
+@MainActor
+final class TurnEngine {
+    unowned let store: GameStore
+
+    init(store: GameStore) {
+        self.store = store
+    }
+
+    func currentTurnElapsed() -> TimeInterval {
+        store.now.timeIntervalSince(store.state.turnStartedAt)
+    }
+
+    func startGame() {
+        guard !store.state.isGameStarted else { return }
+        if store.state.activePlayerID == nil {
+            AppLogger.state.warning("Starting a game without an active player selection.")
+        }
+        DiagnosticsCenter.shared.recordAnalytics("game_started", metadata: ["players": "\(store.state.players.count)"])
+        store.setGameStarted(true)
+        store.setTurnStartedAt(store.now)
+        store.updateGameClock { $0.runningSince = store.now }
+        store.updateChessClock {
+            $0.isRunning = true
+            $0.activePlayerID = store.state.activePlayerID
+            $0.runningSince = store.now
+        }
+        store.log("Game started")
+        store.playFeedback(.success)
+    }
+
+    func resetGame() {
+        store.cancelRoulette()
+        if store.state.isGameStarted {
+            store.archiveCurrentGame()
+        }
+        DiagnosticsCenter.shared.recordAnalytics("game_reset", metadata: ["players": "\(store.state.players.count)"])
+        let settings = store.state.settings
+        store.replaceState(
+            with: AppState.fresh(settings: settings) { players in
+                store.randomizer.element(from: players)?.id
+            }
+        )
+        store.lastSnapshot = nil
+        store.canUndo = false
+        store.playFeedback(.impact)
+        runRoulette()
+    }
+
+    func runRoulette() {
+        store.cancelRoulette()
+        store.rouletteFinished = false
+        store.rouletteHighlightID = nil
+        let players = store.state.players
+        guard players.count >= 2 else {
+            store.rouletteHighlightID = players.first?.id
+            store.rouletteFinished = true
+            return
+        }
+
+        let winnerID = store.state.activePlayerID ?? store.randomizer.element(from: players)!.id
+        let winnerIndex = players.firstIndex(where: { $0.id == winnerID }) ?? 0
+        let generation = UUID()
+        store.rouletteGeneration = generation
+
+        store.setActivePlayer(nil)
+
+        let fullRotations = 3
+        let totalSteps = fullRotations * players.count + winnerIndex + 1
+        var delays: [TimeInterval] = []
+        var cumulative: TimeInterval = 0.3
+
+        for step in 0..<totalSteps {
+            delays.append(cumulative)
+            let progress = Double(step) / Double(totalSteps)
+            let interval = 0.06 + 0.28 * pow(progress, 2.2)
+            cumulative += interval
+        }
+
+        for (step, delay) in delays.enumerated() {
+            let playerIndex = step % players.count
+            let playerID = players[playerIndex].id
+            let isLast = step == totalSteps - 1
+
+            let stepWorkItem = DispatchWorkItem { [weak store = store] in
+                guard let store, store.rouletteGeneration == generation else { return }
+                store.rouletteHighlightID = playerID
+                store.playFeedback(.tick)
+
+                guard isLast else { return }
+                let winnerWorkItem = DispatchWorkItem { [weak store = store] in
+                    guard let store, store.rouletteGeneration == generation else { return }
+                    store.setActivePlayer(winnerID)
+                    store.rouletteFinished = true
+                    store.playFeedback(.success)
+
+                    let cleanupWorkItem = DispatchWorkItem { [weak store = store] in
+                        guard let store, store.rouletteGeneration == generation else { return }
+                        store.rouletteHighlightID = nil
+                        store.rouletteFinished = false
+                    }
+                    store.rouletteWorkItems.append(cleanupWorkItem)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0, execute: cleanupWorkItem)
+                }
+                store.rouletteWorkItems.append(winnerWorkItem)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4, execute: winnerWorkItem)
+            }
+
+            store.rouletteWorkItems.append(stepWorkItem)
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: stepWorkItem)
+        }
+    }
+
+    func undo() {
+        guard let snapshot = store.lastSnapshot,
+              let index = store.state.players.firstIndex(where: { $0.id == snapshot.playerID }) else { return }
+        var players = store.state.players
+        players[index] = snapshot.player
+        store.setPlayers(players)
+        store.lastSnapshot = nil
+        store.canUndo = false
+        store.playFeedback(.tap)
+    }
+
+    func advanceTurn() {
+        guard store.state.isGameStarted else { return }
+        store.applyElapsedTurnTime()
+        guard let currentID = store.state.activePlayerID else {
+            AppLogger.state.warning("Attempted to advance turn without an active player on turn \(self.store.state.turnNumber, privacy: .public).")
+            return
+        }
+        guard let next = store.nextAlivePlayerID(after: currentID) else {
+            AppLogger.state.warning("Attempted to advance turn from \(self.store.playerName(currentID), privacy: .public), but no eligible next player was found.")
+            return
+        }
+        store.setActivePlayer(next)
+        store.setTurnNumber(store.state.turnNumber + 1)
+        store.setTurnStartedAt(store.now)
+        store.updateChessClock {
+            $0.activePlayerID = next
+            $0.runningSince = $0.isEnabled && $0.isRunning ? store.now : nil
+        }
+        store.log("Turn passed to \(store.playerName(next))")
+        store.playFeedback(.tap)
+        store.validateStateSnapshot(context: "advance turn")
+    }
+}
+
+@MainActor
+final class PlayerStore {
+    unowned let store: GameStore
+
+    init(store: GameStore) {
+        self.store = store
+    }
+
+    func setStartingLife(_ life: Int) {
+        store.updateSettings { $0.startingLife = life }
+    }
+
+    func setPlayerCount(_ newCount: Int) {
+        let clamped = min(10, max(2, newCount))
+        if clamped == store.state.players.count { return }
+
+        if clamped > store.state.players.count {
+            let extra = (store.state.players.count..<clamped).map {
+                PlayerState.fresh(index: $0, startingLife: store.state.settings.startingLife)
+            }
+            var players = store.state.players
+            players.append(contentsOf: extra)
+            store.setPlayers(players)
+        } else {
+            let removedIDs = Set(store.state.players.suffix(from: clamped).map(\.id))
+            store.setPlayers(Array(store.state.players.prefix(clamped)))
+            store.updateTurnMetrics { $0.removeAll { removedIDs.contains($0.playerID) } }
+            store.updateChessClock { $0.banks.removeAll { removedIDs.contains($0.playerID) } }
+            if let activePlayerID = store.state.activePlayerID, removedIDs.contains(activePlayerID) {
+                store.setActivePlayer(store.state.players.first?.id)
+                store.setTurnStartedAt(store.now)
+                store.updateChessClock {
+                    $0.activePlayerID = store.state.activePlayerID
+                    $0.runningSince = store.now
+                }
+            }
+        }
+
+        store.reseatPlayers()
+        store.syncAncillaryState()
+        store.validateStateSnapshot(context: "set player count")
+    }
+
+    func adjustLife(for playerID: UUID, by delta: Int) {
+        store.snapshotPlayer(playerID)
+        store.updatePlayer(playerID) { player in
+            player.life += delta
+        }
+        let name = store.playerName(playerID)
+        let life = store.state.players.first(where: { $0.id == playerID })?.life ?? 0
+        store.log("\(name) \(delta > 0 ? "+" : "")\(delta) -> \(life)")
+        if abs(delta) >= 10 {
+            store.playFeedback(.impact)
+        } else {
+            store.playFeedback(.lightTap)
+        }
+        store.checkElimination(for: playerID)
+    }
+
+    func setLife(for playerID: UUID, to value: Int) {
+        store.snapshotPlayer(playerID)
+        let oldLife = store.state.players.first(where: { $0.id == playerID })?.life ?? 0
+        store.updatePlayer(playerID) { player in
+            player.life = value
+        }
+        store.log("\(store.playerName(playerID)) life set \(oldLife) -> \(value)")
+        store.playFeedback(.impact)
+        store.checkElimination(for: playerID)
+    }
+
+    func renamePlayer(_ playerID: UUID, to name: String) {
+        store.updatePlayer(playerID) { player in
+            player.name = name.isEmpty ? "Player \(player.seat)" : name
+        }
+        store.refreshCommanderDamageNames()
+    }
+
+    func toggleElimination(for playerID: UUID) {
+        store.updatePlayer(playerID) { player in
+            player.isEliminated.toggle()
+        }
+        let name = store.playerName(playerID)
+        if let player = store.state.players.first(where: { $0.id == playerID }), player.isEliminated {
+            store.log("\(name) eliminated")
+            store.playFeedback(.error)
+        } else {
+            store.log("\(name) returned to game")
+            store.playFeedback(.tap)
+        }
+        if store.state.activePlayerID == playerID, store.activePlayer?.isEliminated == true {
+            let replacementID = store.nextAlivePlayerID(after: playerID) ?? store.state.players.first?.id
+            if replacementID == nil {
+                AppLogger.state.warning("Eliminating \(name, privacy: .public) left the game without a replacement active player.")
+            }
+            store.setActivePlayer(replacementID)
+            store.setTurnStartedAt(store.now)
+            store.updateChessClock {
+                $0.activePlayerID = store.state.activePlayerID
+                $0.runningSince = store.now
+            }
+        }
+        store.validateStateSnapshot(context: "toggle elimination")
+    }
+
+    func setCommanderNames(for playerID: UUID, primary: String, partner: String) {
+        store.updatePlayer(playerID) { player in
+            player.primaryCommanderName = primary
+            player.partnerCommanderName = partner
+        }
+    }
+
+    func setTheme(for playerID: UUID, theme: PlayerTheme) {
+        let oldAssetID = store.state.players.first(where: { $0.id == playerID })?.theme.imageAssetID
+        store.updatePlayer(playerID) { player in
+            player.theme = theme
+        }
+        if oldAssetID != theme.imageAssetID {
+            ThemeImageStore.shared.deleteImage(assetID: oldAssetID)
+        }
+    }
+
+    func setMessages(for playerID: UUID, victory: String, defeat: String) {
+        store.updatePlayer(playerID) { player in
+            player.victoryMessage = victory
+            player.defeatMessage = defeat
+        }
+    }
+
+    func setCounter(for playerID: UUID, counterID: UUID, value: Int) {
+        store.snapshotPlayer(playerID)
+        store.updatePlayer(playerID) { player in
+            guard let index = player.counters.firstIndex(where: { $0.id == counterID }) else { return }
+            player.counters[index].value = value
+        }
+        store.checkElimination(for: playerID)
+    }
+
+    func castCommander(for playerID: UUID) {
+        store.updatePlayer(playerID) { player in
+            if let index = player.counters.firstIndex(where: { $0.name == "Commander Tax" }) {
+                player.counters[index].value += 2
+            }
+        }
+        store.log("\(store.playerName(playerID)) cast commander (tax now \(store.state.players.first(where: { $0.id == playerID })?.counters.first(where: { $0.name == "Commander Tax" })?.value ?? 0))")
+        store.playFeedback(.tap)
+    }
+
+    func addCustomCounter(for playerID: UUID, name: String) {
+        guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        store.updatePlayer(playerID) { player in
+            player.counters.append(CounterValue(name: name, value: 0, isBuiltIn: false))
+        }
+    }
+
+    func removeCounter(for playerID: UUID, counterID: UUID) {
+        store.updatePlayer(playerID) { player in
+            guard let index = player.counters.firstIndex(where: { $0.id == counterID }) else { return }
+            if player.counters[index].isBuiltIn {
+                player.counters[index].value = 0
+            } else {
+                player.counters.remove(at: index)
+            }
+        }
+    }
+
+    func setCommanderDamage(targetID: UUID, sourceID: UUID, slot: CommanderSlot, amount: Int) {
+        guard let source = store.state.players.first(where: { $0.id == sourceID }) else { return }
+        store.snapshotPlayer(targetID)
+        store.updatePlayer(targetID) { target in
+            if let index = target.incomingCommanderDamage.firstIndex(where: { $0.sourcePlayerID == sourceID && $0.slot == slot }) {
+                let oldAmount = target.incomingCommanderDamage[index].amount
+                let delta = amount - oldAmount
+                target.life -= delta
+                target.incomingCommanderDamage[index].amount = amount
+                target.incomingCommanderDamage[index].sourcePlayerName = source.name
+            } else {
+                target.life -= amount
+                target.incomingCommanderDamage.append(CommanderDamageEntry(sourcePlayerID: sourceID, sourcePlayerName: source.name, slot: slot, amount: amount))
+            }
+        }
+        if amount > 0 {
+            store.log("\(store.playerName(targetID)) took \(amount) commander damage from \(source.name) (\(slot.title))")
+        }
+        store.checkElimination(for: targetID)
+    }
+
+    func resetCommanderDamage(for targetID: UUID) {
+        store.snapshotPlayer(targetID)
+        store.updatePlayer(targetID) { target in
+            let restoredLife = target.incomingCommanderDamage.reduce(0) { $0 + $1.amount }
+            target.life += restoredLife
+            target.incomingCommanderDamage.removeAll()
+        }
+    }
+
+    func setSoundEnabled(_ enabled: Bool) {
+        store.updateSettings { $0.soundEnabled = enabled }
+        store.soundPlayer.isEnabled = enabled
+    }
+
+    func setMonarch(_ playerID: UUID?) {
+        store.updateTokens { $0.monarchID = $0.monarchID == playerID ? nil : playerID }
+        store.playFeedback(.tap)
+    }
+
+    func setInitiative(_ playerID: UUID?) {
+        store.updateTokens { $0.initiativeID = $0.initiativeID == playerID ? nil : playerID }
+        store.playFeedback(.tap)
+    }
+
+    func toggleDayNight() {
+        store.updateTokens {
+            switch $0.dayNight {
+            case .none:
+                $0.dayNight = .day
+            case .day:
+                $0.dayNight = .night
+            case .night:
+                $0.dayNight = .day
+            }
+        }
+        store.playFeedback(.tap)
+    }
+
+    func clearDayNight() {
+        store.updateTokens { $0.dayNight = .none }
+    }
+
+    func setOrientationLock(_ lock: OrientationLock) {
+        store.updateSettings { $0.orientationLock = lock }
+        GameStore.applyOrientationLock(lock)
+    }
+}
