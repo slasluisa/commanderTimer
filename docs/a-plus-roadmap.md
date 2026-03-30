@@ -43,7 +43,7 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 - [x] Add tests for offline mode, retry/backoff behavior, cancellation, and degraded networking responses.
 - [ ] Add snapshot-style or structural UI tests for the highest-value screens so refactors do not silently break rendering/state presentation.
 - [ ] Expand UI tests to cover dynamic type, orientation changes, empty/loading/error states, repeated modal flows, and persistence across relaunch.
-- [ ] Add tests for diagnostics storage, recovery from corrupted diagnostics data, and event retention limits.
+- [x] Add tests for diagnostics storage, recovery from corrupted diagnostics data, and event retention limits.
 - [x] Make tests easy to run locally with one documented command for unit tests and one for UI tests.
 
 ### Testing Done When
@@ -56,7 +56,7 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 
 - [x] Fail fast in debug builds when critical state invariants are violated.
 - [ ] Add stronger fault-injection tests for persistence write failures, partial save scenarios, corrupted files, and migration edge cases.
-- [ ] Version diagnostics data similarly to app persistence and add migration behavior/tests.
+- [x] Version diagnostics data similarly to app persistence and add migration behavior/tests.
 - [x] Ensure all async tasks have explicit cancellation and teardown behavior, especially in view models and any future long-lived flows.
 - [x] Audit all error paths for useful developer logs and user-facing recovery messaging.
 - [x] Review debounced persistence behavior for correctness during rapid state changes and background transitions.

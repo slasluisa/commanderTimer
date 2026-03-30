@@ -47,6 +47,11 @@ private struct TestPersistedEnvelope<T: Decodable>: Decodable {
     let payload: T
 }
 
+private struct TestDiagnosticsEnvelope: Decodable {
+    let version: Int
+    let events: [DiagnosticEvent]
+}
+
 final class AppPersistenceTests: XCTestCase {
     private var temporaryDirectories: [URL] = []
     private var suiteNames: [String] = []
@@ -289,6 +294,93 @@ final class AppPersistenceTests: XCTestCase {
     }
 
     @MainActor
+    func testDiagnosticsEventsUseVersionedEnvelopeStorage() throws {
+        let context = try makeDiagnosticsContext()
+        let diagnostics = DiagnosticsCenter(
+            userDefaults: context.userDefaults,
+            fileManager: .default,
+            baseDirectoryURL: context.directory
+        )
+
+        diagnostics.recordAnalytics("custom_event")
+
+        let url = context.directory.appendingPathComponent("diagnostics-events.json")
+        let data = try Data(contentsOf: url)
+        let envelope = try JSONDecoder().decode(TestDiagnosticsEnvelope.self, from: data)
+
+        XCTAssertEqual(envelope.version, 1)
+        XCTAssertEqual(envelope.events.first?.name, "custom_event")
+    }
+
+    @MainActor
+    func testDiagnosticsUnversionedFileIsMigratedOnLoad() throws {
+        let context = try makeDiagnosticsContext()
+        let url = context.directory.appendingPathComponent("diagnostics-events.json")
+        let legacyEvents = [
+            DiagnosticEvent(kind: "analytics", name: "legacy_event")
+        ]
+
+        try JSONEncoder().encode(legacyEvents).write(to: url, options: .atomic)
+        _ = DiagnosticsCenter(
+            userDefaults: context.userDefaults,
+            fileManager: .default,
+            baseDirectoryURL: context.directory
+        )
+
+        let migratedData = try Data(contentsOf: url)
+        let envelope = try JSONDecoder().decode(TestDiagnosticsEnvelope.self, from: migratedData)
+
+        XCTAssertEqual(envelope.version, 1)
+        XCTAssertEqual(envelope.events.map(\.name), ["legacy_event"])
+    }
+
+    @MainActor
+    func testDiagnosticsCorruptedFileIsQuarantinedAndRecovered() throws {
+        let context = try makeDiagnosticsContext()
+        let url = context.directory.appendingPathComponent("diagnostics-events.json")
+
+        try Data("broken diagnostics".utf8).write(to: url, options: .atomic)
+        let diagnostics = DiagnosticsCenter(
+            userDefaults: context.userDefaults,
+            fileManager: .default,
+            baseDirectoryURL: context.directory
+        )
+        diagnostics.recordAnalytics("post_recovery_event")
+
+        let contents = try FileManager.default.contentsOfDirectory(
+            at: context.directory,
+            includingPropertiesForKeys: nil
+        )
+        let savedData = try Data(contentsOf: url)
+        let envelope = try JSONDecoder().decode(TestDiagnosticsEnvelope.self, from: savedData)
+
+        XCTAssertTrue(contents.contains { $0.lastPathComponent.contains("diagnostics-events.corrupted-") })
+        XCTAssertEqual(envelope.events.first?.name, "post_recovery_event")
+    }
+
+    @MainActor
+    func testDiagnosticsRetentionKeepsMostRecentEventsOnly() throws {
+        let context = try makeDiagnosticsContext()
+        let diagnostics = DiagnosticsCenter(
+            userDefaults: context.userDefaults,
+            fileManager: .default,
+            baseDirectoryURL: context.directory,
+            maxEventCount: 3
+        )
+
+        diagnostics.recordAnalytics("one")
+        diagnostics.recordAnalytics("two")
+        diagnostics.recordAnalytics("three")
+        diagnostics.recordAnalytics("four")
+
+        let url = context.directory.appendingPathComponent("diagnostics-events.json")
+        let data = try Data(contentsOf: url)
+        let envelope = try JSONDecoder().decode(TestDiagnosticsEnvelope.self, from: data)
+
+        XCTAssertEqual(envelope.events.map(\.name), ["four", "three", "two"])
+    }
+
+    @MainActor
     private func makePersistence() throws -> AppPersistence {
         try makePersistenceContext().persistence
     }
@@ -308,6 +400,21 @@ final class AppPersistenceTests: XCTestCase {
     @MainActor
     private func waitForPersistenceDebounce() async {
         try? await Task.sleep(nanoseconds: 500_000_000)
+    }
+
+    @MainActor
+    private func makeDiagnosticsContext() throws -> (directory: URL, userDefaults: UserDefaults) {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("CommanderTimerDiagnosticsTests-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        temporaryDirectories.append(directory)
+
+        let suiteName = "CommanderTimerDiagnosticsTests.\(UUID().uuidString)"
+        suiteNames.append(suiteName)
+        let userDefaults = UserDefaults(suiteName: suiteName) ?? .standard
+        userDefaults.removePersistentDomain(forName: suiteName)
+
+        return (directory: directory, userDefaults: userDefaults)
     }
 
     @MainActor
