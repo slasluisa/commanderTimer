@@ -24,12 +24,12 @@ Concrete items to close every gap identified in the engineering scorecard.
 
 ## CI/CD (8.5 → 10)
 
-- [ ] Cache DerivedData between CI runs (use `actions/cache` keyed on Swift version + `*.xcodeproj` hash)
-- [ ] Cache booted simulator state or pre-select a specific runtime to avoid boot overhead
-- [ ] Add a `make test` target that runs both unit and UI tests sequentially
-- [ ] Add a `make coverage` target that runs `check-coverage.sh` locally against both result bundles
-- [ ] Add a release job or workflow (tag-triggered) that builds an archive and uploads to TestFlight or creates a GitHub release
-- [ ] Document branch protection rules in `developer-workflows.md` (require CI pass, require review)
+- [x] Cache DerivedData between CI runs (use `actions/cache` keyed on Swift version + `*.xcodeproj` hash)
+- [x] Cache booted simulator state or pre-select a specific runtime to avoid boot overhead
+- [x] Add a `make test` target that runs both unit and UI tests sequentially
+- [x] Add a `make coverage` target that runs `check-coverage.sh` locally against both result bundles
+- [x] Add a release job or workflow (tag-triggered) that builds an archive and uploads to TestFlight or creates a GitHub release
+- [x] Document branch protection rules in `developer-workflows.md` (require CI pass, require review)
 
 ---
 
@@ -77,9 +77,9 @@ Concrete items to close every gap identified in the engineering scorecard.
 
 ## Developer Experience (9 → 10)
 
-- [ ] Add `make test` target: runs `make unit-test && make ui-test`
-- [ ] Add `make coverage` target: runs both test targets then `scripts/check-coverage.sh` against the local result bundles
-- [ ] Add `make all` target: `lint → build → test → coverage` in one command
+- [x] Add `make test` target: runs `make unit-test && make ui-test`
+- [x] Add `make coverage` target: runs both test targets then `scripts/check-coverage.sh` against the local result bundles
+- [x] Add `make all` target: `lint → build → test → coverage` in one command
 
 ---
 

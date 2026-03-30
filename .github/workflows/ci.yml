@@ -25,6 +25,14 @@ jobs:
       RESULT_BUNDLE: /tmp/CommanderTimerCI-unit.xcresult
     steps:
       - uses: actions/checkout@v4
+      - name: Cache DerivedData
+        uses: actions/cache@v4
+        with:
+          path: /tmp/commanderTimer-ci-unit
+          key: deriveddata-unit-${{ runner.os }}-${{ hashFiles('CommanderTimer.xcodeproj/project.pbxproj') }}-${{ hashFiles('CommanderTimer/**/*.swift') }}
+          restore-keys: |
+            deriveddata-unit-${{ runner.os }}-${{ hashFiles('CommanderTimer.xcodeproj/project.pbxproj') }}-
+            deriveddata-unit-${{ runner.os }}-
       - name: Find simulator
         id: simulator
         run: echo "id=$(zsh ./scripts/find-simulator-id.sh 'iPhone')" >> "$GITHUB_OUTPUT"
@@ -68,6 +76,14 @@ jobs:
       RESULT_BUNDLE: /tmp/CommanderTimerCI-ui.xcresult
     steps:
       - uses: actions/checkout@v4
+      - name: Cache DerivedData
+        uses: actions/cache@v4
+        with:
+          path: /tmp/commanderTimer-ci-ui
+          key: deriveddata-ui-${{ runner.os }}-${{ hashFiles('CommanderTimer.xcodeproj/project.pbxproj') }}-${{ hashFiles('CommanderTimer/**/*.swift') }}
+          restore-keys: |
+            deriveddata-ui-${{ runner.os }}-${{ hashFiles('CommanderTimer.xcodeproj/project.pbxproj') }}-
+            deriveddata-ui-${{ runner.os }}-
       - name: Find simulator
         id: simulator
         run: echo "id=$(zsh ./scripts/find-simulator-id.sh 'iPhone')" >> "$GITHUB_OUTPUT"

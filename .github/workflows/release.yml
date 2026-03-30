@@ -1,0 +1,30 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  archive:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build archive
+        run: |
+          xcodebuild archive \
+            -scheme CommanderTimer \
+            -project CommanderTimer.xcodeproj \
+            -archivePath /tmp/CommanderTimer.xcarchive \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          NOTES="$(sed -n "/^## ${TAG}/,/^## /{ /^## ${TAG}/d; /^## /d; p; }" CHANGELOG.md)"
+          if [[ -z "$NOTES" ]]; then
+            NOTES="Release ${TAG}"
+          fi
+          gh release create "$TAG" --title "$TAG" --notes "$NOTES"

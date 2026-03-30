@@ -9,6 +9,9 @@
 - `make build-for-testing`: build test artifacts with coverage enabled.
 - `make unit-test`: run `CommanderTimerTests`.
 - `make ui-test`: run `CommanderTimerUITests`.
+- `make test`: run both unit and UI tests sequentially.
+- `make coverage`: run both test suites then enforce coverage thresholds.
+- `make all`: full local validation: `lint → build → test → coverage`.
 - `scripts/find-simulator-id.sh 'iPhone'`: print a usable simulator id for local scripts or CI.
 
 ## Direct Script Equivalents
@@ -27,6 +30,17 @@ For non-trivial product or architecture changes:
 3. `make maintainability`
 4. `make build`
 5. Run relevant tests before review
+
+## Branch Protection
+
+The `main` branch should be configured with the following GitHub branch protection rules:
+
+- **Require status checks to pass before merging:** `quality`, `unit-tests`, `ui-tests`, `coverage`.
+- **Require pull request reviews:** at least 1 approval before merge.
+- **Require branches to be up to date before merging:** ensures CI runs against the latest base.
+- **Do not allow force pushes to `main`.**
+
+To configure: Settings → Branches → Add rule → Branch name pattern: `main`.
 
 ## When To Update Docs
 

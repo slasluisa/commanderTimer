@@ -8,7 +8,7 @@ DERIVED_DATA := /tmp/commanderTimer-build
 UNIT_RESULT_BUNDLE := /tmp/CommanderTimer-unit.xcresult
 UI_RESULT_BUNDLE := /tmp/CommanderTimer-ui.xcresult
 
-.PHONY: format lint maintainability build build-for-testing unit-test ui-test
+.PHONY: format lint maintainability build build-for-testing unit-test ui-test test coverage all
 
 format:
 	./scripts/format-swift.sh "$(REPO_ROOT)"
@@ -60,3 +60,10 @@ ui-test:
 		-enableCodeCoverage YES \
 		-only-testing:CommanderTimerUITests \
 		CODE_SIGNING_ALLOWED=NO
+
+test: unit-test ui-test
+
+coverage: unit-test ui-test
+	./scripts/check-coverage.sh "$(UNIT_RESULT_BUNDLE)" "$(UI_RESULT_BUNDLE)"
+
+all: lint maintainability build test coverage
