@@ -1,8 +1,11 @@
 .DS_Store
 .DerivedData/
+.DerivedDataLocal/
 *.xcuserstate
 xcuserdata/
 .superpowers/
 DerivedData/
 build/
+.build/
+.swiftpm/
 .idea/
