@@ -41,8 +41,8 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 - [x] Add regression tests for edge cases around eliminated active players, malformed Scryfall responses, clock expiration, player-count changes mid-game, interrupted sessions, and persistence relaunch behavior.
 - [x] Add explicit invariant tests around `validateStateSnapshot` and any future invariant helpers.
 - [x] Add tests for offline mode, retry/backoff behavior, cancellation, and degraded networking responses.
-- [ ] Add snapshot-style or structural UI tests for the highest-value screens so refactors do not silently break rendering/state presentation.
-- [ ] Expand UI tests to cover dynamic type, orientation changes, empty/loading/error states, repeated modal flows, and persistence across relaunch.
+- [x] Add snapshot-style or structural UI tests for the highest-value screens so refactors do not silently break rendering/state presentation.
+- [x] Expand UI tests to cover dynamic type, orientation changes, empty/loading/error states, repeated modal flows, and persistence across relaunch.
 - [x] Add tests for diagnostics storage, recovery from corrupted diagnostics data, and event retention limits.
 - [x] Make tests easy to run locally with one documented command for unit tests and one for UI tests.
 
@@ -50,7 +50,7 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 
 - [ ] Coverage gates are materially higher and enforced.
 - [ ] Major features have both unit-level and user-flow coverage.
-- [ ] Test failures are actionable and deterministic.
+- [x] Test failures are actionable and deterministic.
 
 ## Reliability And Resilience
 

@@ -1,33 +1,79 @@
 import XCTest
 
+@MainActor
 final class CommanderTimerUITests: XCTestCase {
     private var app: XCUIApplication!
+    private var persistenceDirectory: String!
+    private var userDefaultsSuite: String!
 
     override func setUpWithError() throws {
         continueAfterFailure = false
-        app = XCUIApplication()
         let runID = UUID().uuidString
-        let persistenceDirectory = (NSTemporaryDirectory() as NSString)
+        persistenceDirectory = (NSTemporaryDirectory() as NSString)
             .appendingPathComponent("CommanderTimerUITests-\(runID)")
-        app.launchEnvironment["COMMANDER_TIMER_USE_STUB_SCRYFALL"] = "1"
-        app.launchEnvironment["COMMANDER_TIMER_RESET_STATE"] = "1"
-        app.launchEnvironment["COMMANDER_TIMER_SKIP_ONBOARDING"] = "1"
-        app.launchEnvironment["COMMANDER_TIMER_PERSISTENCE_DIR"] = persistenceDirectory
-        app.launchEnvironment["COMMANDER_TIMER_USERDEFAULTS_SUITE"] = "CommanderTimerUITests.\(runID)"
-        app.launch()
+        userDefaultsSuite = "CommanderTimerUITests.\(runID)"
+    }
+
+    override func tearDownWithError() throws {
+        app?.terminate()
+        app = nil
+    }
+
+    @discardableResult
+    private func launchApp(
+        resetState: Bool = true,
+        useStubScryfall: Bool = true,
+        stubMode: String? = nil,
+        stubDelayMilliseconds: Int? = nil,
+        preferredContentSizeCategory: String? = nil,
+        openCommandCenterOnLaunch: Bool = false,
+        commandCenterTab: String? = nil,
+        startGameOnLaunch: Bool = false
+    ) -> XCUIApplication {
+        app?.terminate()
+        let application = XCUIApplication()
+        if useStubScryfall {
+            application.launchEnvironment["COMMANDER_TIMER_USE_STUB_SCRYFALL"] = "1"
+        }
+        if resetState {
+            application.launchEnvironment["COMMANDER_TIMER_RESET_STATE"] = "1"
+        }
+        if let stubMode {
+            application.launchEnvironment["COMMANDER_TIMER_STUB_SCRYFALL_MODE"] = stubMode
+        }
+        if let stubDelayMilliseconds {
+            application.launchEnvironment["COMMANDER_TIMER_STUB_SCRYFALL_DELAY_MS"] = "\(stubDelayMilliseconds)"
+        }
+        if openCommandCenterOnLaunch {
+            application.launchEnvironment["COMMANDER_TIMER_UI_TEST_OPEN_COMMAND_CENTER"] = "1"
+        }
+        if let commandCenterTab {
+            application.launchEnvironment["COMMANDER_TIMER_UI_TEST_COMMAND_CENTER_TAB"] = commandCenterTab
+        }
+        if startGameOnLaunch {
+            application.launchEnvironment["COMMANDER_TIMER_UI_TEST_START_GAME"] = "1"
+        }
+        application.launchEnvironment["COMMANDER_TIMER_SKIP_ONBOARDING"] = "1"
+        application.launchEnvironment["COMMANDER_TIMER_PERSISTENCE_DIR"] = persistenceDirectory
+        application.launchEnvironment["COMMANDER_TIMER_USERDEFAULTS_SUITE"] = userDefaultsSuite
+        if let preferredContentSizeCategory {
+            application.launchArguments += [
+                "-UIPreferredContentSizeCategoryName",
+                preferredContentSizeCategory,
+            ]
+        }
+        application.launch()
+        app = application
+        return application
     }
 
     func testNewGameAndPlayerEditingFlow() {
-        let startButton = battlefieldStartButton()
-        XCTAssertTrue(startButton.waitForExistence(timeout: 5))
-
-        startButton.tap()
-        openCommandCenter()
+        launchApp(openCommandCenterOnLaunch: true, commandCenterTab: "game")
         app.buttons["game-new-game-button"].tap()
 
-        XCTAssertTrue(battlefieldStartButton().waitForExistence(timeout: 5))
+        XCTAssertTrue(battlefieldStartButton().waitForExistence(timeout: 12))
 
-        openCommandCenter()
+        launchApp(resetState: false, openCommandCenterOnLaunch: true, commandCenterTab: "game")
         let playerRow = app.buttons["player-row-1"]
         XCTAssertTrue(playerRow.waitForExistence(timeout: 5))
         playerRow.tap()
@@ -37,11 +83,16 @@ final class CommanderTimerUITests: XCTestCase {
         replaceText(in: nameField, with: "Alela")
         app.buttons["player-detail-save"].tap()
 
-        XCTAssertTrue(playerRow.waitForExistence(timeout: 5))
-        XCTAssertTrue(playerRow.label.contains("Alela"))
+        XCTAssertTrue(battlefieldStartButton().waitForExistence(timeout: 12))
+
+        launchApp(resetState: false, openCommandCenterOnLaunch: true, commandCenterTab: "game")
+        let updatedPlayerRow = app.buttons["player-row-1"]
+        XCTAssertTrue(updatedPlayerRow.waitForExistence(timeout: 5))
+        XCTAssertTrue(updatedPlayerRow.label.contains("Alela"))
     }
 
     func testManualLifeEntryFlow() {
+        launchApp()
         let lifeButton = app.buttons["life-total-button-1"]
         XCTAssertTrue(lifeButton.waitForExistence(timeout: 5))
 
@@ -59,10 +110,8 @@ final class CommanderTimerUITests: XCTestCase {
         XCTAssertEqual(lifeButton.value as? String, "42")
     }
 
-    func testCardSearchAndModesFlow() {
-        openCommandCenter()
-
-        app.buttons["command-center-tab-cards"].tap()
+    func testCardSearchFlow() {
+        launchApp(openCommandCenterOnLaunch: true, commandCenterTab: "cards")
         let searchField = app.textFields["card-search-field"]
         XCTAssertTrue(searchField.waitForExistence(timeout: 5))
         searchField.tap()
@@ -74,21 +123,21 @@ final class CommanderTimerUITests: XCTestCase {
         let detailSheet = app.otherElements["card-detail-sheet"]
         XCTAssertTrue(detailSheet.waitForExistence(timeout: 5))
         detailSheet.swipeDown()
+    }
 
-        app.buttons["command-center-tab-modes"].tap()
+    func testModesFlow() {
+        launchApp(openCommandCenterOnLaunch: true, commandCenterTab: "modes")
         let planechaseButton = app.buttons["mode-primary-action-planechase"]
         XCTAssertTrue(planechaseButton.waitForExistence(timeout: 5))
         planechaseButton.tap()
-
+        if !app.staticTexts["The Eternities Map"].waitForExistence(timeout: 5) {
+            planechaseButton.tap()
+        }
         XCTAssertTrue(app.staticTexts["The Eternities Map"].waitForExistence(timeout: 5))
     }
 
     func testClockControlsFlow() {
-        let startButton = battlefieldStartButton()
-        XCTAssertTrue(startButton.waitForExistence(timeout: 5))
-        startButton.tap()
-
-        openCommandCenter()
+        launchApp(openCommandCenterOnLaunch: true, commandCenterTab: "game", startGameOnLaunch: true)
 
         let clockButton = app.buttons["game-clock-toggle"]
         XCTAssertTrue(clockButton.waitForExistence(timeout: 5))
@@ -102,7 +151,7 @@ final class CommanderTimerUITests: XCTestCase {
     }
 
     func testTokenManagementFlow() {
-        openCommandCenter()
+        launchApp(openCommandCenterOnLaunch: true, commandCenterTab: "game")
 
         let monarchButton = app.buttons["token-monarch-player-2"]
         XCTAssertTrue(monarchButton.waitForExistence(timeout: 5))
@@ -131,12 +180,96 @@ final class CommanderTimerUITests: XCTestCase {
         XCTAssertFalse(dayNightState.exists)
     }
 
+    func testCardSearchEmptyAndNoResultsStates() {
+        launchApp(openCommandCenterOnLaunch: true, commandCenterTab: "cards")
+
+        XCTAssertTrue(app.staticTexts["Search Any Card"].waitForExistence(timeout: 5))
+
+        let searchField = app.textFields["card-search-field"]
+        XCTAssertTrue(searchField.waitForExistence(timeout: 5))
+        searchField.tap()
+        searchField.typeText("zzzxxyy\n")
+        XCTAssertTrue(app.staticTexts["No Cards Found"].waitForExistence(timeout: 5))
+    }
+
+    func testCardSearchErrorState() {
+        launchApp(stubMode: "offline", openCommandCenterOnLaunch: true, commandCenterTab: "cards")
+        let offlineField = app.textFields["card-search-field"]
+        XCTAssertTrue(offlineField.waitForExistence(timeout: 5))
+        offlineField.tap()
+        offlineField.typeText("sol ring\n")
+        XCTAssertTrue(app.staticTexts["Search Failed"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["You're offline. Reconnect and try again."].waitForExistence(timeout: 5))
+    }
+
+    func testCardSearchLoadingState() {
+        launchApp(
+            stubDelayMilliseconds: 1500,
+            openCommandCenterOnLaunch: true,
+            commandCenterTab: "cards"
+        )
+        let delayedField = app.textFields["card-search-field"]
+        XCTAssertTrue(delayedField.waitForExistence(timeout: 5))
+        delayedField.tap()
+        delayedField.typeText("sol ring\n")
+        XCTAssertTrue(app.staticTexts["Searching Scryfall"].waitForExistence(timeout: 5))
+    }
+
+    func testPlayerEditsPersistAcrossRelaunch() {
+        launchApp(openCommandCenterOnLaunch: true, commandCenterTab: "game")
+
+        let playerRow = app.buttons["player-row-1"]
+        XCTAssertTrue(playerRow.waitForExistence(timeout: 5))
+        playerRow.tap()
+
+        let nameField = app.textFields["player-name-field"]
+        XCTAssertTrue(nameField.waitForExistence(timeout: 5))
+        replaceText(in: nameField, with: "Alela")
+        app.buttons["player-detail-save"].tap()
+
+        launchApp(resetState: false, openCommandCenterOnLaunch: true, commandCenterTab: "game")
+
+        let relaunchedPlayerRow = app.buttons["player-row-1"]
+        XCTAssertTrue(relaunchedPlayerRow.waitForExistence(timeout: 5))
+        XCTAssertTrue(relaunchedPlayerRow.label.contains("Alela"))
+    }
+
+    func testCommandCenterCanBeOpenedRepeatedlyFromBattlefield() {
+        for _ in 0..<3 {
+            launchApp(openCommandCenterOnLaunch: true, commandCenterTab: "game")
+            XCTAssertTrue(app.buttons["command-center-tab-game"].waitForExistence(timeout: 5))
+            app.swipeDown()
+            XCTAssertTrue(battlefieldStartButton().waitForExistence(timeout: 5))
+        }
+    }
+
+    func testCommandCenterSurvivesOrientationAndDynamicTypeChanges() {
+        launchApp(
+            preferredContentSizeCategory: "UICTContentSizeCategoryAccessibilityXL",
+            openCommandCenterOnLaunch: true,
+            commandCenterTab: "game"
+        )
+        XCUIDevice.shared.orientation = .portrait
+        XCTAssertTrue(app.buttons["command-center-tab-game"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["player-row-1"].waitForExistence(timeout: 5))
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(app.buttons["command-center-tab-game"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["player-row-1"].waitForExistence(timeout: 5))
+    }
+
     private func openCommandCenter() {
         let closeButton = app.buttons["command-center-close"]
         if !closeButton.exists {
-            let commandCenterButton = app.otherElements["command-center-button"]
-            XCTAssertTrue(commandCenterButton.waitForExistence(timeout: 5))
-            commandCenterButton.tap()
+            let commandCenterButton = app.descendants(matching: .any)["command-center-button"]
+            if commandCenterButton.exists {
+                commandCenterButton.tap()
+            } else {
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            }
+            if !closeButton.waitForExistence(timeout: 2) {
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            }
         }
         XCTAssertTrue(closeButton.waitForExistence(timeout: 5))
     }

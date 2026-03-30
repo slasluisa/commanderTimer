@@ -25,6 +25,7 @@ struct BattlefieldScreen: View {
     @State private var showingCommandCenter = false
     @State private var commandCenterTab: CommandCenterTab = .game
     @State private var showingNewGameConfirm = false
+    @State private var didApplyUITestLaunchOverrides = false
 
     private var shouldDockCenterHub: Bool {
         store.state.players.count > 4
@@ -32,6 +33,31 @@ struct BattlefieldScreen: View {
 
     private var shouldShowOnboarding: Bool {
         onboardingDismissed == false && ProcessInfo.processInfo.environment["COMMANDER_TIMER_SKIP_ONBOARDING"] != "1"
+    }
+
+    private var shouldOpenCommandCenterOnLaunch: Bool {
+        ProcessInfo.processInfo.environment["COMMANDER_TIMER_UI_TEST_OPEN_COMMAND_CENTER"] == "1"
+    }
+
+    private var shouldStartGameOnLaunch: Bool {
+        ProcessInfo.processInfo.environment["COMMANDER_TIMER_UI_TEST_START_GAME"] == "1"
+    }
+
+    private var uiTestCommandCenterTab: CommandCenterTab? {
+        guard let rawValue = ProcessInfo.processInfo.environment["COMMANDER_TIMER_UI_TEST_COMMAND_CENTER_TAB"] else {
+            return nil
+        }
+
+        switch rawValue.lowercased() {
+        case "game": return .game
+        case "log": return .log
+        case "tools": return .tools
+        case "cards": return .cards
+        case "modes": return .modes
+        case "history": return .history
+        case "settings": return .settings
+        default: return nil
+        }
     }
 
     var body: some View {
@@ -126,6 +152,24 @@ struct BattlefieldScreen: View {
                     onboardingDismissed = true
                 }
                 .padding(20)
+            }
+        }
+        .onAppear {
+            guard didApplyUITestLaunchOverrides == false else { return }
+            didApplyUITestLaunchOverrides = true
+            let shouldStartGameOnLaunch = shouldStartGameOnLaunch
+            let shouldOpenCommandCenterOnLaunch = shouldOpenCommandCenterOnLaunch
+            let uiTestCommandCenterTab = uiTestCommandCenterTab
+            DispatchQueue.main.async {
+                if shouldStartGameOnLaunch {
+                    store.startGame()
+                }
+                if let uiTestCommandCenterTab {
+                    commandCenterTab = uiTestCommandCenterTab
+                }
+                if shouldOpenCommandCenterOnLaunch {
+                    showingCommandCenter = true
+                }
             }
         }
     }

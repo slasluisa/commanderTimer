@@ -137,6 +137,11 @@ actor ScryfallService {
 
     private let session: URLSession
     private let decoder = JSONDecoder()
+    private enum StubMode: String {
+        case normal
+        case offline
+        case empty
+    }
 
     init(session: URLSession = .shared) {
         self.session = session
@@ -145,6 +150,10 @@ actor ScryfallService {
     func searchCards(query: String) async throws -> [ScryfallCard] {
         try Task.checkCancellation()
         if useStubResponses {
+            try await applyStubBehavior()
+            if stubMode == .empty {
+                return []
+            }
             return stubCards(matching: query)
         }
         return try await fetchList(path: "/cards/search", queryItems: [URLQueryItem(name: "q", value: query)])
@@ -153,6 +162,10 @@ actor ScryfallService {
     func printings(for uriString: String) async throws -> [ScryfallCard] {
         try Task.checkCancellation()
         if useStubResponses {
+            try await applyStubBehavior()
+            if stubMode == .empty {
+                return []
+            }
             return stubPrintings(for: uriString)
         }
         guard let url = URL(string: uriString) else {
@@ -165,6 +178,7 @@ actor ScryfallService {
     func namedCard(exact: String) async throws -> ScryfallCard {
         try Task.checkCancellation()
         if useStubResponses {
+            try await applyStubBehavior()
             if let card = stubCard(named: exact) {
                 return card
             }
@@ -273,6 +287,31 @@ actor ScryfallService {
 
     private var useStubResponses: Bool {
         ProcessInfo.processInfo.environment["COMMANDER_TIMER_USE_STUB_SCRYFALL"] == "1"
+    }
+
+    private var stubMode: StubMode {
+        let rawValue = ProcessInfo.processInfo.environment["COMMANDER_TIMER_STUB_SCRYFALL_MODE"]?.lowercased()
+        return rawValue.flatMap(StubMode.init(rawValue:)) ?? .normal
+    }
+
+    private var stubDelayNanoseconds: UInt64 {
+        guard
+            let rawValue = ProcessInfo.processInfo.environment["COMMANDER_TIMER_STUB_SCRYFALL_DELAY_MS"],
+            let milliseconds = UInt64(rawValue)
+        else {
+            return 0
+        }
+        return milliseconds * 1_000_000
+    }
+
+    private func applyStubBehavior() async throws {
+        if stubDelayNanoseconds > 0 {
+            try await Task.sleep(nanoseconds: stubDelayNanoseconds)
+        }
+
+        if stubMode == .offline {
+            throw ScryfallServiceError.offline
+        }
     }
 
     private func stubCards(matching query: String) -> [ScryfallCard] {
