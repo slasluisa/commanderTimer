@@ -48,6 +48,7 @@
 		A10000000000000000000028 /* GameHistoryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002A /* GameHistoryViews.swift */; };
 		A10000000000000000000029 /* BattlefieldTileBackgroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002B /* BattlefieldTileBackgroundView.swift */; };
 		A1000000000000000000002A /* CommandCenterTokenViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002C /* CommandCenterTokenViews.swift */; };
+		A1000000000000000000002B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002D /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -112,6 +113,7 @@
 		A2000000000000000000002A /* GameHistoryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameHistoryViews.swift; sourceTree = "<group>"; };
 		A2000000000000000000002B /* BattlefieldTileBackgroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattlefieldTileBackgroundView.swift; sourceTree = "<group>"; };
 		A2000000000000000000002C /* CommandCenterTokenViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandCenterTokenViews.swift; sourceTree = "<group>"; };
+		A2000000000000000000002D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -159,6 +161,7 @@
 				A4000000000000000000000A /* ViewModels */,
 				A4000000000000000000000B /* Theme */,
 				A4000000000000000000000C /* Views */,
+				A2000000000000000000002D /* Assets.xcassets */,
 			);
 			path = CommanderTimer;
 			sourceTree = "<group>";
@@ -405,6 +408,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A1000000000000000000002B /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -594,6 +598,7 @@
 		A90000000000000000000003 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -624,6 +629,7 @@
 		A90000000000000000000004 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
