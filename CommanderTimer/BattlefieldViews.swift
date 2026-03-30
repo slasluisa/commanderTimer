@@ -628,6 +628,7 @@ struct LifeAdjustButton: View {
 // MARK: - CenterHub (small menu orb only)
 
 struct CenterHub: View {
+    @EnvironmentObject private var store: GameStore
     @State private var breathing = false
     @State private var didLongPress = false
     let onOpenMenu: () -> Void
@@ -685,5 +686,28 @@ struct CenterHub: View {
                 breathing = true
             }
         }
+        .overlay(alignment: .bottom) {
+            if store.canUndo {
+                Button {
+                    store.undo()
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "arrow.uturn.backward")
+                            .font(.system(size: 10, weight: .bold))
+                        Text("Undo")
+                            .font(.system(size: 10, weight: .bold))
+                    }
+                    .foregroundStyle(Arcane.lavender)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(Arcane.obsidian.opacity(0.9), in: Capsule())
+                    .overlay(Capsule().stroke(Arcane.violet.opacity(0.4), lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .transition(.scale.combined(with: .opacity))
+                .offset(y: 36)
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: store.canUndo)
     }
 }

@@ -13,7 +13,13 @@ final class GameStore: ObservableObject {
     @Published var now = Date()
     @Published var rouletteHighlightID: UUID? = nil
     @Published var rouletteFinished = false
+    @Published var canUndo = false
 
+    private struct UndoSnapshot {
+        let playerID: UUID
+        let player: PlayerState
+    }
+    private var lastSnapshot: UndoSnapshot?
     private let storageKey = "CommanderTimer.appState"
     private var cancellables = Set<AnyCancellable>()
 
@@ -81,6 +87,8 @@ final class GameStore: ObservableObject {
     func resetGame() {
         let settings = state.settings
         state = AppState.fresh(settings: settings)
+        lastSnapshot = nil
+        canUndo = false
         Haptics.heavy()
         SoundManager.shared.play("thud")
         runRoulette()
@@ -142,6 +150,22 @@ final class GameStore: ObservableObject {
         }
     }
 
+    func undo() {
+        guard let snapshot = lastSnapshot,
+              let index = state.players.firstIndex(where: { $0.id == snapshot.playerID }) else { return }
+        state.players[index] = snapshot.player
+        lastSnapshot = nil
+        canUndo = false
+        Haptics.medium()
+        SoundManager.shared.play("tap")
+    }
+
+    private func snapshotPlayer(_ playerID: UUID) {
+        guard let player = state.players.first(where: { $0.id == playerID }) else { return }
+        lastSnapshot = UndoSnapshot(playerID: playerID, player: player)
+        canUndo = true
+    }
+
     func setStartingLife(_ life: Int) {
         state.settings.startingLife = life
     }
@@ -171,6 +195,7 @@ final class GameStore: ObservableObject {
     }
 
     func adjustLife(for playerID: UUID, by delta: Int) {
+        snapshotPlayer(playerID)
         updatePlayer(playerID) { player in
             player.life += delta
         }
@@ -184,6 +209,7 @@ final class GameStore: ObservableObject {
     }
 
     func setLife(for playerID: UUID, to value: Int) {
+        snapshotPlayer(playerID)
         updatePlayer(playerID) { player in
             player.life = value
         }
@@ -237,6 +263,7 @@ final class GameStore: ObservableObject {
     }
 
     func setCounter(for playerID: UUID, counterID: UUID, value: Int) {
+        snapshotPlayer(playerID)
         updatePlayer(playerID) { player in
             guard let index = player.counters.firstIndex(where: { $0.id == counterID }) else { return }
             player.counters[index].value = value
@@ -263,6 +290,7 @@ final class GameStore: ObservableObject {
 
     func setCommanderDamage(targetID: UUID, sourceID: UUID, slot: CommanderSlot, amount: Int) {
         guard let source = state.players.first(where: { $0.id == sourceID }) else { return }
+        snapshotPlayer(targetID)
         updatePlayer(targetID) { target in
             if let index = target.incomingCommanderDamage.firstIndex(where: { $0.sourcePlayerID == sourceID && $0.slot == slot }) {
                 let oldAmount = target.incomingCommanderDamage[index].amount
