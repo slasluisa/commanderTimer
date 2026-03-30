@@ -8,7 +8,7 @@ Use this as the fast path when reviewing meaningful changes to CommanderTimer.
 - `GameStore` is the coordination layer for table state, turn flow, timers, and persistence timing.
 - Focused collaborators in `CommanderTimer/Stores` should own detailed gameplay, timer, mode, and persistence behavior instead of pushing that logic back into SwiftUI.
 - Services in `CommanderTimer/Services` should hide platform and IO concerns such as persistence, diagnostics, audio, haptics, and networking.
-- View models should only exist when a screen needs narrower async presentation state, cancellation, retries, or user-facing error mapping.
+- View models should only exist when a screen needs independent async lifecycle — debouncing, cancellation, retries, or user-facing error mapping. Synchronous presentation logic belongs on `GameStore` or computed properties, not a ViewModel. See `docs/architecture-rules.md` for the full boundary rule.
 
 Primary references:
 
