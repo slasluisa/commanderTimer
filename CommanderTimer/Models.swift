@@ -133,14 +133,14 @@ struct PlayerTheme: Codable, Hashable {
     var imageData: Data?
 
     static let presets: [PlayerTheme] = [
-        PlayerTheme(primaryHex: "#F9864E", secondaryHex: "#F3D39A", imageData: nil),
-        PlayerTheme(primaryHex: "#4EA8DE", secondaryHex: "#A9DEF9", imageData: nil),
-        PlayerTheme(primaryHex: "#7CC47C", secondaryHex: "#D6F0C0", imageData: nil),
-        PlayerTheme(primaryHex: "#E76F8C", secondaryHex: "#FFD6E0", imageData: nil),
-        PlayerTheme(primaryHex: "#7F5AF0", secondaryHex: "#C4B5FD", imageData: nil),
-        PlayerTheme(primaryHex: "#3F8EFC", secondaryHex: "#C6E6FF", imageData: nil),
-        PlayerTheme(primaryHex: "#F2C94C", secondaryHex: "#FFF0B8", imageData: nil),
-        PlayerTheme(primaryHex: "#394867", secondaryHex: "#9BA4B5", imageData: nil)
+        PlayerTheme(primaryHex: "#8B3A1A", secondaryHex: "#D4713A", imageData: nil),
+        PlayerTheme(primaryHex: "#1A3A5C", secondaryHex: "#3A7ABD", imageData: nil),
+        PlayerTheme(primaryHex: "#1A4A2A", secondaryHex: "#3A8A4A", imageData: nil),
+        PlayerTheme(primaryHex: "#6B1A3A", secondaryHex: "#C04060", imageData: nil),
+        PlayerTheme(primaryHex: "#2D1B5E", secondaryHex: "#6B3FD0", imageData: nil),
+        PlayerTheme(primaryHex: "#1A2A5C", secondaryHex: "#3060C0", imageData: nil),
+        PlayerTheme(primaryHex: "#5C4A0A", secondaryHex: "#B89A20", imageData: nil),
+        PlayerTheme(primaryHex: "#1A1A2E", secondaryHex: "#3A3A5E", imageData: nil)
     ]
 }
 
