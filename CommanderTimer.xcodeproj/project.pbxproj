@@ -13,7 +13,7 @@
 		A10000000000000000000004 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* ContentView.swift */; };
 		A10000000000000000000005 /* ScryfallService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* ScryfallService.swift */; };
 		A10000000000000000000006 /* ArcaneTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* ArcaneTheme.swift */; };
-		A10000000000000000000007 /* SharedComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* SharedComponents.swift */; };
+		A10000000000000000000007 /* LayoutComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* LayoutComponents.swift */; };
 		A10000000000000000000009 /* BattlefieldViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* BattlefieldViews.swift */; };
 		A1000000000000000000000A /* CardViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000A /* CardViews.swift */; };
 		A1000000000000000000000B /* CommandCenterViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000B /* CommandCenterViews.swift */; };
@@ -48,7 +48,7 @@
 		A10000000000000000000022 /* FeedbackServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000024 /* FeedbackServices.swift */; };
 		A10000000000000000000023 /* SystemDependencies.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000025 /* SystemDependencies.swift */; };
 		A10000000000000000000024 /* DeviceShakeNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000026 /* DeviceShakeNotifier.swift */; };
-		A10000000000000000000025 /* SharedBadges.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000027 /* SharedBadges.swift */; };
+		A10000000000000000000025 /* CounterBadges.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000027 /* CounterBadges.swift */; };
 		A10000000000000000000026 /* GameStore+Formatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000028 /* GameStore+Formatting.swift */; };
 		A10000000000000000000027 /* CardDetailViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000029 /* CardDetailViews.swift */; };
 		A10000000000000000000028 /* GameHistoryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002A /* GameHistoryViews.swift */; };
@@ -82,7 +82,7 @@
 		A20000000000000000000005 /* ScryfallService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScryfallService.swift; sourceTree = "<group>"; };
 		A20000000000000000000006 /* ArcaneTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArcaneTheme.swift; sourceTree = "<group>"; };
 		A20000000000000000000007 /* CommanderTimer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CommanderTimer.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		A20000000000000000000008 /* SharedComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedComponents.swift; sourceTree = "<group>"; };
+		A20000000000000000000008 /* LayoutComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutComponents.swift; sourceTree = "<group>"; };
 		A20000000000000000000009 /* BattlefieldViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattlefieldViews.swift; sourceTree = "<group>"; };
 		A2000000000000000000000A /* CardViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardViews.swift; sourceTree = "<group>"; };
 		A2000000000000000000000B /* CommandCenterViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandCenterViews.swift; sourceTree = "<group>"; };
@@ -119,7 +119,7 @@
 		A20000000000000000000024 /* FeedbackServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackServices.swift; sourceTree = "<group>"; };
 		A20000000000000000000025 /* SystemDependencies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemDependencies.swift; sourceTree = "<group>"; };
 		A20000000000000000000026 /* DeviceShakeNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceShakeNotifier.swift; sourceTree = "<group>"; };
-		A20000000000000000000027 /* SharedBadges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedBadges.swift; sourceTree = "<group>"; };
+		A20000000000000000000027 /* CounterBadges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CounterBadges.swift; sourceTree = "<group>"; };
 		A20000000000000000000028 /* GameStore+Formatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameStore+Formatting.swift"; sourceTree = "<group>"; };
 		A20000000000000000000029 /* CardDetailViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardDetailViews.swift; sourceTree = "<group>"; };
 		A2000000000000000000002A /* GameHistoryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameHistoryViews.swift; sourceTree = "<group>"; };
@@ -280,8 +280,8 @@
 		A4000000000000000000000F /* Shared */ = {
 			isa = PBXGroup;
 			children = (
-				A20000000000000000000008 /* SharedComponents.swift */,
-				A20000000000000000000027 /* SharedBadges.swift */,
+				A20000000000000000000008 /* LayoutComponents.swift */,
+				A20000000000000000000027 /* CounterBadges.swift */,
 				A2000000000000000000000A /* CardViews.swift */,
 				A20000000000000000000029 /* CardDetailViews.swift */,
 			);
@@ -457,8 +457,8 @@
 				A10000000000000000000004 /* ContentView.swift in Sources */,
 				A10000000000000000000005 /* ScryfallService.swift in Sources */,
 				A10000000000000000000006 /* ArcaneTheme.swift in Sources */,
-				A10000000000000000000007 /* SharedComponents.swift in Sources */,
-				A10000000000000000000025 /* SharedBadges.swift in Sources */,
+				A10000000000000000000007 /* LayoutComponents.swift in Sources */,
+				A10000000000000000000025 /* CounterBadges.swift in Sources */,
 				A10000000000000000000009 /* BattlefieldViews.swift in Sources */,
 				A1000000000000000000001A /* BattlefieldTileViews.swift in Sources */,
 				A10000000000000000000029 /* BattlefieldTileBackgroundView.swift in Sources */,

@@ -35,9 +35,9 @@ Concrete items to close every gap identified in the engineering scorecard.
 
 ## Code Organization (9 → 10)
 
-- [ ] Rename `SharedComponents.swift` to a feature-specific name or split into focused files (e.g., `LifeCounterComponents.swift`, `LayoutHelpers.swift`)
-- [ ] Rename `SharedBadges.swift` to reflect what the badges represent (e.g., `PlayerBadges.swift`, `StatusBadges.swift`)
-- [ ] Add a lint rule in `check-static-rules.sh` that flags any new file named `Shared*` or `Common*` or `Helpers*`
+- [x] Rename `SharedComponents.swift` → `LayoutComponents.swift`
+- [x] Rename `SharedBadges.swift` → `CounterBadges.swift`
+- [x] Add a lint rule in `check-static-rules.sh` that flags any new file named `Shared*` or `Common*` or `Helpers*`
 
 ---
 

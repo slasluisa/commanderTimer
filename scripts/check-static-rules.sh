@@ -43,4 +43,19 @@ else
   echo "No oversized non-view source files detected over 550 lines."
 fi
 
+echo
+echo "Checking for generic catch-all file names (Shared*, Common*, Helpers*)"
+generic_name_matches="$(
+  find "$repo_root/CommanderTimer" -name 'Shared*.swift' -o -name 'Common*.swift' -o -name 'Helpers*.swift' 2>/dev/null || true
+)"
+
+if [[ -n "$generic_name_matches" ]]; then
+  echo "$generic_name_matches"
+  echo
+  echo "Avoid generic file names like Shared*, Common*, Helpers*. Use feature-specific names instead." >&2
+  exit_code=1
+else
+  echo "No generic catch-all file names found."
+fi
+
 exit "$exit_code"
