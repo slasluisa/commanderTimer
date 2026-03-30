@@ -333,6 +333,77 @@ final class GameStoreTests: XCTestCase {
     }
 
     @MainActor
+    func testValidateStateSnapshotReportsMissingActivePlayer() throws {
+        var reportedIssues: [String] = []
+        let store = try makeStore(
+            invariantFailureHandler: { reportedIssues.append($0) }
+        )
+
+        store.state.activePlayerID = UUID()
+
+        store.validateStateSnapshot(context: "test validation")
+
+        XCTAssertEqual(reportedIssues, ["Active player is missing from player list after test validation."])
+    }
+
+    @MainActor
+    func testValidateStateSnapshotReportsMissingChessClockActivePlayer() throws {
+        var reportedIssues: [String] = []
+        let store = try makeStore(
+            invariantFailureHandler: { reportedIssues.append($0) }
+        )
+
+        store.state.chessClock.activePlayerID = UUID()
+
+        store.validateStateSnapshot(context: "clock validation")
+
+        XCTAssertEqual(reportedIssues, ["Chess clock active player is missing from player list after clock validation."])
+    }
+
+    @MainActor
+    func testValidateStateSnapshotReportsNoPlayersOnInitialLoad() throws {
+        var reportedIssues: [String] = []
+        var invalidState = AppState.fresh { $0.first?.id }
+        invalidState.players = []
+        invalidState.activePlayerID = nil
+        invalidState.turnMetrics = []
+        invalidState.chessClock.banks = []
+        let loadResult = PersistenceLoadResult(
+            state: invalidState,
+            history: [],
+            recoveryMessages: []
+        )
+
+        _ = try makeStore(
+            loadResult: loadResult,
+            invariantFailureHandler: { reportedIssues.append($0) }
+        )
+
+        XCTAssertEqual(
+            reportedIssues,
+            [
+                "State has no players after initial load.",
+                "Chess clock active player is missing from player list after initial load.",
+            ]
+        )
+    }
+
+    @MainActor
+    func testValidateStateSnapshotDoesNotEscalateMissingMetricsOrBanks() throws {
+        var reportedIssues: [String] = []
+        let store = try makeStore(
+            invariantFailureHandler: { reportedIssues.append($0) }
+        )
+
+        store.state.turnMetrics.removeAll()
+        store.state.chessClock.banks.removeAll()
+
+        store.validateStateSnapshot(context: "missing ancillary state")
+
+        XCTAssertTrue(reportedIssues.isEmpty)
+    }
+
+    @MainActor
     func testRollDiceUsesInjectedRandomizerValues() throws {
         let store = try makeStore(randomizer: PredictableRandomizer(value: 7))
 
@@ -418,15 +489,16 @@ final class GameStoreTests: XCTestCase {
 
     @MainActor
     private func makeStore(
-        dateProvider: any DateProviding = FixedDateProvider(value: Date(timeIntervalSinceReferenceDate: 0)),
-        randomizer: any Randomizing = PredictableRandomizer(value: 1)
-    ) throws -> GameStore {
-        let persistence = try makePersistence()
-        let loadResult = PersistenceLoadResult(
+        loadResult: PersistenceLoadResult = PersistenceLoadResult(
             state: AppState.fresh { $0.first?.id },
             history: [],
             recoveryMessages: []
-        )
+        ),
+        dateProvider: any DateProviding = FixedDateProvider(value: Date(timeIntervalSinceReferenceDate: 0)),
+        randomizer: any Randomizing = PredictableRandomizer(value: 1),
+        invariantFailureHandler: @escaping (String) -> Void = { _ in }
+    ) throws -> GameStore {
+        let persistence = try makePersistence()
         return GameStore(
             persistence: persistence,
             loadResult: loadResult,
@@ -434,7 +506,8 @@ final class GameStoreTests: XCTestCase {
             soundPlayer: SilentSoundPlayer(),
             haptics: NoopHapticsProvider(),
             dateProvider: dateProvider,
-            randomizer: randomizer
+            randomizer: randomizer,
+            invariantFailureHandler: invariantFailureHandler
         )
     }
 
