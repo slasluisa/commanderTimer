@@ -37,8 +37,9 @@ struct AppSettings: Codable {
     var defaultPlayerCount: Int
     var defaultChessMinutes: Double
     var prefersReducedAnimations: Bool
+    var soundEnabled: Bool
 
-    static let defaultSettings = AppSettings(startingLife: 40, defaultPlayerCount: 4, defaultChessMinutes: 20, prefersReducedAnimations: false)
+    static let defaultSettings = AppSettings(startingLife: 40, defaultPlayerCount: 4, defaultChessMinutes: 20, prefersReducedAnimations: false, soundEnabled: true)
 }
 
 struct StopwatchState: Codable {

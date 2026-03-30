@@ -24,6 +24,7 @@ final class GameStore: ObservableObject {
         } else {
             state = AppState.fresh()
         }
+        SoundManager.shared.isEnabled = state.settings.soundEnabled
 
         Timer.publish(every: 1, on: .main, in: .common)
             .autoconnect()
@@ -74,12 +75,14 @@ final class GameStore: ObservableObject {
         state.chessClock.activePlayerID = state.activePlayerID
         state.chessClock.runningSince = now
         Haptics.success()
+        SoundManager.shared.play("chime")
     }
 
     func resetGame() {
         let settings = state.settings
         state = AppState.fresh(settings: settings)
         Haptics.heavy()
+        SoundManager.shared.play("thud")
         runRoulette()
     }
 
@@ -122,11 +125,13 @@ final class GameStore: ObservableObject {
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
                 self?.rouletteHighlightID = pid
                 Haptics.tick()
+                SoundManager.shared.play("tick")
                 if isLast {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
                         self?.state.activePlayerID = winnerID
                         self?.rouletteFinished = true
                         Haptics.success()
+                        SoundManager.shared.play("chime")
                         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
                             self?.rouletteHighlightID = nil
                             self?.rouletteFinished = false
@@ -171,8 +176,10 @@ final class GameStore: ObservableObject {
         }
         if abs(delta) >= 10 {
             Haptics.medium()
+            SoundManager.shared.play("thud")
         } else {
             Haptics.light()
+            SoundManager.shared.play("tap")
         }
     }
 
@@ -181,6 +188,7 @@ final class GameStore: ObservableObject {
             player.life = value
         }
         Haptics.medium()
+        SoundManager.shared.play("thud")
     }
 
     func renamePlayer(_ playerID: UUID, to name: String) {
@@ -196,6 +204,7 @@ final class GameStore: ObservableObject {
         }
         if let player = state.players.first(where: { $0.id == playerID }), player.isEliminated {
             Haptics.error()
+            SoundManager.shared.play("alert")
         } else {
             Haptics.medium()
         }
@@ -303,6 +312,11 @@ final class GameStore: ObservableObject {
         }
     }
 
+    func setSoundEnabled(_ enabled: Bool) {
+        state.settings.soundEnabled = enabled
+        SoundManager.shared.isEnabled = enabled
+    }
+
     func setChessMinutes(_ minutes: Double) {
         let clamped = min(90, max(1, minutes))
         state.settings.defaultChessMinutes = clamped
@@ -326,6 +340,7 @@ final class GameStore: ObservableObject {
         state.chessClock.activePlayerID = next
         state.chessClock.runningSince = state.chessClock.isEnabled && state.chessClock.isRunning ? now : nil
         Haptics.medium()
+        SoundManager.shared.play("tap")
     }
 
     func highRoll() {
@@ -337,17 +352,20 @@ final class GameStore: ObservableObject {
         let description = rolls.map { "\($0.0) \($0.1)" }.joined(separator: " • ")
         addToolHistory("High roll: \(description). Winner: \(winner.0)")
         Haptics.medium()
+        SoundManager.shared.play("roll")
     }
 
     func rollDice(sides: Int, quantity: Int) {
         let values = (0..<quantity).map { _ in Int.random(in: 1...sides) }
         addToolHistory("Rolled \(quantity)d\(sides): \(values.map(String.init).joined(separator: ", "))")
         Haptics.medium()
+        SoundManager.shared.play("roll")
     }
 
     func flipCoin() {
         addToolHistory("Coin flip: \(Bool.random() ? "Heads" : "Tails")")
         Haptics.medium()
+        SoundManager.shared.play("tap")
     }
 
     func updateModeDeck(_ kind: ModeKind, cards: [ModeCard]) {
@@ -409,6 +427,7 @@ final class GameStore: ObservableObject {
             } else if remaining <= 10 && Int(remaining) != Int(remaining + 1) {
                 // Tick warning every second in last 10 seconds
                 Haptics.warning()
+                SoundManager.shared.play("warning")
             }
         }
     }

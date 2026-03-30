@@ -533,6 +533,15 @@ private struct SettingsView: View {
                     }
                 }
 
+                SectionCard(title: "Sound", subtitle: "Toggle sound effects on or off") {
+                    Toggle("Sound effects", isOn: Binding(
+                        get: { store.state.settings.soundEnabled },
+                        set: { store.setSoundEnabled($0) }
+                    ))
+                    .tint(Arcane.violet)
+                    .foregroundStyle(Arcane.cream)
+                }
+
                 SectionCard(title: "Actions", subtitle: "Apply configuration or start fresh") {
                     HStack(spacing: 12) {
                         Button("Apply Defaults") {

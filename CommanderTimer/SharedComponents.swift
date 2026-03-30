@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 import UIKit
 
@@ -31,6 +32,92 @@ enum Haptics {
 
     static func error() {
         UINotificationFeedbackGenerator().notificationOccurred(.error)
+    }
+}
+
+// MARK: - Sound Manager
+
+@MainActor
+final class SoundManager {
+    static let shared = SoundManager()
+    var isEnabled = true
+
+    private let engine = AVAudioEngine()
+    private let playerNode = AVAudioPlayerNode()
+    private let rate: Double = 44100
+    private var buffers: [String: AVAudioPCMBuffer] = [:]
+
+    private init() {
+        let fmt = AVAudioFormat(standardFormatWithSampleRate: rate, channels: 1)!
+        engine.attach(playerNode)
+        engine.connect(playerNode, to: engine.mainMixerNode, format: fmt)
+        engine.mainMixerNode.outputVolume = 0.5
+        try? AVAudioSession.sharedInstance().setCategory(.ambient, options: .mixWithOthers)
+        try? engine.start()
+        playerNode.play()
+
+        buffers["tick"]    = tone(freq: 2400, dur: 0.012, vol: 0.15, fmt: fmt)
+        buffers["tap"]     = tone(freq: 800,  dur: 0.04,  vol: 0.12, fmt: fmt)
+        buffers["thud"]    = tone(freq: 250,  dur: 0.10,  vol: 0.18, fmt: fmt)
+        buffers["chime"]   = chime(fmt: fmt)
+        buffers["alert"]   = tone(freq: 350,  dur: 0.15,  vol: 0.20, fmt: fmt)
+        buffers["roll"]    = rattle(fmt: fmt)
+        buffers["warning"] = tone(freq: 1000, dur: 0.06,  vol: 0.18, fmt: fmt)
+    }
+
+    func play(_ name: String) {
+        guard isEnabled, let buffer = buffers[name] else { return }
+        if !engine.isRunning {
+            try? engine.start()
+            playerNode.play()
+        }
+        playerNode.scheduleBuffer(buffer)
+    }
+
+    private func tone(freq: Double, dur: Double, vol: Float, fmt: AVAudioFormat) -> AVAudioPCMBuffer {
+        let n = AVAudioFrameCount(rate * dur)
+        let buf = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: n)!
+        buf.frameLength = n
+        let s = buf.floatChannelData![0]
+        for i in 0..<Int(n) {
+            let t = Double(i) / rate
+            let env = Float(min(1, min(t / 0.002, (dur - t) / 0.002)))
+            s[i] = sin(Float(2 * .pi * freq * t)) * vol * env
+        }
+        return buf
+    }
+
+    private func chime(fmt: AVAudioFormat) -> AVAudioPCMBuffer {
+        let dur = 0.24
+        let n = AVAudioFrameCount(rate * dur)
+        let buf = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: n)!
+        buf.frameLength = n
+        let s = buf.floatChannelData![0]
+        let mid = Int(n) / 2
+        for i in 0..<Int(n) {
+            let t = Double(i) / rate
+            let freq: Double = i < mid ? 880 : 1100
+            let localT = i < mid ? t : t - Double(mid) / rate
+            let half = dur / 2
+            let env = Float(min(1, min(localT / 0.003, (half - localT) / 0.01)))
+            s[i] = sin(Float(2 * .pi * freq * t)) * 0.15 * env
+        }
+        return buf
+    }
+
+    private func rattle(fmt: AVAudioFormat) -> AVAudioPCMBuffer {
+        let dur = 0.08
+        let n = AVAudioFrameCount(rate * dur)
+        let buf = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: n)!
+        buf.frameLength = n
+        let s = buf.floatChannelData![0]
+        for i in 0..<Int(n) {
+            let t = Double(i) / rate
+            let env = Float(min(1, min(t / 0.002, (dur - t) / 0.002)))
+            let freq = 600 + 800 * sin(t * 40)
+            s[i] = sin(Float(2 * .pi * freq * t)) * 0.12 * env
+        }
+        return buf
     }
 }
 
