@@ -151,6 +151,7 @@ struct BattlefieldBoard: View {
 struct BattlefieldTile: View {
     @EnvironmentObject private var store: GameStore
     @State private var activePulse = false
+    @State private var clockPulse = false
     @State private var lifeFlash = false
     @State private var previousLife: Int? = nil
     @State private var lifeDelta: Int = 0
@@ -186,6 +187,14 @@ struct BattlefieldTile: View {
 
     private var isRouletteRunning: Bool {
         store.rouletteHighlightID != nil
+    }
+
+    private var isClockLow: Bool {
+        store.state.chessClock.isEnabled && store.remainingClock(for: player.id) > 0 && store.remainingClock(for: player.id) <= 60
+    }
+
+    private var isClockCritical: Bool {
+        store.state.chessClock.isEnabled && store.remainingClock(for: player.id) > 0 && store.remainingClock(for: player.id) <= 15
     }
 
     var body: some View {
@@ -244,6 +253,17 @@ struct BattlefieldTile: View {
                                 ? Arcane.etherBlue.opacity(0.08)
                                 : Arcane.bloodRose.opacity(0.1)
                         )
+                        .allowsHitTesting(false)
+                }
+
+                // Clock warning overlay
+                if isClockCritical {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(Arcane.bloodRose.opacity(clockPulse ? 0.12 : 0.04))
+                        .allowsHitTesting(false)
+                } else if isClockLow {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(Arcane.relicGold.opacity(0.06))
                         .allowsHitTesting(false)
                 }
 
@@ -314,10 +334,14 @@ struct BattlefieldTile: View {
                             ? Arcane.relicGold.opacity(0.9)
                             : isRouletteHighlighted
                                 ? Arcane.violet.opacity(0.7)
-                                : isActive && !isRouletteRunning
-                                    ? Arcane.violet.opacity(activePulse ? 0.8 : 0.4)
-                                    : Arcane.relicGold.opacity(0.08),
-                        lineWidth: isRouletteWinner ? 3 : isRouletteHighlighted ? 2.5 : isActive && !isRouletteRunning ? 2.5 : 0.5
+                                : isClockCritical
+                                    ? Arcane.bloodRose.opacity(clockPulse ? 0.9 : 0.4)
+                                    : isClockLow
+                                        ? Arcane.relicGold.opacity(0.5)
+                                        : isActive && !isRouletteRunning
+                                            ? Arcane.violet.opacity(activePulse ? 0.8 : 0.4)
+                                            : Arcane.relicGold.opacity(0.08),
+                        lineWidth: isRouletteWinner ? 3 : isRouletteHighlighted ? 2.5 : isClockCritical ? 2.5 : isClockLow ? 2 : isActive && !isRouletteRunning ? 2.5 : 0.5
                     )
             )
             .shadow(
@@ -364,6 +388,17 @@ struct BattlefieldTile: View {
                 if isActive {
                     withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
                         activePulse = true
+                    }
+                }
+            }
+            .onChange(of: isClockCritical) { _, critical in
+                if critical {
+                    withAnimation(.easeInOut(duration: 0.5).repeatForever(autoreverses: true)) {
+                        clockPulse = true
+                    }
+                } else {
+                    withAnimation(.easeOut(duration: 0.3)) {
+                        clockPulse = false
                     }
                 }
             }
