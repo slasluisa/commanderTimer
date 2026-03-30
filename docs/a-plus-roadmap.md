@@ -37,7 +37,7 @@ Use this file as the working source of truth for raising the repo to an A+ acros
 
 - [ ] Raise whole-app line coverage from the current baseline to at least 60%.
 - [ ] Raise core-logic line coverage from the current baseline to at least 85%.
-- [ ] Add focused unit tests for every store collaborator: `TurnEngine`, `ClockController`, `PlayerStore`, `ModeStore`, and `PersistenceCoordinator`.
+- [x] Add focused unit tests for every store collaborator: `TurnEngine`, `ClockController`, `PlayerStore`, `ModeStore`, and `PersistenceCoordinator`.
 - [ ] Add regression tests for edge cases around eliminated active players, malformed Scryfall responses, clock expiration, player-count changes mid-game, interrupted sessions, and persistence relaunch behavior.
 - [x] Add explicit invariant tests around `validateStateSnapshot` and any future invariant helpers.
 - [ ] Add tests for offline mode, retry/backoff behavior, cancellation, and degraded networking responses.

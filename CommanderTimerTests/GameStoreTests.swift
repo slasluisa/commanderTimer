@@ -333,6 +333,23 @@ final class GameStoreTests: XCTestCase {
     }
 
     @MainActor
+    func testTurnEngineStartGameStartsTurnAndClocks() throws {
+        let seededDate = Date(timeIntervalSinceReferenceDate: 4_321)
+        let store = try makeStore(dateProvider: FixedDateProvider(value: seededDate))
+        let activePlayerID = store.state.players[1].id
+        store.state.activePlayerID = activePlayerID
+
+        store.turnEngine.startGame()
+
+        XCTAssertTrue(store.state.isGameStarted)
+        XCTAssertEqual(store.state.turnStartedAt, seededDate)
+        XCTAssertEqual(store.state.gameClock.runningSince, seededDate)
+        XCTAssertTrue(store.state.chessClock.isRunning)
+        XCTAssertEqual(store.state.chessClock.activePlayerID, activePlayerID)
+        XCTAssertEqual(store.state.chessClock.runningSince, seededDate)
+    }
+
+    @MainActor
     func testValidateStateSnapshotReportsMissingActivePlayer() throws {
         var reportedIssues: [String] = []
         let store = try makeStore(
@@ -401,6 +418,87 @@ final class GameStoreTests: XCTestCase {
         store.validateStateSnapshot(context: "missing ancillary state")
 
         XCTAssertTrue(reportedIssues.isEmpty)
+    }
+
+    @MainActor
+    func testPlayerStoreSetPlayerCountReseatsPlayersAndReassignsRemovedActivePlayer() throws {
+        let seededDate = Date(timeIntervalSinceReferenceDate: 2_222)
+        let store = try makeStore(dateProvider: FixedDateProvider(value: seededDate))
+        let removedActivePlayerID = store.state.players[3].id
+        store.state.activePlayerID = removedActivePlayerID
+        store.state.turnStartedAt = seededDate.addingTimeInterval(-40)
+        store.state.chessClock.activePlayerID = removedActivePlayerID
+        store.state.chessClock.runningSince = seededDate.addingTimeInterval(-10)
+
+        store.playerStore.setPlayerCount(2)
+
+        XCTAssertEqual(store.state.players.count, 2)
+        XCTAssertEqual(store.state.players.map(\.seat), [1, 2])
+        XCTAssertEqual(store.state.players.map(\.name), ["Player 1", "Player 2"])
+        XCTAssertEqual(store.state.activePlayerID, store.state.players.first?.id)
+        XCTAssertEqual(store.state.turnStartedAt, seededDate)
+        XCTAssertEqual(store.state.chessClock.activePlayerID, store.state.players.first?.id)
+        XCTAssertEqual(store.state.chessClock.runningSince, seededDate)
+        XCTAssertEqual(Set(store.state.turnMetrics.map(\.playerID)), Set(store.state.players.map(\.id)))
+        XCTAssertEqual(Set(store.state.chessClock.banks.map(\.playerID)), Set(store.state.players.map(\.id)))
+    }
+
+    @MainActor
+    func testClockControllerHandleTickTimesOutActivePlayer() throws {
+        let seededDate = Date(timeIntervalSinceReferenceDate: 3_000)
+        let store = try makeStore(dateProvider: FixedDateProvider(value: seededDate))
+        let activePlayerID = store.state.players[0].id
+        store.state.activePlayerID = activePlayerID
+        store.state.chessClock.isEnabled = true
+        store.state.chessClock.isRunning = true
+        store.state.chessClock.activePlayerID = activePlayerID
+        store.clockController.setBank(for: activePlayerID, seconds: 3)
+        store.state.chessClock.runningSince = seededDate.addingTimeInterval(-5)
+
+        store.clockController.handleTick(seededDate)
+
+        XCTAssertEqual(store.remainingClock(for: activePlayerID), 0)
+        XCTAssertTrue(store.state.players[0].isEliminated)
+        XCTAssertEqual(store.state.toolHistory.first?.message, "\(store.state.players[0].name) timed out.")
+    }
+
+    @MainActor
+    func testModeStoreHighRollSkipsEliminatedPlayers() throws {
+        let store = try makeStore(randomizer: PredictableRandomizer(value: 17))
+        store.state.players[0].isEliminated = true
+
+        store.modeStore.highRoll()
+
+        let message = try XCTUnwrap(store.state.toolHistory.first?.message)
+        XCTAssertFalse(message.contains(store.state.players[0].name))
+        XCTAssertTrue(message.contains("Winner: \(store.state.players[1].name)"))
+    }
+
+    @MainActor
+    func testPersistenceCoordinatorPersistImmediatelyAppendsRecoveryMessageOnSaveFailure() throws {
+        let persistence = try makeBlockingPersistence()
+        let store = GameStore(
+            persistence: persistence,
+            loadResult: PersistenceLoadResult(
+                state: AppState.fresh { $0.first?.id },
+                history: [],
+                recoveryMessages: []
+            ),
+            startTicker: false,
+            soundPlayer: SilentSoundPlayer(),
+            haptics: NoopHapticsProvider(),
+            dateProvider: FixedDateProvider(value: Date(timeIntervalSinceReferenceDate: 0)),
+            randomizer: PredictableRandomizer(value: 1),
+            invariantFailureHandler: { _ in }
+        )
+
+        store.persistenceCoordinator.persistImmediately(reason: "test_failure")
+
+        XCTAssertNotNil(persistence.lastSaveErrorMessage)
+        XCTAssertEqual(
+            store.persistenceRecoveryMessages,
+            ["Could not save the latest game changes. Recent progress may be lost if the app closes."]
+        )
     }
 
     @MainActor
@@ -509,6 +607,19 @@ final class GameStoreTests: XCTestCase {
             randomizer: randomizer,
             invariantFailureHandler: invariantFailureHandler
         )
+    }
+
+    @MainActor
+    private func makeBlockingPersistence() throws -> AppPersistence {
+        let fileManager = FileManager.default
+        let tempDirectory = fileManager.temporaryDirectory
+            .appendingPathComponent("CommanderTimerBlockingPersistence-\(UUID().uuidString)", isDirectory: true)
+        let blockingFile = tempDirectory.appendingPathComponent("blocked")
+        try fileManager.createDirectory(at: tempDirectory, withIntermediateDirectories: true)
+        try Data("blocked".utf8).write(to: blockingFile)
+        temporaryDirectories.append(tempDirectory)
+
+        return AppPersistence(baseDirectoryURL: blockingFile)
     }
 
     @MainActor
