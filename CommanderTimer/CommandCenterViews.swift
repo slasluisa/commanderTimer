@@ -9,6 +9,7 @@ enum CommandCenterTab: Hashable {
     case tools
     case cards
     case modes
+    case history
     case settings
 
     var label: String {
@@ -18,6 +19,7 @@ enum CommandCenterTab: Hashable {
         case .tools: return "Tools"
         case .cards: return "Cards"
         case .modes: return "Modes"
+        case .history: return "History"
         case .settings: return "Settings"
         }
     }
@@ -29,11 +31,12 @@ enum CommandCenterTab: Hashable {
         case .tools: return "dice.fill"
         case .cards: return "magnifyingglass"
         case .modes: return "sparkles.rectangle.stack"
+        case .history: return "clock.arrow.circlepath"
         case .settings: return "slider.horizontal.3"
         }
     }
 
-    static let allTabs: [CommandCenterTab] = [.game, .log, .tools, .cards, .modes, .settings]
+    static let allTabs: [CommandCenterTab] = [.game, .log, .tools, .cards, .modes, .history, .settings]
 }
 
 // MARK: - CommandCenterSheet
@@ -114,6 +117,8 @@ struct CommandCenterSheet: View {
                         CardSearchView()
                     case .modes:
                         ModesView()
+                    case .history:
+                        GameHistoryView()
                     case .settings:
                         SettingsView()
                     }
@@ -356,6 +361,75 @@ private struct GameLogView: View {
                                     Spacer()
                                 }
                                 .padding(.vertical, 4)
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(16)
+        }
+        .background(Arcane.voidToObsidian.ignoresSafeArea())
+    }
+}
+
+// MARK: - GameHistoryView
+
+private struct GameHistoryView: View {
+    @EnvironmentObject private var store: GameStore
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                if store.gameHistory.isEmpty {
+                    SectionCard(title: "Past Games", subtitle: "Completed games will appear here") {
+                        Text("No games recorded yet. Finish a game to see it here.")
+                            .font(.palatino(14, italic: true))
+                            .foregroundStyle(Arcane.faded)
+                    }
+                } else {
+                    ForEach(store.gameHistory) { game in
+                        SectionCard(
+                            title: game.winnerName.map { "\($0) wins!" } ?? "Game",
+                            subtitle: game.date.formatted(date: .abbreviated, time: .shortened)
+                        ) {
+                            VStack(alignment: .leading, spacing: 10) {
+                                HStack(spacing: 10) {
+                                    MetricPill(title: "Duration", value: store.formattedDuration(game.duration))
+                                    MetricPill(title: "Turns", value: "\(game.turnCount)")
+                                    MetricPill(title: "Players", value: "\(game.players.count)")
+                                }
+
+                                ForEach(Array(game.players.enumerated()), id: \.offset) { _, player in
+                                    HStack(spacing: 8) {
+                                        if !player.wasEliminated && game.winnerName == player.name {
+                                            Image(systemName: "crown.fill")
+                                                .font(.caption2)
+                                                .foregroundStyle(Arcane.relicGold)
+                                        } else if player.wasEliminated {
+                                            Image(systemName: "xmark.circle.fill")
+                                                .font(.caption2)
+                                                .foregroundStyle(Arcane.bloodRose.opacity(0.6))
+                                        } else {
+                                            Image(systemName: "circle.fill")
+                                                .font(.caption2)
+                                                .foregroundStyle(Arcane.mist.opacity(0.3))
+                                        }
+                                        Text(player.name)
+                                            .font(.georgia(13))
+                                            .foregroundStyle(Arcane.cream)
+                                        if !player.commanderName.isEmpty {
+                                            Text("(\(player.commanderName))")
+                                                .font(.system(size: 11))
+                                                .foregroundStyle(Arcane.faded)
+                                        }
+                                        Spacer()
+                                        Text("\(player.finalLife)")
+                                            .font(.georgia(14, bold: true))
+                                            .monospacedDigit()
+                                            .foregroundStyle(player.finalLife <= 0 ? Arcane.bloodRose : Arcane.lavender)
+                                    }
+                                    .padding(.vertical, 2)
+                                }
                             }
                         }
                     }

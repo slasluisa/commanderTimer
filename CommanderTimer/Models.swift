@@ -1,5 +1,34 @@
 import Foundation
 
+// MARK: - Game History
+
+struct CompletedGame: Codable, Identifiable {
+    let id: UUID
+    let date: Date
+    let duration: TimeInterval
+    let turnCount: Int
+    let players: [CompletedPlayer]
+    let winnerName: String?
+
+    init(date: Date = .now, duration: TimeInterval, turnCount: Int, players: [CompletedPlayer], winnerName: String?) {
+        self.id = UUID()
+        self.date = date
+        self.duration = duration
+        self.turnCount = turnCount
+        self.players = players
+        self.winnerName = winnerName
+    }
+}
+
+struct CompletedPlayer: Codable {
+    let name: String
+    let finalLife: Int
+    let wasEliminated: Bool
+    let commanderName: String
+    let turnsTaken: Int
+    let poisonCounters: Int
+}
+
 enum DayNightState: String, Codable {
     case none
     case day

@@ -19,8 +19,11 @@ final class GameStore: ObservableObject {
         let playerID: UUID
         let player: PlayerState
     }
+    @Published var gameHistory: [CompletedGame] = []
+
     private var lastSnapshot: UndoSnapshot?
     private let storageKey = "CommanderTimer.appState"
+    private let historyKey = "CommanderTimer.gameHistory"
     private var cancellables = Set<AnyCancellable>()
 
     init() {
@@ -29,6 +32,10 @@ final class GameStore: ObservableObject {
             state = decoded
         } else {
             state = AppState.fresh()
+        }
+        if let historyData = UserDefaults.standard.data(forKey: historyKey),
+           let decoded = try? JSONDecoder().decode([CompletedGame].self, from: historyData) {
+            gameHistory = decoded
         }
         SoundManager.shared.isEnabled = state.settings.soundEnabled
         Self.applyOrientationLock(state.settings.orientationLock)
@@ -87,6 +94,9 @@ final class GameStore: ObservableObject {
     }
 
     func resetGame() {
+        if state.isGameStarted {
+            archiveCurrentGame()
+        }
         let settings = state.settings
         state = AppState.fresh(settings: settings)
         lastSnapshot = nil
@@ -94,6 +104,42 @@ final class GameStore: ObservableObject {
         Haptics.heavy()
         SoundManager.shared.play("thud")
         runRoulette()
+    }
+
+    private func archiveCurrentGame() {
+        let duration = gameElapsed()
+        guard duration > 10 else { return } // Don't save trivially short games
+
+        let alivePlayers = state.players.filter { !$0.isEliminated }
+        let winnerName = alivePlayers.count == 1 ? alivePlayers.first?.name : nil
+
+        let completedPlayers = state.players.map { player in
+            CompletedPlayer(
+                name: player.name,
+                finalLife: player.life,
+                wasEliminated: player.isEliminated,
+                commanderName: player.primaryCommanderName,
+                turnsTaken: state.turnMetrics.first(where: { $0.playerID == player.id })?.turnsTaken ?? 0,
+                poisonCounters: player.counters.first(where: { $0.name == "Poison" })?.value ?? 0
+            )
+        }
+
+        let game = CompletedGame(
+            duration: duration,
+            turnCount: state.turnNumber,
+            players: completedPlayers,
+            winnerName: winnerName
+        )
+
+        gameHistory.insert(game, at: 0)
+        gameHistory = Array(gameHistory.prefix(50))
+        persistHistory()
+    }
+
+    private func persistHistory() {
+        if let encoded = try? JSONEncoder().encode(gameHistory) {
+            UserDefaults.standard.set(encoded, forKey: historyKey)
+        }
     }
 
     func runRoulette() {
