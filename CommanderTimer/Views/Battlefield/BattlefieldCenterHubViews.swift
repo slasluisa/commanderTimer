@@ -10,23 +10,7 @@ struct CenterHub: View {
     let onOpenMenu: () -> Void
     let onNewGame: () -> Void
 
-    private var turnActionTitle: String {
-        store.state.isGameStarted ? UXCopy.passTurn : UXCopy.startGame
-    }
-
-    private var turnActionIcon: String {
-        store.state.isGameStarted ? "arrow.right.circle.fill" : "play.circle.fill"
-    }
-
-    private var clockActionTitle: String {
-        UXCopy.clockAction(isRunning: store.state.chessClock.isRunning)
-    }
-
-    private var clockActionIcon: String {
-        store.state.chessClock.isRunning ? "pause.circle.fill" : "play.circle.fill"
-    }
-
-    private var reduceMotion: Bool {
+private var reduceMotion: Bool {
         accessibilityReduceMotion || store.state.settings.prefersReducedAnimations
     }
 
@@ -82,47 +66,6 @@ struct CenterHub: View {
                 didLongPress = true
                 onNewGame()
             }
-
-            VStack(spacing: 8) {
-                HubQuickActionButton(
-                    title: turnActionTitle,
-                    systemImage: turnActionIcon,
-                    accessibilityIdentifier: "center-hub-turn-button",
-                    accessibilityHint: store.state.isGameStarted ? "Ends the current turn and moves to the next player." : "Starts the match."
-                ) {
-                    if store.state.isGameStarted {
-                        store.advanceTurn()
-                    } else {
-                        store.startGame()
-                    }
-                }
-
-                HStack(spacing: 8) {
-                    HubQuickActionButton(
-                        title: "Menu",
-                        systemImage: "slider.horizontal.3",
-                        accessibilityIdentifier: "center-hub-menu-button",
-                        accessibilityHint: "Opens the command center menu.",
-                        action: onOpenMenu
-                    )
-
-                    HubQuickActionButton(
-                        title: clockActionTitle,
-                        systemImage: clockActionIcon,
-                        accessibilityIdentifier: "center-hub-clock-button",
-                        accessibilityHint: store.state.chessClock.isRunning ? "Stops the active chess clock." : "Restarts the active chess clock."
-                    ) {
-                        store.toggleChessClock()
-                    }
-                }
-            }
-            .padding(10)
-            .background(Arcane.obsidian.opacity(0.9), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .stroke(Arcane.relicGold.opacity(0.12), lineWidth: 1)
-            )
-            .shadow(color: Arcane.void.opacity(0.35), radius: 14, y: 8)
 
             if store.canUndo {
                 Button {
@@ -238,33 +181,3 @@ struct WelcomeTipRow: View {
     }
 }
 
-struct HubQuickActionButton: View {
-    let title: String
-    let systemImage: String
-    let accessibilityIdentifier: String
-    let accessibilityHint: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 6) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 12, weight: .bold))
-                Text(title)
-                    .font(.system(size: 12, weight: .bold))
-                    .lineLimit(1)
-            }
-            .foregroundStyle(Arcane.cream)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-            .frame(minHeight: 44)
-            .frame(maxWidth: .infinity)
-            .background(Arcane.dusk.opacity(0.9), in: Capsule())
-            .overlay(Capsule().stroke(Color.white.opacity(0.08), lineWidth: 1))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(title)
-        .accessibilityHint(accessibilityHint)
-        .accessibilityIdentifier(accessibilityIdentifier)
-    }
-}
