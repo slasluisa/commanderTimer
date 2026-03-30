@@ -312,23 +312,6 @@ private struct LifeAdjustButton: View {
     }
 }
 
-private struct SmallCounterBadge: View {
-    let counter: CounterValue
-
-    var body: some View {
-        HStack(spacing: 6) {
-            Text(counter.name)
-                .lineLimit(1)
-            Text("\(counter.value)")
-                .font(.caption.monospacedDigit().weight(.bold))
-        }
-        .font(.caption2.weight(.black))
-        .foregroundStyle(.black.opacity(0.72))
-        .padding(.horizontal, 10)
-        .padding(.vertical, 7)
-        .background(Color.white.opacity(0.52), in: Capsule())
-    }
-}
 
 private struct CenterHub: View {
     let activePlayerName: String
@@ -466,12 +449,12 @@ private struct GameCenterView: View {
                     Button("Pass Turn") {
                         store.advanceTurn()
                     }
-                    .buttonStyle(PrimaryActionButtonStyle())
+                    .buttonStyle(ArcaneButtonStyle())
 
                     Button(store.state.chessClock.isRunning ? "Pause Clock" : "Resume Clock") {
                         store.toggleChessClock()
                     }
-                    .buttonStyle(SecondaryActionButtonStyle())
+                    .buttonStyle(GhostButtonStyle())
                 }
             }
 
@@ -718,7 +701,7 @@ private struct ManualLifeSheet: View {
                                 .font(.title2.weight(.bold))
                                 .frame(maxWidth: .infinity, minHeight: 64)
                         }
-                        .buttonStyle(SecondaryActionButtonStyle())
+                        .buttonStyle(GhostButtonStyle())
                     }
                 }
 
@@ -779,17 +762,17 @@ private struct ToolsView: View {
                             Button("Roll Dice") {
                                 store.rollDice(sides: Int(dieSides), quantity: Int(quantity))
                             }
-                            .buttonStyle(PrimaryActionButtonStyle())
+                            .buttonStyle(ArcaneButtonStyle())
 
                             Button("High Roll") {
                                 store.highRoll()
                             }
-                            .buttonStyle(SecondaryActionButtonStyle())
+                            .buttonStyle(GhostButtonStyle())
 
                             Button("Coin Flip") {
                                 store.flipCoin()
                             }
-                            .buttonStyle(SecondaryActionButtonStyle())
+                            .buttonStyle(GhostButtonStyle())
                         }
                     }
                 }
@@ -804,12 +787,12 @@ private struct ToolsView: View {
                             Button(store.state.gameClock.runningSince == nil ? "Start Game Clock" : "Pause Game Clock") {
                                 store.toggleGameClock()
                             }
-                            .buttonStyle(SecondaryActionButtonStyle())
+                            .buttonStyle(GhostButtonStyle())
 
                             Button(store.state.chessClock.isRunning ? "Pause Chess Clock" : "Resume Chess Clock") {
                                 store.toggleChessClock()
                             }
-                            .buttonStyle(PrimaryActionButtonStyle())
+                            .buttonStyle(ArcaneButtonStyle())
                         }
                     }
                 }
@@ -1023,12 +1006,12 @@ private struct ModesView: View {
                                 Button(deck.cards.isEmpty && deck.currentCard == nil ? "Load Deck" : "Draw") {
                                     Task { await loadOrDraw(kind) }
                                 }
-                                .buttonStyle(PrimaryActionButtonStyle())
+                                .buttonStyle(ArcaneButtonStyle())
 
                                 Button("Reshuffle") {
                                     store.reshuffleMode(kind)
                                 }
-                                .buttonStyle(SecondaryActionButtonStyle())
+                                .buttonStyle(GhostButtonStyle())
                             }
 
                             Text("Deck \(deck.cards.count) • Discard \(deck.discard.count)")
@@ -1194,100 +1177,7 @@ private struct AsyncCardImage: View {
     }
 }
 
-private struct MetricPill: View {
-    let title: String
-    let value: String
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title.uppercased())
-                .font(.caption2.weight(.bold))
-                .foregroundStyle(.secondary)
-            Text(value)
-                .font(.headline.monospacedDigit())
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .background(Color.white.opacity(0.08), in: Capsule())
-    }
-}
 
-private struct SectionCard<Content: View>: View {
-    let title: String
-    let subtitle: String
-    @ViewBuilder let content: Content
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title)
-                    .font(.system(size: 24, weight: .black, design: .rounded))
-                Text(subtitle)
-                    .foregroundStyle(.secondary)
-            }
-            content
-        }
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-    }
-}
 
-private struct CircleActionButtonStyle: ButtonStyle {
-    let color: Color
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .foregroundStyle(.white)
-            .frame(width: 50, height: 50)
-            .background(color.opacity(configuration.isPressed ? 0.7 : 1), in: Circle())
-    }
-}
-
-private struct PrimaryActionButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.headline.weight(.bold))
-            .foregroundStyle(.black)
-            .padding(.horizontal, 18)
-            .padding(.vertical, 12)
-            .background(Color(hex: "#F3D39A").opacity(configuration.isPressed ? 0.65 : 1), in: Capsule())
-    }
-}
-
-private struct SecondaryActionButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.headline.weight(.semibold))
-            .foregroundStyle(.white)
-            .padding(.horizontal, 18)
-            .padding(.vertical, 12)
-            .background(Color.white.opacity(configuration.isPressed ? 0.08 : 0.14), in: Capsule())
-    }
-}
-
-private struct FlowLayout<Data, Content>: View where Data: RandomAccessCollection, Data.Element == (key: String, value: String), Content: View {
-    let items: Data
-    let itemContent: (String, String) -> Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            ForEach(Array(items.enumerated()), id: \.offset) { _, pair in
-                itemContent(pair.key, pair.value)
-            }
-        }
-    }
-}
-
-private extension GameStore {
-    func formattedDuration(_ interval: TimeInterval) -> String {
-        let totalSeconds = max(0, Int(interval))
-        let hours = totalSeconds / 3600
-        let minutes = (totalSeconds % 3600) / 60
-        let seconds = totalSeconds % 60
-        if hours > 0 {
-            return String(format: "%02d:%02d:%02d", hours, minutes, seconds)
-        }
-        return String(format: "%02d:%02d", minutes, seconds)
-    }
-}
