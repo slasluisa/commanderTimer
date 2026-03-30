@@ -213,7 +213,7 @@ final class GameStore: ObservableObject {
         }
     }
 
-    private static func defaultInvariantFailureHandler(_ message: String) {
+    nonisolated private static func defaultInvariantFailureHandler(_ message: String) {
         guard _isDebugAssertConfiguration() else { return }
         assertionFailure(message)
     }

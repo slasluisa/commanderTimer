@@ -24,7 +24,8 @@ final class CardSearchViewModel: ObservableObject {
     }
 
     deinit {
-        cancelOutstandingWork()
+        searchTask?.cancel()
+        printingTasks.values.forEach { $0.cancel() }
     }
 
     func submitSearch() {

@@ -13,7 +13,7 @@ final class ModesViewModel: ObservableObject {
     }
 
     deinit {
-        cancelOutstandingWork()
+        tasksByKind.values.forEach { $0.cancel() }
     }
 
     func isLoading(_ kind: ModeKind) -> Bool {
