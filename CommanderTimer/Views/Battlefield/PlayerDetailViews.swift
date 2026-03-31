@@ -116,21 +116,6 @@ struct PlayerDetailSheet: View {
         }
     }
 
-    @ViewBuilder
-    private func arcaneTextField(_ placeholder: String, text: Binding<String>) -> some View {
-        TextField(placeholder, text: text)
-            .font(.georgia(15))
-            .foregroundStyle(Arcane.cream)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-            .background(Arcane.dusk, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(Color.white.opacity(0.1), lineWidth: 1)
-            )
-            .accessibilityIdentifier(textFieldIdentifier(for: placeholder))
-    }
-
     private func binding(for counter: CounterValue) -> Binding<Int> {
         Binding {
             player?.counters.first(where: { $0.id == counter.id })?.value ?? counter.value
@@ -162,14 +147,12 @@ struct PlayerDetailSheet: View {
     @ViewBuilder
     private func profileSection(for player: PlayerState) -> some View {
         VStack(spacing: 12) {
-            arcaneTextField("Player name", text: $name)
-            arcaneTextField("Commander", text: $primaryCommander)
-            arcaneTextField("Partner commander", text: $partnerCommander)
-
+            PlayerDetailTextField("Player name", text: $name)
+            PlayerDetailTextField("Commander", text: $primaryCommander)
+            PlayerDetailTextField("Partner commander", text: $partnerCommander)
             commanderTaxButton(for: player)
-
-            arcaneTextField("Victory message", text: $victoryMessage)
-            arcaneTextField("Defeat message", text: $defeatMessage)
+            PlayerDetailTextField("Victory message", text: $victoryMessage)
+            PlayerDetailTextField("Defeat message", text: $defeatMessage)
         }
     }
 
@@ -234,9 +217,8 @@ struct PlayerDetailSheet: View {
                         onResetOrDelete: { store.removeCounter(for: playerID, counterID: counter.id) }
                     )
                 }
-
                 HStack(spacing: 10) {
-                    arcaneTextField("Custom counter", text: $customCounterName)
+                    PlayerDetailTextField("Custom counter", text: $customCounterName)
                     Button("Add") {
                         store.addCustomCounter(for: playerID, name: customCounterName)
                         customCounterName = ""
@@ -266,7 +248,10 @@ struct PlayerDetailSheet: View {
             .foregroundStyle(Arcane.cream)
             .padding(.horizontal, 14)
             .padding(.vertical, 12)
-            .background(Arcane.violet.opacity(0.2), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(
+                Arcane.violet.opacity(0.2),
+                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+            )
             .overlay(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .stroke(Arcane.violet.opacity(0.3), lineWidth: 1)
@@ -282,24 +267,5 @@ struct PlayerDetailSheet: View {
 
     private func deleteUnsavedSelectedImageIfNeeded() {
         ThemeImageStore.shared.deleteImage(assetID: unsavedSelectedImageAssetID())
-    }
-
-    private func textFieldIdentifier(for placeholder: String) -> String {
-        switch placeholder {
-        case "Player name":
-            return "player-name-field"
-        case "Commander":
-            return "player-commander-field"
-        case "Partner commander":
-            return "player-partner-field"
-        case "Victory message":
-            return "player-victory-field"
-        case "Defeat message":
-            return "player-defeat-field"
-        case "Custom counter":
-            return "player-custom-counter-field"
-        default:
-            return placeholder
-        }
     }
 }

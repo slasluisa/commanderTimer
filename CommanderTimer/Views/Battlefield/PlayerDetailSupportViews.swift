@@ -2,6 +2,49 @@ import SwiftUI
 
 // MARK: - CommanderDamageEditor
 
+struct PlayerDetailTextField: View {
+    let placeholder: String
+    @Binding var text: String
+
+    init(_ placeholder: String, text: Binding<String>) {
+        self.placeholder = placeholder
+        _text = text
+    }
+
+    var body: some View {
+        TextField(placeholder, text: $text)
+            .font(.georgia(15))
+            .foregroundStyle(Arcane.cream)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .background(Arcane.dusk, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .stroke(Color.white.opacity(0.1), lineWidth: 1)
+            )
+            .accessibilityIdentifier(accessibilityIdentifier)
+    }
+
+    private var accessibilityIdentifier: String {
+        switch placeholder {
+        case "Player name":
+            "player-name-field"
+        case "Commander":
+            "player-commander-field"
+        case "Partner commander":
+            "player-partner-field"
+        case "Victory message":
+            "player-victory-field"
+        case "Defeat message":
+            "player-defeat-field"
+        case "Custom counter":
+            "player-custom-counter-field"
+        default:
+            placeholder
+        }
+    }
+}
+
 struct CommanderDamageEditor: View {
     @EnvironmentObject private var store: GameStore
     let playerID: PlayerID

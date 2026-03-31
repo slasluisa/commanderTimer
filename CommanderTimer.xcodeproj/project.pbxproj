@@ -56,7 +56,6 @@
 		A1000000000000000000002A /* CommandCenterTokenViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002C /* CommandCenterTokenViews.swift */; };
 		A1000000000000000000002B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002D /* Assets.xcassets */; };
 		A10000000000000000000036 /* Identifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000036 /* Identifiers.swift */; };
-		A10000000000000000000037 /* GameSessionModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000037 /* GameSessionModels.swift */; };
 		A10000000000000000000038 /* PlayerModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000038 /* PlayerModels.swift */; };
 		A10000000000000000000039 /* ModeModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000039 /* ModeModels.swift */; };
 		A1000000000000000000003A /* GameplayRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000003A /* GameplayRules.swift */; };
@@ -66,6 +65,13 @@
 		A1000000000000000000003E /* ScryfallModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000003E /* ScryfallModels.swift */; };
 		A1000000000000000000003F /* ScryfallService+Networking.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000003F /* ScryfallService+Networking.swift */; };
 		A10000000000000000000040 /* ScryfallService+Stubs.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000040 /* ScryfallService+Stubs.swift */; };
+		A10000000000000000000041 /* GameHistoryModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000041 /* GameHistoryModels.swift */; };
+		A10000000000000000000042 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000042 /* AppSettings.swift */; };
+		A10000000000000000000043 /* ClockStateModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000043 /* ClockStateModels.swift */; };
+		A10000000000000000000044 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000044 /* AppState.swift */; };
+		A10000000000000000000045 /* ClockController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000045 /* ClockController.swift */; };
+		A10000000000000000000046 /* PersistenceCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000046 /* PersistenceCoordinator.swift */; };
+		A10000000000000000000047 /* GameStore+PersistenceSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000047 /* GameStore+PersistenceSupport.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -138,7 +144,6 @@
 		A2000000000000000000002C /* CommandCenterTokenViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandCenterTokenViews.swift; sourceTree = "<group>"; };
 		A2000000000000000000002D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A20000000000000000000036 /* Identifiers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Identifiers.swift; sourceTree = "<group>"; };
-		A20000000000000000000037 /* GameSessionModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameSessionModels.swift; sourceTree = "<group>"; };
 		A20000000000000000000038 /* PlayerModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerModels.swift; sourceTree = "<group>"; };
 		A20000000000000000000039 /* ModeModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModeModels.swift; sourceTree = "<group>"; };
 		A2000000000000000000003A /* GameplayRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameplayRules.swift; sourceTree = "<group>"; };
@@ -148,6 +153,13 @@
 		A2000000000000000000003E /* ScryfallModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScryfallModels.swift; sourceTree = "<group>"; };
 		A2000000000000000000003F /* ScryfallService+Networking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScryfallService+Networking.swift"; sourceTree = "<group>"; };
 		A20000000000000000000040 /* ScryfallService+Stubs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScryfallService+Stubs.swift"; sourceTree = "<group>"; };
+		A20000000000000000000041 /* GameHistoryModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameHistoryModels.swift; sourceTree = "<group>"; };
+		A20000000000000000000042 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
+		A20000000000000000000043 /* ClockStateModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockStateModels.swift; sourceTree = "<group>"; };
+		A20000000000000000000044 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		A20000000000000000000045 /* ClockController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockController.swift; sourceTree = "<group>"; };
+		A20000000000000000000046 /* PersistenceCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersistenceCoordinator.swift; sourceTree = "<group>"; };
+		A20000000000000000000047 /* GameStore+PersistenceSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameStore+PersistenceSupport.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -213,7 +225,10 @@
 			isa = PBXGroup;
 			children = (
 				A20000000000000000000036 /* Identifiers.swift */,
-				A20000000000000000000037 /* GameSessionModels.swift */,
+				A20000000000000000000041 /* GameHistoryModels.swift */,
+				A20000000000000000000042 /* AppSettings.swift */,
+				A20000000000000000000043 /* ClockStateModels.swift */,
+				A20000000000000000000044 /* AppState.swift */,
 				A20000000000000000000038 /* PlayerModels.swift */,
 				A20000000000000000000039 /* ModeModels.swift */,
 				A2000000000000000000003A /* GameplayRules.swift */,
@@ -232,6 +247,9 @@
 				A2000000000000000000000F /* GameStore+Modes.swift */,
 				A20000000000000000000028 /* GameStore+Formatting.swift */,
 				A20000000000000000000010 /* GameStore+Persistence.swift */,
+				A20000000000000000000045 /* ClockController.swift */,
+				A20000000000000000000046 /* PersistenceCoordinator.swift */,
+				A20000000000000000000047 /* GameStore+PersistenceSupport.swift */,
 			);
 			path = Stores;
 			sourceTree = "<group>";
@@ -489,7 +507,10 @@
 				A10000000000000000000004 /* ContentView.swift in Sources */,
 				A10000000000000000000005 /* ScryfallService.swift in Sources */,
 				A10000000000000000000036 /* Identifiers.swift in Sources */,
-				A10000000000000000000037 /* GameSessionModels.swift in Sources */,
+				A10000000000000000000041 /* GameHistoryModels.swift in Sources */,
+				A10000000000000000000042 /* AppSettings.swift in Sources */,
+				A10000000000000000000043 /* ClockStateModels.swift in Sources */,
+				A10000000000000000000044 /* AppState.swift in Sources */,
 				A10000000000000000000038 /* PlayerModels.swift in Sources */,
 				A10000000000000000000039 /* ModeModels.swift in Sources */,
 				A1000000000000000000003A /* GameplayRules.swift in Sources */,
@@ -517,6 +538,9 @@
 				A1000000000000000000000F /* GameStore+Modes.swift in Sources */,
 				A10000000000000000000026 /* GameStore+Formatting.swift in Sources */,
 				A10000000000000000000010 /* GameStore+Persistence.swift in Sources */,
+				A10000000000000000000045 /* ClockController.swift in Sources */,
+				A10000000000000000000046 /* PersistenceCoordinator.swift in Sources */,
+				A10000000000000000000047 /* GameStore+PersistenceSupport.swift in Sources */,
 				A10000000000000000000011 /* CardSearchViewModel.swift in Sources */,
 				A10000000000000000000012 /* ModesViewModel.swift in Sources */,
 				A10000000000000000000013 /* CommandCenterGameViews.swift in Sources */,
