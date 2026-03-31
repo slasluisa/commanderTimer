@@ -53,6 +53,7 @@ struct RotatedLifeFace: View {
     let onManualLife: () -> Void
     let onPassTurn: () -> Void
     let onStartGame: () -> Void
+    let onCommanderDamage: () -> Void
 
     private var clockString: String {
         store.formattedDuration(remainingSeconds)
@@ -79,6 +80,24 @@ struct RotatedLifeFace: View {
                     .font(Font.georgia(14, bold: true))
                     .foregroundStyle(Arcane.cream)
                     .lineLimit(1)
+
+                if !player.isEliminated {
+                    Button(action: onCommanderDamage) {
+                        Image(systemName: "shield.lefthalf.filled.slash")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(Arcane.bloodRose.opacity(0.7))
+                            .frame(width: 28, height: 28)
+                            .background(Arcane.bloodRose.opacity(0.12), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    .stroke(Arcane.bloodRose.opacity(0.25), lineWidth: 1)
+                            )
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Track commander damage for \(player.name)")
+                    .accessibilityIdentifier("commander-damage-button-\(player.seat)")
+                }
+
                 if isActive && isGameStarted {
                     LiveBadge()
                 } else if isActive && !isGameStarted {
