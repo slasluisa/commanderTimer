@@ -23,10 +23,10 @@ Core logic for the current coverage gate means:
 
 The repo now enforces these minimum line coverage thresholds through `scripts/check-coverage.sh`:
 
-- Whole app line coverage: `>= 60%`
-- Core logic line coverage: `>= 85%`
+- Whole app line coverage: `>= 70%`
+- Core logic line coverage: `>= 88%`
 
-These floors now match the A+ testing bar for the repo's merged unit-plus-UI workflow and are enforced in CI after both suites complete.
+These floors are set at the current measured baseline (ratcheted up from 60%/85%) and enforced in CI after both suites complete.
 
 ## Commands
 
