@@ -11,12 +11,18 @@ private final class MockURLProtocol: URLProtocol {
     private static let stateQueue = DispatchQueue(label: "MockURLProtocol.state")
     nonisolated(unsafe) private static var responses: [Response] = []
     nonisolated(unsafe) private static var requestCount = 0
+    nonisolated(unsafe) private static var capturedURLs: [URL] = []
 
     static func configure(responses: [Response]) {
         stateQueue.sync {
             self.responses = responses
             requestCount = 0
+            capturedURLs = []
         }
+    }
+
+    static func capturedRequestURLs() -> [URL] {
+        stateQueue.sync { capturedURLs }
     }
 
     static func consumedRequestCount() -> Int {
@@ -34,6 +40,9 @@ private final class MockURLProtocol: URLProtocol {
     override func startLoading() {
         let response = Self.stateQueue.sync { () -> Response in
             Self.requestCount += 1
+            if let url = request.url {
+                Self.capturedURLs.append(url)
+            }
             return Self.responses.removeFirst()
         }
 
@@ -132,6 +141,23 @@ final class ScryfallServiceTests: XCTestCase {
             guard case .decoding = error else {
                 return XCTFail("Expected decoding error, got \(error).")
             }
+        }
+    }
+
+    func testScryfallServiceOnlyMakesHTTPSRequests() async throws {
+        MockURLProtocol.configure(
+            responses: [
+                .http(statusCode: 200, data: makeListResponseData())
+            ]
+        )
+        let service = ScryfallService(session: makeStubSession())
+
+        _ = try await service.searchCards(query: "Sol Ring")
+
+        let urls = MockURLProtocol.capturedRequestURLs()
+        XCTAssertFalse(urls.isEmpty)
+        for url in urls {
+            XCTAssertEqual(url.scheme, "https", "All Scryfall requests must use HTTPS, got: \(url)")
         }
     }
 

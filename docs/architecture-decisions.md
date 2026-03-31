@@ -23,3 +23,9 @@ Diagnostics are intentionally lightweight and stored locally. The goal is to pre
 ## View Model Scope
 
 View models are reserved for narrower async/presentation concerns such as card search and mode deck loading. Gameplay state and persisted app state stay in the store layer.
+
+## App Transport Security
+
+The app relies on iOS App Transport Security (ATS) defaults, which require HTTPS for all network connections. All Scryfall API requests are constructed with `https` scheme explicitly. No ATS exceptions are configured in the Info.plist.
+
+Certificate pinning is intentionally not implemented for Scryfall API calls. Scryfall is a public card database (not an auth or payment endpoint), and pinning would create maintenance burden when certificates rotate. ATS + HTTPS provides sufficient transport security for this use case.
