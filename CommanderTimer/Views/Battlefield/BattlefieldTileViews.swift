@@ -19,6 +19,14 @@ struct BattlefieldTile: View {
     let onManualLife: () -> Void
     let onPassTurn: () -> Void
     let onStartGame: () -> Void
+    let commanderDamageTrackerID: PlayerID?
+    let requestingEdge: TableEdge?
+    let onCommanderDamage: () -> Void
+    let onDismissCommanderDamage: () -> Void
+
+    private var isInCommanderDamageMode: Bool {
+        commanderDamageTrackerID != nil
+    }
 
     private var nonZeroCounters: [CounterValue] {
         player.counters.filter { $0.value > 0 }.prefix(3).map { $0 }
@@ -76,88 +84,39 @@ struct BattlefieldTile: View {
                     endRadius: geometry.size.width * 0.6
                 )
 
-                RotatedLifeFace(
-                    player: player,
-                    edge: edge,
-                    isActive: isActive,
-                    isGameStarted: isGameStarted,
-                    remainingSeconds: remainingSeconds,
-                    onManualLife: onManualLife,
-                    onPassTurn: onPassTurn,
-                    onStartGame: onStartGame
-                )
-                .padding(geometry.size.width * 0.06)
-
-                if showDelta {
-                    Text(lifeDelta > 0 ? "+\(lifeDelta)" : "\(lifeDelta)")
-                        .font(.system(size: 14, weight: .black).monospacedDigit())
-                        .foregroundStyle(lifeDelta > 0 ? Arcane.etherBlue : Arcane.bloodRose)
-                        .shadow(color: (lifeDelta > 0 ? Arcane.etherBlue : Arcane.bloodRose).opacity(0.5), radius: 8)
-                        .transition(
-                            .asymmetric(
-                                insertion: .scale(scale: 0.5).combined(with: .opacity),
-                                removal: .opacity
-                            )
+                if let trackerID = commanderDamageTrackerID, let reqEdge = requestingEdge {
+                    if player.id == trackerID {
+                        CommanderDamageSummaryTile(
+                            player: player,
+                            requestingEdge: reqEdge,
+                            onDismiss: onDismissCommanderDamage
                         )
-                        .rotationEffect(.degrees(edge.rotation))
-                }
-
-                if !nonZeroCounters.isEmpty || hasTokenBadge {
-                    HStack(spacing: 6) {
-                        if store.state.tokens.monarchID == player.id {
-                            TokenBadge(icon: "crown.fill", label: "Monarch", tint: Arcane.relicGold)
-                        }
-                        if store.state.tokens.initiativeID == player.id {
-                            TokenBadge(icon: "shield.lefthalf.filled", label: "Initiative", tint: Arcane.etherBlue)
-                        }
-                        ForEach(nonZeroCounters) { counter in
-                            SmallCounterBadge(counter: counter)
-                        }
-                        Spacer()
+                        .padding(geometry.size.width * 0.06)
+                    } else {
+                        CommanderDamageTile(
+                            targetPlayerID: trackerID,
+                            sourcePlayer: player,
+                            requestingEdge: reqEdge
+                        )
+                        .padding(geometry.size.width * 0.06)
                     }
-                    .padding(14)
-                    .rotationEffect(.degrees(edge.rotation))
+                } else {
+                    RotatedLifeFace(
+                        player: player,
+                        edge: edge,
+                        isActive: isActive,
+                        isGameStarted: isGameStarted,
+                        remainingSeconds: remainingSeconds,
+                        onManualLife: onManualLife,
+                        onPassTurn: onPassTurn,
+                        onStartGame: onStartGame,
+                        onCommanderDamage: onCommanderDamage
+                    )
+                    .padding(geometry.size.width * 0.06)
                 }
 
-                if lifeFlash {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(
-                            lifeDelta > 0
-                                ? Arcane.etherBlue.opacity(0.08)
-                                : Arcane.bloodRose.opacity(0.1)
-                        )
-                        .allowsHitTesting(false)
-                }
-
-                if isClockCritical {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(Arcane.bloodRose.opacity(clockPulse ? 0.12 : 0.04))
-                        .allowsHitTesting(false)
-                } else if isClockLow {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(Arcane.relicGold.opacity(0.06))
-                        .allowsHitTesting(false)
-                }
-
-                if isRouletteHighlighted {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(
-                            isRouletteWinner
-                                ? Arcane.relicGold.opacity(0.15)
-                                : Arcane.violet.opacity(0.1)
-                        )
-                        .allowsHitTesting(false)
-
-                    if isRouletteWinner {
-                        VStack(spacing: 4) {
-                            Image(systemName: "crown.fill")
-                                .font(.system(size: 32))
-                                .foregroundStyle(Arcane.relicGold)
-                                .shadow(color: Arcane.relicGold.opacity(0.6), radius: 12)
-                        }
-                        .rotationEffect(.degrees(edge.rotation))
-                        .transition(.scale.combined(with: .opacity))
-                    }
+                if !isInCommanderDamageMode {
+                    normalModeOverlays
                 }
 
                 if player.isEliminated {
@@ -294,4 +253,78 @@ struct BattlefieldTile: View {
         }
     }
 
+    @ViewBuilder
+    private var normalModeOverlays: some View {
+        if showDelta {
+            Text(lifeDelta > 0 ? "+\(lifeDelta)" : "\(lifeDelta)")
+                .font(.system(size: 14, weight: .black).monospacedDigit())
+                .foregroundStyle(lifeDelta > 0 ? Arcane.etherBlue : Arcane.bloodRose)
+                .shadow(color: (lifeDelta > 0 ? Arcane.etherBlue : Arcane.bloodRose).opacity(0.5), radius: 8)
+                .transition(
+                    .asymmetric(
+                        insertion: .scale(scale: 0.5).combined(with: .opacity),
+                        removal: .opacity
+                    )
+                )
+                .rotationEffect(.degrees(edge.rotation))
+        }
+
+        if !nonZeroCounters.isEmpty || hasTokenBadge {
+            HStack(spacing: 6) {
+                if store.state.tokens.monarchID == player.id {
+                    TokenBadge(icon: "crown.fill", label: "Monarch", tint: Arcane.relicGold)
+                }
+                if store.state.tokens.initiativeID == player.id {
+                    TokenBadge(icon: "shield.lefthalf.filled", label: "Initiative", tint: Arcane.etherBlue)
+                }
+                ForEach(nonZeroCounters) { counter in
+                    SmallCounterBadge(counter: counter)
+                }
+                Spacer()
+            }
+            .padding(14)
+            .rotationEffect(.degrees(edge.rotation))
+        }
+
+        if lifeFlash {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(
+                    lifeDelta > 0
+                        ? Arcane.etherBlue.opacity(0.08)
+                        : Arcane.bloodRose.opacity(0.1)
+                )
+                .allowsHitTesting(false)
+        }
+
+        if isClockCritical {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Arcane.bloodRose.opacity(clockPulse ? 0.12 : 0.04))
+                .allowsHitTesting(false)
+        } else if isClockLow {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Arcane.relicGold.opacity(0.06))
+                .allowsHitTesting(false)
+        }
+
+        if isRouletteHighlighted {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(
+                    isRouletteWinner
+                        ? Arcane.relicGold.opacity(0.15)
+                        : Arcane.violet.opacity(0.1)
+                )
+                .allowsHitTesting(false)
+
+            if isRouletteWinner {
+                VStack(spacing: 4) {
+                    Image(systemName: "crown.fill")
+                        .font(.system(size: 32))
+                        .foregroundStyle(Arcane.relicGold)
+                        .shadow(color: Arcane.relicGold.opacity(0.6), radius: 12)
+                }
+                .rotationEffect(.degrees(edge.rotation))
+                .transition(.scale.combined(with: .opacity))
+            }
+        }
+    }
 }

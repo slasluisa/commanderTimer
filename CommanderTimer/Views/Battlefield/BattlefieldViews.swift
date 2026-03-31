@@ -25,6 +25,7 @@ struct BattlefieldScreen: View {
     @State private var showingCommandCenter = false
     @State private var commandCenterTab: CommandCenterTab = .game
     @State private var showingNewGameConfirm = false
+    @State private var commanderDamageTrackerID: PlayerID?
     @State private var didApplyUITestLaunchOverrides = false
 
     private var shouldDockCenterHub: Bool {
@@ -72,7 +73,14 @@ struct BattlefieldScreen: View {
                         onEdit: { selectedPlayer = $0 },
                         onManualLife: { manualLifePlayer = $0 },
                         onPassTurn: { store.advanceTurn() },
-                        onStartGame: { store.startGame() }
+                        onStartGame: { store.startGame() },
+                        commanderDamageTrackerID: commanderDamageTrackerID,
+                        onCommanderDamage: { player in
+                            commanderDamageTrackerID = player.id
+                        },
+                        onDismissCommanderDamage: {
+                            commanderDamageTrackerID = nil
+                        }
                     )
                     .ignoresSafeArea()
 
@@ -184,6 +192,9 @@ struct BattlefieldBoard: View {
     let onManualLife: (PlayerState) -> Void
     let onPassTurn: () -> Void
     let onStartGame: () -> Void
+    var commanderDamageTrackerID: PlayerID?
+    let onCommanderDamage: (PlayerState) -> Void
+    let onDismissCommanderDamage: () -> Void
 
     private let divider: CGFloat = 4
 
@@ -195,42 +206,42 @@ struct BattlefieldBoard: View {
                 case 2:
                     if size.width > size.height {
                         HStack(spacing: divider) {
-                            tile(for: 0, edge: .left)
-                            tile(for: 1, edge: .right)
+                            tile(for: 0, edge: .left, size: size)
+                            tile(for: 1, edge: .right, size: size)
                         }
                     } else {
                         VStack(spacing: divider) {
-                            tile(for: 0, edge: .top)
-                            tile(for: 1, edge: .bottom)
+                            tile(for: 0, edge: .top, size: size)
+                            tile(for: 1, edge: .bottom, size: size)
                         }
                     }
                 case 3:
                     if size.width > size.height {
                         HStack(spacing: divider) {
-                            tile(for: 0, edge: .left)
+                            tile(for: 0, edge: .left, size: size)
                             VStack(spacing: divider) {
-                                tile(for: 1, edge: .top)
-                                tile(for: 2, edge: .bottom)
+                                tile(for: 1, edge: .top, size: size)
+                                tile(for: 2, edge: .bottom, size: size)
                             }
                         }
                     } else {
                         VStack(spacing: divider) {
-                            tile(for: 0, edge: .top)
+                            tile(for: 0, edge: .top, size: size)
                             HStack(spacing: divider) {
-                                tile(for: 1, edge: .left)
-                                tile(for: 2, edge: .right)
+                                tile(for: 1, edge: .left, size: size)
+                                tile(for: 2, edge: .right, size: size)
                             }
                         }
                     }
                 case 4:
                     VStack(spacing: divider) {
                         HStack(spacing: divider) {
-                            tile(for: 0, edge: .top)
-                            tile(for: 1, edge: .top)
+                            tile(for: 0, edge: .top, size: size)
+                            tile(for: 1, edge: .top, size: size)
                         }
                         HStack(spacing: divider) {
-                            tile(for: 3, edge: .bottom)
-                            tile(for: 2, edge: .bottom)
+                            tile(for: 3, edge: .bottom, size: size)
+                            tile(for: 2, edge: .bottom, size: size)
                         }
                     }
                 default:
@@ -244,7 +255,7 @@ struct BattlefieldBoard: View {
                             spacing: divider
                         ) {
                             ForEach(Array(players.enumerated()), id: \.element.id) { index, _ in
-                                tile(for: index, edge: .bottom)
+                                tile(for: index, edge: .bottom, size: size)
                                     .frame(minHeight: minTileHeight)
                             }
                         }
@@ -256,7 +267,7 @@ struct BattlefieldBoard: View {
     }
 
     @ViewBuilder
-    private func tile(for index: Int, edge: TableEdge) -> some View {
+    private func tile(for index: Int, edge: TableEdge, size: CGSize) -> some View {
         let player = players[index]
         BattlefieldTile(
             player: player,
@@ -264,8 +275,48 @@ struct BattlefieldBoard: View {
             onEdit: { onEdit(player) },
             onManualLife: { onManualLife(player) },
             onPassTurn: onPassTurn,
-            onStartGame: onStartGame
+            onStartGame: onStartGame,
+            commanderDamageTrackerID: commanderDamageTrackerID,
+            requestingEdge: requestingEdge(for: size),
+            onCommanderDamage: { onCommanderDamage(player) },
+            onDismissCommanderDamage: onDismissCommanderDamage
         )
+    }
+
+    private func requestingEdge(for size: CGSize) -> TableEdge? {
+        guard let trackerID = commanderDamageTrackerID,
+              let trackerIndex = players.firstIndex(where: { $0.id == trackerID }) else {
+            return nil
+        }
+        return edgeForPlayer(at: trackerIndex, size: size)
+    }
+
+    private func edgeForPlayer(at index: Int, size: CGSize? = nil) -> TableEdge {
+        let isLandscape = (size?.width ?? 0) > (size?.height ?? 0)
+        switch players.count {
+        case 2:
+            if isLandscape {
+                return index == 0 ? .left : .right
+            }
+            return index == 0 ? .top : .bottom
+        case 3:
+            if isLandscape {
+                switch index {
+                case 0: return .left
+                case 1: return .top
+                default: return .bottom
+                }
+            }
+            switch index {
+            case 0: return .top
+            case 1: return .left
+            default: return .right
+            }
+        case 4:
+            return index < 2 ? .top : .bottom
+        default:
+            return .bottom
+        }
     }
 
     private func gridColumnCount(for size: CGSize) -> Int {
