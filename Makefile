@@ -16,6 +16,7 @@ format:
 lint:
 	./scripts/check-quality.sh "$(REPO_ROOT)"
 	./scripts/check-static-rules.sh "$(REPO_ROOT)"
+	swiftlint lint --quiet
 
 maintainability:
 	./scripts/check-maintainability.sh "$(REPO_ROOT)"

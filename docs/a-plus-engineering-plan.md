@@ -60,10 +60,10 @@ Concrete items to close every gap identified in the engineering scorecard.
 
 ## Code Style & Linting (9 → 10)
 
-- [ ] Add SwiftLint with rules for: `cyclomatic_complexity`, `function_body_length`, `type_body_length`, `nesting`, `identifier_name`
-- [ ] Set thresholds: cyclomatic complexity ≤ 10, function body ≤ 50 lines, type body ≤ 300 lines
-- [ ] Add SwiftLint to the `make lint` target
-- [ ] Add SwiftLint to CI (runs in the `quality` job)
+- [x] Add SwiftLint with rules for: `cyclomatic_complexity`, `function_body_length`, `type_body_length`, `nesting`, `identifier_name`
+- [x] Set thresholds: cyclomatic complexity ≤ 10, function body ≤ 50 lines, type body ≤ 300 lines
+- [x] Add SwiftLint to the `make lint` target
+- [x] Add SwiftLint to CI (runs in the `quality` job)
 
 ---
 
