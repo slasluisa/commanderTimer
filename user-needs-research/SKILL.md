@@ -1,5 +1,5 @@
 ---
-name: user-needs-research
+name: research-needs
 description: Research what users need from this application by analyzing the codebase, searching web discussions (Reddit, forums, app reviews), and reviewing competitor apps. Produces a prioritized list of feature recommendations backed by evidence. Use this skill whenever the user asks to research user needs, find out what features to build next, understand what users want, do competitive analysis, analyze user pain points, or investigate feature gaps — even if they don't say "research" explicitly. Also trigger when the user asks what to build next, what's missing, or what competitors do differently.
 ---
 
