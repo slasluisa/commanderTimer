@@ -1,0 +1,17 @@
+{
+  "name": "user-needs-research",
+  "owner": {
+    "name": "slasluisa"
+  },
+  "plugins": [
+    {
+      "name": "user-needs-research",
+      "description": "Research user needs by analyzing codebase, web discussions, and competitor apps",
+      "version": "1.0.0",
+      "source": "./",
+      "author": {
+        "name": "slasluisa"
+      }
+    }
+  ]
+}
