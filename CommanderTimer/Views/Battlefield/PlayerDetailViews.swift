@@ -58,7 +58,9 @@ struct PlayerDetailSheet: View {
                             Button("Save") {
                                 completedFlow = true
                                 DiagnosticsCenter.shared.completeFlow(
-                                    "player_detail", metadata: ["action": "save", "playerID": playerID.rawValue.uuidString])
+                                    "player_detail",
+                                    metadata: ["action": "save", "playerID": playerID.rawValue.uuidString]
+                                )
                                 save()
                                 dismiss()
                             }
@@ -68,7 +70,10 @@ struct PlayerDetailSheet: View {
                     }
                     .task {
                         completedFlow = false
-                        DiagnosticsCenter.shared.beginFlow("player_detail", metadata: ["playerID": playerID.rawValue.uuidString])
+                        DiagnosticsCenter.shared.beginFlow(
+                            "player_detail",
+                            metadata: ["playerID": playerID.rawValue.uuidString]
+                        )
                         load(player)
                     }
                     .onChange(of: pickerItem) { _, newValue in

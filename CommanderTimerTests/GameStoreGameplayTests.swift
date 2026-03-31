@@ -317,7 +317,10 @@ final class GameStoreGameplayTests: GameStoreTestBase {
 
         store.validateStateSnapshot(context: "clock validation")
 
-        XCTAssertEqual(reportedIssues, ["Chess clock active player is missing from player list after clock validation."])
+        XCTAssertEqual(
+            reportedIssues,
+            ["Chess clock active player is missing from player list after clock validation."]
+        )
     }
 
     @MainActor
