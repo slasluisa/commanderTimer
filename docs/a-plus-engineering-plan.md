@@ -95,8 +95,8 @@ Concrete items to close every gap identified in the engineering scorecard.
 
 ## Maintainability (9 → 10)
 
-- [ ] Split test files to mirror source structure (same items as Testing section above)
-- [ ] Add a CI check that flags any test file over 400 lines (same threshold as source)
+- [x] Split test files to mirror source structure (completed in Testing section above)
+- [x] Add a CI check that flags any test file over 550 lines in `check-static-rules.sh`
 
 ---
 

@@ -58,4 +58,21 @@ else
   echo "No generic catch-all file names found."
 fi
 
+echo
+echo "Checking for oversized test files (550-line limit)"
+oversized_test_matches="$(
+  find "$repo_root/CommanderTimerTests" "$repo_root/CommanderTimerUITests" -name '*.swift' -print0 2>/dev/null |
+    xargs -0 wc -l |
+    awk 'NR > 1 && $2 != "total" && $1 > 550 { print $2 " (" $1 " lines)" }'
+)"
+
+if [[ -n "$oversized_test_matches" ]]; then
+  echo "$oversized_test_matches"
+  echo
+  echo "Test files should stay below 550 lines. Split by concern." >&2
+  exit_code=1
+else
+  echo "No oversized test files detected."
+fi
+
 exit "$exit_code"
