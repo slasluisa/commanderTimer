@@ -26,7 +26,7 @@
 
 These payloads are delivered by the OS approximately once per day. Events are recorded as analytics entries in the local diagnostics log.
 
-To enable: call `DiagnosticsCenter.shared.startMetricKitCollection()` at app launch. Collection stops automatically when the subscriber is removed or the app terminates.
+Collection is enabled from `CommanderTimerApp` at app launch. It stops automatically when the subscriber is removed or the app terminates.
 
 ## Notes
 

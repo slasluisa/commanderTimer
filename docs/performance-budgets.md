@@ -8,6 +8,16 @@ These are lightweight engineering budgets for routine review and release checks.
 - Card search response with stub data: first results visible within 0.5 seconds after debounce.
 - Background persistence flush: target under 0.25 seconds for normal state payloads.
 
+## Automated Checks
+
+- `make performance` runs the current budget checks locally.
+- `scripts/check-performance-budgets.sh` validates the unit and UI budget tests and writes fresh `.xcresult` bundles under `/tmp`.
+- Budget coverage currently includes:
+  - launch to interactive battlefield in `CommanderTimerUITests`
+  - debounced stubbed card-search response in `CardSearchViewModelTests`
+  - immediate background persistence flush in `PerformanceTests`
+- `DiagnosticsCenter` also starts MetricKit collection at app launch so real-device launch, responsiveness, and disk-write summaries are captured outside simulator-only checks.
+
 ## Guardrails
 
 - Prefer localized `@Published` state for ephemeral UI signals instead of expanding `AppState`.

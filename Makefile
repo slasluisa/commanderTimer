@@ -8,7 +8,7 @@ DERIVED_DATA := /tmp/commanderTimer-build
 UNIT_RESULT_BUNDLE := /tmp/CommanderTimer-unit.xcresult
 UI_RESULT_BUNDLE := /tmp/CommanderTimer-ui.xcresult
 
-.PHONY: format lint maintainability build build-for-testing unit-test ui-test test coverage all
+.PHONY: format lint maintainability performance build build-for-testing unit-test ui-test test coverage all
 
 format:
 	./scripts/format-swift.sh "$(REPO_ROOT)"
@@ -20,6 +20,9 @@ lint:
 
 maintainability:
 	./scripts/check-maintainability.sh "$(REPO_ROOT)"
+
+performance:
+	SIMULATOR_ID="$(SIMULATOR_ID)" ./scripts/check-performance-budgets.sh "$(REPO_ROOT)"
 
 build:
 	xcodebuild build \

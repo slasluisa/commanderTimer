@@ -150,6 +150,17 @@ final class CommanderTimerUITests: XCTestCase {
         XCTAssertTrue(clockButton.label.contains("Pause"))
     }
 
+    func testLaunchToInteractiveBattlefieldStaysWithinBudget() {
+        launchApp()
+        XCTAssertTrue(battlefieldStartButton().waitForExistence(timeout: 5))
+        let measuredLaunch = waitForLaunchMetric()
+        XCTAssertLessThan(
+            measuredLaunch,
+            2.0,
+            "Expected launch to the interactive battlefield to stay within the 2 second simulator budget."
+        )
+    }
+
     func testTokenManagementFlow() {
         launchApp(openCommandCenterOnLaunch: true, commandCenterTab: "game")
 
@@ -284,5 +295,26 @@ final class CommanderTimerUITests: XCTestCase {
             element.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
         }
         element.typeText(text)
+    }
+
+    private func waitForLaunchMetric(timeout: TimeInterval = 2) -> Double {
+        let deadline = Date().addingTimeInterval(timeout)
+        let metricPath = (persistenceDirectory as NSString)
+            .appendingPathComponent("launch-interactive-battlefield-seconds.txt")
+        let metricURL = URL(fileURLWithPath: metricPath)
+
+        while Date() < deadline {
+            if let data = try? Data(contentsOf: metricURL),
+                let string = String(data: data, encoding: .utf8),
+                let value = Double(string.trimmingCharacters(in: .whitespacesAndNewlines)),
+                value > 0
+            {
+                return value
+            }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+        }
+
+        XCTFail("Expected launch metric file to be recorded.")
+        return 0
     }
 }

@@ -18,6 +18,11 @@ struct CommanderTimerApp: App {
     @StateObject private var store = GameStore(startTicker: false)
     @StateObject private var clockTicker = ClockTicker()
 
+    init() {
+        _ = LaunchPerformanceTracker.shared
+        DiagnosticsCenter.shared.startMetricKitCollection()
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()
@@ -43,5 +48,37 @@ struct CommanderTimerApp: App {
                     }
                 }
         }
+    }
+}
+
+@MainActor
+final class LaunchPerformanceTracker {
+    static let shared = LaunchPerformanceTracker()
+    static let interactiveBattlefieldFileName = "launch-interactive-battlefield-seconds.txt"
+
+    private let metricFileURL: URL?
+    private let startUptime: TimeInterval
+    private var didRecordInteractiveBattlefield = false
+
+    private init(processInfo: ProcessInfo = .processInfo) {
+        metricFileURL = processInfo.environment["COMMANDER_TIMER_PERSISTENCE_DIR"].map {
+            URL(fileURLWithPath: $0, isDirectory: true).appendingPathComponent(Self.interactiveBattlefieldFileName)
+        }
+        startUptime = processInfo.systemUptime
+        if let metricFileURL {
+            try? FileManager.default.removeItem(at: metricFileURL)
+        }
+    }
+
+    func recordInteractiveBattlefieldIfNeeded() {
+        guard didRecordInteractiveBattlefield == false else { return }
+        didRecordInteractiveBattlefield = true
+        let elapsed = ProcessInfo.processInfo.systemUptime - startUptime
+        guard let metricFileURL else { return }
+        try? FileManager.default.createDirectory(
+            at: metricFileURL.deletingLastPathComponent(),
+            withIntermediateDirectories: true
+        )
+        try? Data(String(elapsed).utf8).write(to: metricFileURL, options: .atomic)
     }
 }

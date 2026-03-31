@@ -161,6 +161,7 @@ struct BattlefieldScreen: View {
             let shouldOpenCommandCenterOnLaunch = shouldOpenCommandCenterOnLaunch
             let uiTestCommandCenterTab = uiTestCommandCenterTab
             DispatchQueue.main.async {
+                LaunchPerformanceTracker.shared.recordInteractiveBattlefieldIfNeeded()
                 if shouldStartGameOnLaunch {
                     store.startGame()
                 }

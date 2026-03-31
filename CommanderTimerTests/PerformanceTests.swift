@@ -86,4 +86,44 @@ final class PerformanceTests: GameStoreTestBase {
             }
         }
     }
+
+    @MainActor
+    func testBackgroundPersistenceFlushStaysWithinBudget() throws {
+        let store = try makeStore()
+        store.state.players[0].name = "Atraxa"
+        store.state.players[1].name = "Giada"
+        store.state.players[2].name = "Muldrotha"
+        store.state.players[3].name = "Isshin"
+        store.state.turnNumber = 18
+        store.state.isGameStarted = true
+        store.state.toolHistory = (0..<12).map { ToolHistoryEntry(message: "Budget action \($0)") }
+        store.gameHistory = (0..<10).map { index in
+            CompletedGame(
+                duration: Double((index + 1) * 420),
+                turnCount: index + 5,
+                players: [
+                    CompletedPlayer(
+                        name: "Player 1",
+                        finalLife: 40 - index,
+                        wasEliminated: false,
+                        commanderName: "Atraxa, Praetors' Voice",
+                        turnsTaken: index + 2,
+                        poisonCounters: index
+                    )
+                ],
+                winnerName: "Player 1"
+            )
+        }
+
+        let startTime = CFAbsoluteTimeGetCurrent()
+        store.handleAppDidEnterBackground()
+        let elapsed = CFAbsoluteTimeGetCurrent() - startTime
+
+        XCTAssertLessThan(
+            elapsed,
+            0.25,
+            "Expected immediate background persistence to stay within the 0.25 second budget for a normal payload."
+        )
+        XCTAssertNil(store.persistence.lastSaveErrorMessage)
+    }
 }

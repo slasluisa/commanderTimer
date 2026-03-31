@@ -5,6 +5,7 @@
 - [ ] `make format`
 - [ ] `make lint`
 - [ ] `make maintainability`
+- [ ] `make performance`
 - [ ] `make build`
 - [ ] Run the relevant unit and UI test suites.
 - [ ] Review persisted state changes and migration implications.

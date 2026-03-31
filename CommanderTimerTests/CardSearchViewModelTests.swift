@@ -142,6 +142,27 @@ final class CardSearchViewModelTests: XCTestCase {
         XCTAssertNil(viewModel.errorMessage)
     }
 
+    func testCardSearchDebouncedResultsAppearWithinBudget() async throws {
+        let card = makeCard(id: "sol-ring", name: "Sol Ring", printsSearchURI: "stub://printings/sol-ring")
+        let cardService = StubCardService(searchResults: [
+            "Sol Ring": .success([card])
+        ])
+        let viewModel = CardSearchViewModel(cardService: cardService)
+
+        let startTime = CFAbsoluteTimeGetCurrent()
+        viewModel.searchText = "Sol Ring"
+        await waitUntil("Expected debounced search results to load.", timeoutNanoseconds: 2_000_000_000) {
+            viewModel.hasSearched && !viewModel.isLoading
+        }
+
+        XCTAssertEqual(viewModel.cards, [card])
+        XCTAssertLessThan(
+            CFAbsoluteTimeGetCurrent() - startTime,
+            0.5,
+            "Expected stubbed card search results to appear within the 0.5 second budget after debounce."
+        )
+    }
+
     func testCardSearchLoadsPrintingsFromInjectedService() async throws {
         let card = makeCard(id: "sol-ring", name: "Sol Ring", printsSearchURI: "stub://printings/sol-ring")
         let printings = [

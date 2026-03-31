@@ -5,6 +5,7 @@
 - `make format`: apply repo-wide Swift formatting.
 - `make lint`: run `swift format lint` with the repo config.
 - `make maintainability`: enforce file-size and maintainability thresholds.
+- `make performance`: validate launch, card-search, and persistence budgets.
 - `make build`: compile the app for the iOS simulator.
 - `make build-for-testing`: build test artifacts with coverage enabled.
 - `make unit-test`: run `CommanderTimerTests`.
@@ -19,6 +20,7 @@
 - `scripts/format-swift.sh /path/to/repo`
 - `scripts/check-quality.sh /path/to/repo`
 - `scripts/check-maintainability.sh /path/to/repo`
+- `scripts/check-performance-budgets.sh /path/to/repo`
 - `scripts/check-coverage.sh /path/to/unit.xcresult /path/to/ui.xcresult`
 
 ## Recommended Local Validation
@@ -28,8 +30,9 @@ For non-trivial product or architecture changes:
 1. `make format`
 2. `make lint`
 3. `make maintainability`
-4. `make build`
-5. Run relevant tests before review
+4. `make performance`
+5. `make build`
+6. Run relevant tests before review
 
 ## Branch Protection
 
