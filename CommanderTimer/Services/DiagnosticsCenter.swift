@@ -1,4 +1,5 @@
 import Foundation
+import MetricKit
 
 // MARK: - Diagnostics Models
 
@@ -165,6 +166,30 @@ final class DiagnosticsCenter {
         }
     }
 
+    func startMetricKitCollection() {
+        MXMetricManager.shared.add(metricSubscriber)
+    }
+
+    func stopMetricKitCollection() {
+        MXMetricManager.shared.remove(metricSubscriber)
+    }
+
+    private lazy var metricSubscriber: MetricSubscriber = MetricSubscriber(diagnostics: self)
+
+    func recordMetricSummaries(_ summaries: [MetricSummary]) {
+        for summary in summaries {
+            if let timeToFirstDraw = summary.timeToFirstDraw {
+                recordAnalytics("metrickit_launch", metadata: ["time_to_first_draw": timeToFirstDraw])
+            }
+            if let hangTime = summary.hangTime {
+                recordAnalytics("metrickit_responsiveness", metadata: ["hang_time": hangTime])
+            }
+            if let cumulativeWrites = summary.cumulativeWrites {
+                recordAnalytics("metrickit_disk_io", metadata: ["cumulative_writes": cumulativeWrites])
+            }
+        }
+    }
+
     private func quarantineCorruptedDiagnosticsFile(at url: URL) {
         let quarantineURL = url.deletingPathExtension()
             .appendingPathExtension("corrupted-\(Int(Date().timeIntervalSince1970))")
@@ -176,6 +201,41 @@ final class DiagnosticsCenter {
             AppLogger.persistence.error(
                 "Failed to quarantine diagnostics file \(url.lastPathComponent, privacy: .public): \(String(describing: error), privacy: .public)"
             )
+        }
+    }
+}
+
+// MARK: - MetricKit Subscriber
+
+struct MetricSummary: Sendable {
+    let timeToFirstDraw: String?
+    let hangTime: String?
+    let cumulativeWrites: String?
+}
+
+private final class MetricSubscriber: NSObject, MXMetricManagerSubscriber, @unchecked Sendable {
+    private let diagnostics: DiagnosticsCenter
+
+    init(diagnostics: DiagnosticsCenter) {
+        self.diagnostics = diagnostics
+    }
+
+    func didReceive(_ payloads: [MXMetricPayload]) {
+        let summaries: [MetricSummary] = payloads.map { payload in
+            let timeToFirstDraw = payload.applicationLaunchMetrics
+                .map { "\($0.histogrammedTimeToFirstDraw)" }
+            let hangTime = payload.applicationResponsivenessMetrics
+                .map { "\($0.histogrammedApplicationHangTime)" }
+            let writes = payload.diskIOMetrics
+                .map { $0.cumulativeLogicalWrites.description }
+            return MetricSummary(
+                timeToFirstDraw: timeToFirstDraw,
+                hangTime: hangTime,
+                cumulativeWrites: writes
+            )
+        }
+        Task { @MainActor in
+            diagnostics.recordMetricSummaries(summaries)
         }
     }
 }

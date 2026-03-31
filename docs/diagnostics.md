@@ -16,6 +16,18 @@
 - `settings`
 - `player_detail`
 
+## MetricKit Integration
+
+`DiagnosticsCenter` subscribes to `MXMetricManager` to capture real-device performance data:
+
+- **`metrickit_launch`**: Application resume time histogram from `applicationLaunchMetrics`.
+- **`metrickit_responsiveness`**: Hang time histogram from `applicationResponsivenessMetrics`.
+- **`metrickit_disk_io`**: Cumulative logical writes from `diskIOMetrics`.
+
+These payloads are delivered by the OS approximately once per day. Events are recorded as analytics entries in the local diagnostics log.
+
+To enable: call `DiagnosticsCenter.shared.startMetricKitCollection()` at app launch. Collection stops automatically when the subscriber is removed or the app terminates.
+
 ## Notes
 
 - This is intentionally local and dependency-free for now.

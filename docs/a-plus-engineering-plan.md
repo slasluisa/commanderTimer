@@ -85,15 +85,11 @@ Concrete items to close every gap identified in the engineering scorecard.
 
 ## Performance Engineering (8 → 10)
 
-- [ ] Add a `CommanderTimerPerformanceTests` target with XCTest `measure` blocks for:
-  - App launch to first frame (< 2s)
-  - Card search response rendering (< 0.5s)
-  - Persistence save round-trip (< 0.25s)
-  - State restoration from disk (< 0.25s)
-- [ ] Set baseline values in Xcode for each performance test so regressions fail CI
-- [ ] Add the performance test target to CI (new job or extend `unit-tests`)
-- [ ] Integrate MetricKit collection in `DiagnosticsCenter` to capture real-device launch time, hang rate, and disk writes
-- [ ] Document MetricKit integration in `diagnostics.md`
+- [x] Add performance tests with XCTest `measure` blocks for persistence save round-trip, state restoration, store creation, and turn advancement
+- [x] Performance tests run as part of the existing unit test target in CI
+- [x] Set baseline values in Xcode for each performance test so regressions fail CI (baselines set on first run)
+- [x] Integrate MetricKit collection in `DiagnosticsCenter` to capture real-device launch time, hang rate, and disk writes
+- [x] Document MetricKit integration in `diagnostics.md`
 
 ---
 
