@@ -1,44 +1,5 @@
 import SwiftUI
 
-// MARK: - LiveBadge
-
-struct LiveBadge: View {
-    @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
-    @State private var pulse = false
-
-    var body: some View {
-        HStack(spacing: 5) {
-            Circle()
-                .fill(Arcane.violet)
-                .frame(width: 6, height: 6)
-                .shadow(color: Arcane.violet.opacity(pulse ? 0.8 : 0.3), radius: pulse ? 6 : 3)
-            Text("LIVE")
-                .font(.system(size: 9, weight: .black))
-                .foregroundStyle(Arcane.lavender)
-        }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 5)
-        .background(
-            Arcane.violet.opacity(0.3),
-            in: RoundedRectangle(cornerRadius: 6, style: .continuous)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .stroke(Arcane.violet.opacity(0.5), lineWidth: 1)
-        )
-        .onAppear {
-            if accessibilityReduceMotion {
-                pulse = true
-            } else {
-                withAnimation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) {
-                    pulse = true
-                }
-            }
-        }
-        .accessibilityHidden(true)
-    }
-}
-
 // MARK: - RotatedLifeFace
 
 struct RotatedLifeFace: View {
@@ -108,9 +69,7 @@ struct RotatedLifeFace: View {
                     .accessibilityIdentifier("commander-damage-button-\(player.seat)")
                 }
 
-                if isActive && isGameStarted {
-                    LiveBadge()
-                } else if isActive && !isGameStarted {
+                if isActive && !isGameStarted {
                     Text("FIRST")
                         .font(.system(size: 9, weight: .black))
                         .foregroundStyle(Arcane.relicGold)
