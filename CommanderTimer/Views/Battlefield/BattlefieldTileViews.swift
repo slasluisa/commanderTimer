@@ -383,6 +383,36 @@ struct BattlefieldTile: View {
                     ))
                 }
             }
+            .task {
+                await spawnAmbientParticles()
+            }
+        }
+    }
+
+    private func spawnAmbientParticles() async {
+        guard !reduceMotion else { return }
+        while !Task.isCancelled {
+            guard !player.isEliminated else {
+                try? await Task.sleep(for: .seconds(1))
+                continue
+            }
+            let now = Date()
+            let themeColor = Color(hex: player.theme.primaryHex)
+            let px: CGFloat = .random(in: 0.1...0.9)
+            let py: CGFloat = .random(in: 0.7...0.95)
+            let pvx: CGFloat = .random(in: -0.02...0.02)
+            let pvy: CGFloat = .random(in: -0.08 ... -0.03)
+            let plife: Double = .random(in: 3...5)
+            let psize: CGFloat = .random(in: 2...4)
+            let popacity: CGFloat = .random(in: 0.12...0.22)
+            let particle = Particle(
+                x: px, y: py, vx: pvx, vy: pvy,
+                birth: now, lifetime: plife,
+                size: psize, color: themeColor,
+                startOpacity: popacity
+            )
+            particles.append(particle)
+            try? await Task.sleep(for: .seconds(Double.random(in: 0.5...1.0)))
         }
     }
 }
