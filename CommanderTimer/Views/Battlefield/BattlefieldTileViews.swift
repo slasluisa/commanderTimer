@@ -15,6 +15,7 @@ struct BattlefieldTile: View {
     @State private var particles: [Particle] = []
     @State private var shakeOffset: CGSize = .zero
     @State private var defeatedBlur: CGFloat = 8
+    @State private var sweepProgress: CGFloat = -0.3
 
     let player: PlayerState
     let edge: TableEdge
@@ -87,6 +88,26 @@ struct BattlefieldTile: View {
 
                 if !reduceMotion {
                     ParticleCanvasView(particles: $particles)
+                }
+
+                if !reduceMotion {
+                    GeometryReader { geo in
+                        LinearGradient(
+                            stops: [
+                                .init(color: .clear, location: 0),
+                                .init(color: .white.opacity(0.08), location: 0.4),
+                                .init(color: .white.opacity(0.12), location: 0.5),
+                                .init(color: .white.opacity(0.08), location: 0.6),
+                                .init(color: .clear, location: 1),
+                            ],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                        .frame(width: geo.size.width * 0.4)
+                        .offset(x: geo.size.width * (sweepProgress - 0.2))
+                        .allowsHitTesting(false)
+                    }
+                    .clipped()
                 }
 
                 if let trackerID = commanderDamageTrackerID, let reqEdge = requestingEdge {
@@ -226,6 +247,13 @@ struct BattlefieldTile: View {
             }
             .onChange(of: isActive) { _, active in
                 if active {
+                    if !reduceMotion {
+                        sweepProgress = -0.3
+                        withAnimation(.easeInOut(duration: 0.5)) {
+                            sweepProgress = 1.3
+                        }
+                    }
+                    store.playFeedback(.tick)
                     if reduceMotion {
                         activePulse = true
                     } else {
