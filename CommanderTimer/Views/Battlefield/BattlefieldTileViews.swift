@@ -12,6 +12,7 @@ struct BattlefieldTile: View {
     @State private var lifeDelta: Int = 0
     @State private var showDelta = false
     @State private var defeatedAppear = false
+    @State private var particles: [Particle] = []
 
     let player: PlayerState
     let edge: TableEdge
@@ -81,6 +82,10 @@ struct BattlefieldTile: View {
                     startRadius: 0,
                     endRadius: geometry.size.width * 0.6
                 )
+
+                if !reduceMotion {
+                    ParticleCanvasView(particles: $particles)
+                }
 
                 if let trackerID = commanderDamageTrackerID, let reqEdge = requestingEdge {
                     if player.id == trackerID {
@@ -232,6 +237,26 @@ struct BattlefieldTile: View {
                 }
                 withAnimation(reduceMotion ? nil : .easeOut(duration: 0.4).delay(0.15)) {
                     lifeFlash = false
+                }
+                if !reduceMotion {
+                    let isGain = delta > 0
+                    let count = min(abs(delta), 10) + 5
+                    let now = Date()
+                    for _ in 0..<count {
+                        let angle = CGFloat.random(in: 0...(2 * .pi))
+                        let speed = CGFloat.random(in: 0.15...0.4)
+                        particles.append(Particle(
+                            x: 0.5 + CGFloat.random(in: -0.05...0.05),
+                            y: 0.5 + CGFloat.random(in: -0.05...0.05),
+                            vx: cos(angle) * speed,
+                            vy: sin(angle) * speed + (isGain ? -0.1 : 0.1),
+                            birth: now,
+                            lifetime: Double.random(in: 0.6...1.0),
+                            size: CGFloat.random(in: 3...6),
+                            color: isGain ? Arcane.etherBlue : Arcane.bloodRose,
+                            startOpacity: CGFloat.random(in: 0.6...0.9)
+                        ))
+                    }
                 }
                 withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3).delay(1.2)) {
                     showDelta = false
