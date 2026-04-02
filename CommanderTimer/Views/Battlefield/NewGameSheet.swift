@@ -7,6 +7,7 @@ struct NewGameSheet: View {
     @State private var ghostSeatIndex: Int = 0
     @State private var selectedDetent: PresentationDetent = .medium
     @State private var seatPickerVisible = false
+    @State private var didLoadInitialSelection = false
 
     private var detents: Set<PresentationDetent> {
         playerCount == 3 ? [.medium, .large] : [.medium]
@@ -14,6 +15,10 @@ struct NewGameSheet: View {
 
     private var expandAnimation: Animation {
         .spring(response: 0.45, dampingFraction: 0.85)
+    }
+
+    private var playerCountOptions: [Int] {
+        Array(2...10)
     }
 
     var body: some View {
@@ -24,32 +29,19 @@ struct NewGameSheet: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 24) {
                         SectionCard(title: "Players", subtitle: "How many players this game?") {
-                            HStack(spacing: 16) {
-                                ForEach([3, 4], id: \.self) { count in
+                            LazyVGrid(
+                                columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3),
+                                spacing: 12
+                            ) {
+                                ForEach(playerCountOptions, id: \.self) { count in
                                     Button {
-                                        if count == 3 {
-                                            withAnimation(expandAnimation) {
-                                                playerCount = count
-                                                selectedDetent = .large
-                                            }
-                                            withAnimation(expandAnimation.delay(0.15)) {
-                                                seatPickerVisible = true
-                                            }
-                                        } else {
-                                            withAnimation(.easeOut(duration: 0.2)) {
-                                                seatPickerVisible = false
-                                            }
-                                            withAnimation(expandAnimation.delay(0.18)) {
-                                                playerCount = count
-                                                selectedDetent = .medium
-                                            }
-                                        }
+                                        selectPlayerCount(count, animated: true)
                                     } label: {
                                         Text("\(count)")
-                                            .font(.georgia(28, bold: true))
+                                            .font(.georgia(24, bold: true))
                                             .foregroundStyle(playerCount == count ? Arcane.cream : Arcane.faded)
                                             .frame(maxWidth: .infinity)
-                                            .frame(height: 64)
+                                            .frame(height: 56)
                                             .background(
                                                 playerCount == count ? Arcane.violet.opacity(0.3) : Arcane.dusk,
                                                 in: RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -57,7 +49,9 @@ struct NewGameSheet: View {
                                             .overlay(
                                                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                                                     .stroke(
-                                                        playerCount == count ? Arcane.violet.opacity(0.6) : Color.white.opacity(0.06),
+                                                        playerCount == count
+                                                            ? Arcane.violet.opacity(0.6)
+                                                            : Color.white.opacity(0.06),
                                                         lineWidth: playerCount == count ? 2 : 1
                                                     )
                                             )
@@ -107,6 +101,37 @@ struct NewGameSheet: View {
             }
         }
         .presentationDetents(detents, selection: $selectedDetent)
+        .onAppear {
+            guard didLoadInitialSelection == false else { return }
+            didLoadInitialSelection = true
+            ghostSeatIndex = min(3, max(0, store.state.ghostSeatIndex ?? 0))
+            selectPlayerCount(store.state.players.count, animated: false)
+        }
+    }
+
+    private func selectPlayerCount(_ count: Int, animated: Bool) {
+        let clampedCount = min(10, max(2, count))
+        let updateSelection = {
+            playerCount = clampedCount
+            selectedDetent = clampedCount == 3 ? .large : .medium
+        }
+
+        if animated {
+            withAnimation(expandAnimation) {
+                updateSelection()
+            }
+        } else {
+            updateSelection()
+        }
+
+        let showSeatPicker = clampedCount == 3
+        if animated {
+            withAnimation(showSeatPicker ? expandAnimation.delay(0.15) : .easeOut(duration: 0.2)) {
+                seatPickerVisible = showSeatPicker
+            }
+        } else {
+            seatPickerVisible = showSeatPicker
+        }
     }
 }
 
@@ -114,13 +139,6 @@ struct NewGameSheet: View {
 
 struct GhostSeatPicker: View {
     @Binding var selectedIndex: Int
-
-    private let positions = [
-        (index: 0, label: "Top Left"),
-        (index: 1, label: "Top Right"),
-        (index: 3, label: "Bottom Left"),
-        (index: 2, label: "Bottom Right"),
-    ]
 
     var body: some View {
         VStack(spacing: 6) {

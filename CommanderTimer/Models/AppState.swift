@@ -75,6 +75,9 @@ struct AppState: Codable {
         ghostSeatIndex: Int? = nil,
         chooseFirstPlayer: ([PlayerState]) -> PlayerID? = { $0.randomElement()?.id }
     ) -> AppState {
+        let normalizedGhostSeatIndex = settings.defaultPlayerCount == 3
+            ? min(3, max(0, ghostSeatIndex ?? 0))
+            : nil
         let players = (0..<settings.defaultPlayerCount).map {
             PlayerState.fresh(index: $0, startingLife: settings.startingLife)
         }
@@ -97,7 +100,7 @@ struct AppState: Codable {
             modes: .empty,
             tokens: .empty,
             settings: settings,
-            ghostSeatIndex: ghostSeatIndex
+            ghostSeatIndex: normalizedGhostSeatIndex
         )
     }
 }

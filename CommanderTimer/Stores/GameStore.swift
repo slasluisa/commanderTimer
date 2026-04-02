@@ -150,8 +150,20 @@ final class GameStore: ObservableObject {
             criticalIssues.append("Active player is missing from player list after \(context).")
         }
 
+        if let priorityPlayerID = state.priorityPlayerID, !playerIDs.contains(priorityPlayerID) {
+            criticalIssues.append("Priority player is missing from player list after \(context).")
+        }
+
         if let chessActivePlayerID = state.chessClock.activePlayerID, !playerIDs.contains(chessActivePlayerID) {
             criticalIssues.append("Chess clock active player is missing from player list after \(context).")
+        }
+
+        if state.players.count == 3 {
+            if let ghostSeatIndex = state.ghostSeatIndex, !(0...3).contains(ghostSeatIndex) {
+                criticalIssues.append("Ghost seat index is out of range after \(context).")
+            }
+        } else if state.ghostSeatIndex != nil {
+            criticalIssues.append("Ghost seat index is set for non-3-player game after \(context).")
         }
 
         for issue in criticalIssues {

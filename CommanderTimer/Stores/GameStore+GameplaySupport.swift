@@ -40,6 +40,31 @@ extension GameStore {
         validateStateSnapshot(context: "sync ancillary state")
     }
 
+    func normalizeGhostSeatIndex() {
+        if state.players.count == 3 {
+            state.ghostSeatIndex = min(3, max(0, state.ghostSeatIndex ?? 0))
+        } else {
+            state.ghostSeatIndex = nil
+        }
+    }
+
+    func syncClockOwner(resetRunningSince: Bool = false, forceTimestampWhenOwnerExists: Bool = false) {
+        let clockOwnerID = state.priorityPlayerID ?? state.activePlayerID
+        state.chessClock.activePlayerID = clockOwnerID
+
+        if resetRunningSince {
+            if clockOwnerID == nil {
+                state.chessClock.runningSince = nil
+            } else if forceTimestampWhenOwnerExists || (state.chessClock.isEnabled && state.chessClock.isRunning) {
+                state.chessClock.runningSince = now
+            } else {
+                state.chessClock.runningSince = nil
+            }
+        } else if clockOwnerID == nil {
+            state.chessClock.runningSince = nil
+        }
+    }
+
     func refreshCommanderDamageNames() {
         let names = Dictionary(uniqueKeysWithValues: state.players.map { ($0.id, $0.name) })
         for playerIndex in state.players.indices {

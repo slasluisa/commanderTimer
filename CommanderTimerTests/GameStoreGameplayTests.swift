@@ -293,6 +293,17 @@ final class GameStoreGameplayTests: GameStoreTestBase {
     }
 
     @MainActor
+    func testResetGameAppliesRequestedPlayerCountAndGhostSeat() throws {
+        let store = try makeStore()
+
+        store.resetGame(playerCount: 3, ghostSeatIndex: 9)
+
+        XCTAssertEqual(store.state.players.count, 3)
+        XCTAssertEqual(store.state.settings.defaultPlayerCount, 3)
+        XCTAssertEqual(store.state.ghostSeatIndex, 3)
+    }
+
+    @MainActor
     func testValidateStateSnapshotReportsMissingActivePlayer() throws {
         var reportedIssues: [String] = []
         let store = try makeStore(
@@ -304,6 +315,20 @@ final class GameStoreGameplayTests: GameStoreTestBase {
         store.validateStateSnapshot(context: "test validation")
 
         XCTAssertEqual(reportedIssues, ["Active player is missing from player list after test validation."])
+    }
+
+    @MainActor
+    func testValidateStateSnapshotReportsMissingPriorityPlayer() throws {
+        var reportedIssues: [String] = []
+        let store = try makeStore(
+            invariantFailureHandler: { reportedIssues.append($0) }
+        )
+
+        store.state.priorityPlayerID = PlayerID()
+
+        store.validateStateSnapshot(context: "priority validation")
+
+        XCTAssertEqual(reportedIssues, ["Priority player is missing from player list after priority validation."])
     }
 
     @MainActor
@@ -321,6 +346,20 @@ final class GameStoreGameplayTests: GameStoreTestBase {
             reportedIssues,
             ["Chess clock active player is missing from player list after clock validation."]
         )
+    }
+
+    @MainActor
+    func testValidateStateSnapshotReportsGhostSeatForNonThreePlayerGame() throws {
+        var reportedIssues: [String] = []
+        let store = try makeStore(
+            invariantFailureHandler: { reportedIssues.append($0) }
+        )
+
+        store.state.ghostSeatIndex = 0
+
+        store.validateStateSnapshot(context: "ghost validation")
+
+        XCTAssertEqual(reportedIssues, ["Ghost seat index is set for non-3-player game after ghost validation."])
     }
 
     @MainActor
@@ -390,6 +429,28 @@ final class GameStoreGameplayTests: GameStoreTestBase {
     }
 
     @MainActor
+    func testPlayerStoreSetPlayerCountClearsRemovedPriorityPlayerAndReturnsClockToActivePlayer() throws {
+        let seededDate = Date(timeIntervalSinceReferenceDate: 2_244)
+        let store = try makeStore(dateProvider: FixedDateProvider(value: seededDate))
+        let activePlayerID = store.state.players[0].id
+        let removedPriorityPlayerID = store.state.players[3].id
+        store.state.isGameStarted = true
+        store.state.activePlayerID = activePlayerID
+        store.state.priorityPlayerID = removedPriorityPlayerID
+        store.state.chessClock.isEnabled = true
+        store.state.chessClock.isRunning = true
+        store.state.chessClock.activePlayerID = removedPriorityPlayerID
+        store.state.chessClock.runningSince = seededDate.addingTimeInterval(-10)
+
+        store.playerStore.setPlayerCount(2)
+
+        XCTAssertNil(store.state.priorityPlayerID)
+        XCTAssertEqual(store.state.activePlayerID, activePlayerID)
+        XCTAssertEqual(store.state.chessClock.activePlayerID, activePlayerID)
+        XCTAssertEqual(store.state.chessClock.runningSince, seededDate)
+    }
+
+    @MainActor
     func testPlayerStoreToggleEliminationReassignsActivePlayer() throws {
         let seededDate = Date(timeIntervalSinceReferenceDate: 2_333)
         let store = try makeStore(dateProvider: FixedDateProvider(value: seededDate))
@@ -404,6 +465,28 @@ final class GameStoreGameplayTests: GameStoreTestBase {
         XCTAssertEqual(store.state.activePlayerID, expectedNextPlayerID)
         XCTAssertEqual(store.state.turnStartedAt, seededDate)
         XCTAssertEqual(store.state.chessClock.activePlayerID, expectedNextPlayerID)
+        XCTAssertEqual(store.state.chessClock.runningSince, seededDate)
+    }
+
+    @MainActor
+    func testPlayerStoreToggleEliminationClearsPriorityForEliminatedPlayer() throws {
+        let seededDate = Date(timeIntervalSinceReferenceDate: 2_355)
+        let store = try makeStore(dateProvider: FixedDateProvider(value: seededDate))
+        let activePlayerID = store.state.players[0].id
+        let priorityPlayerID = store.state.players[1].id
+        store.state.isGameStarted = true
+        store.state.activePlayerID = activePlayerID
+        store.state.priorityPlayerID = priorityPlayerID
+        store.state.chessClock.isEnabled = true
+        store.state.chessClock.isRunning = true
+        store.state.chessClock.activePlayerID = priorityPlayerID
+        store.state.chessClock.runningSince = seededDate.addingTimeInterval(-12)
+
+        store.playerStore.toggleElimination(for: priorityPlayerID)
+
+        XCTAssertTrue(store.state.players[1].isEliminated)
+        XCTAssertNil(store.state.priorityPlayerID)
+        XCTAssertEqual(store.state.chessClock.activePlayerID, activePlayerID)
         XCTAssertEqual(store.state.chessClock.runningSince, seededDate)
     }
 

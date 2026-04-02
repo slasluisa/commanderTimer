@@ -15,6 +15,7 @@ final class PlayerStore {
     func setPlayerCount(_ newCount: Int) {
         let clamped = min(10, max(2, newCount))
         if clamped == store.state.players.count { return }
+        let previousClockOwnerID = store.state.priorityPlayerID ?? store.state.activePlayerID
 
         if clamped > store.state.players.count {
             let extra = (store.state.players.count..<clamped).map {
@@ -27,20 +28,22 @@ final class PlayerStore {
             store.state.turnMetrics.removeAll { removedIDs.contains($0.playerID) }
             store.state.chessClock.banks.removeAll { removedIDs.contains($0.playerID) }
 
+            if let priorityPlayerID = store.state.priorityPlayerID, removedIDs.contains(priorityPlayerID) {
+                store.state.priorityPlayerID = nil
+            }
+
             if let activePlayerID = store.state.activePlayerID, removedIDs.contains(activePlayerID) {
                 store.state.activePlayerID = store.state.players.first?.id
                 store.state.turnStartedAt = store.now
-                store.state.chessClock.activePlayerID = store.state.activePlayerID
-                store.state.chessClock.runningSince = store.now
             }
         }
 
-        // Keep ghostSeatIndex in sync: only meaningful for 3-player games.
-        if clamped == 3 && store.state.ghostSeatIndex == nil {
-            store.state.ghostSeatIndex = 0
-        } else if clamped != 3 {
-            store.state.ghostSeatIndex = nil
-        }
+        store.normalizeGhostSeatIndex()
+        let currentClockOwnerID = store.state.priorityPlayerID ?? store.state.activePlayerID
+        store.syncClockOwner(
+            resetRunningSince: currentClockOwnerID != previousClockOwnerID,
+            forceTimestampWhenOwnerExists: true
+        )
 
         store.reseatPlayers()
         store.syncAncillaryState()
@@ -79,6 +82,7 @@ final class PlayerStore {
     }
 
     func toggleElimination(for playerID: PlayerID) {
+        let previousClockOwnerID = store.state.priorityPlayerID ?? store.state.activePlayerID
         store.updatePlayer(playerID) { player in
             player.isEliminated.toggle()
         }
@@ -92,6 +96,11 @@ final class PlayerStore {
             store.playFeedback(.tap)
         }
 
+        if store.state.priorityPlayerID == playerID,
+           store.state.players.first(where: { $0.id == playerID })?.isEliminated == true {
+            store.state.priorityPlayerID = nil
+        }
+
         if store.state.activePlayerID == playerID, store.activePlayer?.isEliminated == true {
             let replacementID = store.nextAlivePlayerID(after: playerID) ?? store.state.players.first?.id
             if replacementID == nil {
@@ -101,10 +110,13 @@ final class PlayerStore {
             }
             store.state.activePlayerID = replacementID
             store.state.turnStartedAt = store.now
-            store.state.chessClock.activePlayerID = store.state.activePlayerID
-            store.state.chessClock.runningSince = store.now
         }
 
+        let currentClockOwnerID = store.state.priorityPlayerID ?? store.state.activePlayerID
+        store.syncClockOwner(
+            resetRunningSince: currentClockOwnerID != previousClockOwnerID,
+            forceTimestampWhenOwnerExists: true
+        )
         store.validateStateSnapshot(context: "toggle elimination")
     }
 
