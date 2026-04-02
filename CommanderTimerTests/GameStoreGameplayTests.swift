@@ -304,6 +304,16 @@ final class GameStoreGameplayTests: GameStoreTestBase {
     }
 
     @MainActor
+    func testResetGameClampsUnsupportedPlayerCountIntoSupportedRange() throws {
+        let store = try makeStore()
+
+        store.resetGame(playerCount: 2)
+
+        XCTAssertEqual(store.state.players.count, 3)
+        XCTAssertEqual(store.state.settings.defaultPlayerCount, 3)
+    }
+
+    @MainActor
     func testValidateStateSnapshotReportsMissingActivePlayer() throws {
         var reportedIssues: [String] = []
         let store = try makeStore(
@@ -363,7 +373,7 @@ final class GameStoreGameplayTests: GameStoreTestBase {
     }
 
     @MainActor
-    func testValidateStateSnapshotReportsNoPlayersOnInitialLoad() throws {
+    func testInitialLoadRecoversFromMissingPlayersIntoSupportedRange() throws {
         var reportedIssues: [String] = []
         var invalidState = AppState.fresh { $0.first?.id }
         invalidState.players = []
@@ -376,18 +386,15 @@ final class GameStoreGameplayTests: GameStoreTestBase {
             recoveryMessages: []
         )
 
-        _ = try makeStore(
+        let store = try makeStore(
             loadResult: loadResult,
             invariantFailureHandler: { reportedIssues.append($0) }
         )
 
-        XCTAssertEqual(
-            reportedIssues,
-            [
-                "State has no players after initial load.",
-                "Chess clock active player is missing from player list after initial load.",
-            ]
-        )
+        XCTAssertTrue(reportedIssues.isEmpty)
+        XCTAssertEqual(store.state.players.count, 3)
+        XCTAssertEqual(Set(store.state.turnMetrics.map(\.playerID)), Set(store.state.players.map(\.id)))
+        XCTAssertEqual(Set(store.state.chessClock.banks.map(\.playerID)), Set(store.state.players.map(\.id)))
     }
 
     @MainActor
@@ -415,11 +422,11 @@ final class GameStoreGameplayTests: GameStoreTestBase {
         store.state.chessClock.activePlayerID = removedActivePlayerID
         store.state.chessClock.runningSince = seededDate.addingTimeInterval(-10)
 
-        store.playerStore.setPlayerCount(2)
+        store.playerStore.setPlayerCount(3)
 
-        XCTAssertEqual(store.state.players.count, 2)
-        XCTAssertEqual(store.state.players.map(\.seat), [1, 2])
-        XCTAssertEqual(store.state.players.map(\.name), ["Player 1", "Player 2"])
+        XCTAssertEqual(store.state.players.count, 3)
+        XCTAssertEqual(store.state.players.map(\.seat), [1, 2, 3])
+        XCTAssertEqual(store.state.players.map(\.name), ["Player 1", "Player 2", "Player 3"])
         XCTAssertEqual(store.state.activePlayerID, store.state.players.first?.id)
         XCTAssertEqual(store.state.turnStartedAt, seededDate)
         XCTAssertEqual(store.state.chessClock.activePlayerID, store.state.players.first?.id)
@@ -442,12 +449,32 @@ final class GameStoreGameplayTests: GameStoreTestBase {
         store.state.chessClock.activePlayerID = removedPriorityPlayerID
         store.state.chessClock.runningSince = seededDate.addingTimeInterval(-10)
 
-        store.playerStore.setPlayerCount(2)
+        store.playerStore.setPlayerCount(3)
 
         XCTAssertNil(store.state.priorityPlayerID)
         XCTAssertEqual(store.state.activePlayerID, activePlayerID)
         XCTAssertEqual(store.state.chessClock.activePlayerID, activePlayerID)
         XCTAssertEqual(store.state.chessClock.runningSince, seededDate)
+    }
+
+    @MainActor
+    func testInitialLoadNormalizesUnsupportedPlayerCounts() throws {
+        var invalidState = AppState.fresh()
+        invalidState.settings.defaultPlayerCount = 2
+        invalidState.players = Array(invalidState.players.prefix(2))
+        invalidState.activePlayerID = invalidState.players.first?.id
+        invalidState.turnMetrics = Array(invalidState.turnMetrics.prefix(2))
+        invalidState.chessClock.banks = Array(invalidState.chessClock.banks.prefix(2))
+        invalidState.chessClock.activePlayerID = invalidState.players.first?.id
+        let loadResult = PersistenceLoadResult(state: invalidState, history: [], recoveryMessages: [])
+
+        let store = try makeStore(loadResult: loadResult)
+
+        XCTAssertEqual(store.state.players.count, 3)
+        XCTAssertEqual(store.state.settings.defaultPlayerCount, 3)
+        XCTAssertEqual(store.state.players.map(\.seat), [1, 2, 3])
+        XCTAssertEqual(Set(store.state.turnMetrics.map(\.playerID)), Set(store.state.players.map(\.id)))
+        XCTAssertEqual(Set(store.state.chessClock.banks.map(\.playerID)), Set(store.state.players.map(\.id)))
     }
 
     @MainActor
@@ -511,7 +538,14 @@ final class GameStoreGameplayTests: GameStoreTestBase {
 
     @MainActor
     func testPublicPlayerConfigurationMutatorsUpdateStateAndCounters() throws {
-        let store = try makeStore()
+        var settings = AppSettings.defaultSettings
+        settings.defaultPlayerCount = 3
+        let loadResult = PersistenceLoadResult(
+            state: AppState.fresh(settings: settings) { $0.first?.id },
+            history: [],
+            recoveryMessages: []
+        )
+        let store = try makeStore(loadResult: loadResult)
         let playerID = store.state.players[0].id
         let originalCount = store.state.players.count
         let commanderTaxID = try XCTUnwrap(

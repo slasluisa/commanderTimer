@@ -24,7 +24,7 @@ struct SettingsView: View {
                         Divider().background(Color.white.opacity(0.08))
                         ArcaneSliderRow(
                             label: "Default players", valueText: "\(Int(defaultPlayers))", value: $defaultPlayers,
-                            range: 2...10, step: 1)
+                            range: Double(AppSettings.supportedPlayerCounts.lowerBound)...Double(AppSettings.supportedPlayerCounts.upperBound), step: 1)
                         Divider().background(Color.white.opacity(0.08))
                         ArcaneSliderRow(
                             label: "Chess clock (min)", valueText: "\(Int(defaultChessMinutes))",

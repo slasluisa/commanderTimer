@@ -75,11 +75,13 @@ struct AppState: Codable {
         ghostSeatIndex: Int? = nil,
         chooseFirstPlayer: ([PlayerState]) -> PlayerID? = { $0.randomElement()?.id }
     ) -> AppState {
-        let normalizedGhostSeatIndex = settings.defaultPlayerCount == 3
+        var normalizedSettings = settings
+        normalizedSettings.defaultPlayerCount = AppSettings.clampedPlayerCount(settings.defaultPlayerCount)
+        let normalizedGhostSeatIndex = normalizedSettings.defaultPlayerCount == 3
             ? min(3, max(0, ghostSeatIndex ?? 0))
             : nil
-        let players = (0..<settings.defaultPlayerCount).map {
-            PlayerState.fresh(index: $0, startingLife: settings.startingLife)
+        let players = (0..<normalizedSettings.defaultPlayerCount).map {
+            PlayerState.fresh(index: $0, startingLife: normalizedSettings.startingLife)
         }
 
         return AppState(
@@ -91,7 +93,7 @@ struct AppState: Codable {
             gameClock: StopwatchState(accumulated: 0, runningSince: nil),
             chessClock: ChessClockState.makeFresh(
                 players: players,
-                minutesPerPlayer: settings.defaultChessMinutes,
+                minutesPerPlayer: normalizedSettings.defaultChessMinutes,
                 running: false
             ),
             turnMetrics: players.map { PlayerTurnMetric(playerID: $0.id) },
@@ -99,7 +101,7 @@ struct AppState: Codable {
             gameLog: [],
             modes: .empty,
             tokens: .empty,
-            settings: settings,
+            settings: normalizedSettings,
             ghostSeatIndex: normalizedGhostSeatIndex
         )
     }

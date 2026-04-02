@@ -18,7 +18,7 @@ struct NewGameSheet: View {
     }
 
     private var playerCountOptions: [Int] {
-        Array(2...10)
+        Array(AppSettings.supportedPlayerCounts)
     }
 
     var body: some View {
@@ -110,7 +110,7 @@ struct NewGameSheet: View {
     }
 
     private func selectPlayerCount(_ count: Int, animated: Bool) {
-        let clampedCount = min(10, max(2, count))
+        let clampedCount = AppSettings.clampedPlayerCount(count)
         let updateSelection = {
             playerCount = clampedCount
             selectedDetent = clampedCount == 3 ? .large : .medium

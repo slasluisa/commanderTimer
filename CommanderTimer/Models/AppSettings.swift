@@ -18,6 +18,8 @@ enum OrientationLock: String, Codable, CaseIterable {
 }
 
 struct AppSettings: Codable {
+    static let supportedPlayerCounts = 3...4
+
     var startingLife: Int
     var defaultPlayerCount: Int
     var defaultChessMinutes: Double
@@ -52,7 +54,7 @@ struct AppSettings: Codable {
         autoEliminateOnZeroLife: Bool = true
     ) {
         self.startingLife = startingLife
-        self.defaultPlayerCount = defaultPlayerCount
+        self.defaultPlayerCount = Self.clampedPlayerCount(defaultPlayerCount)
         self.defaultChessMinutes = defaultChessMinutes
         self.prefersReducedAnimations = prefersReducedAnimations
         self.soundEnabled = soundEnabled
@@ -65,7 +67,7 @@ struct AppSettings: Codable {
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         startingLife = try container.decode(Int.self, forKey: .startingLife)
-        defaultPlayerCount = try container.decode(Int.self, forKey: .defaultPlayerCount)
+        defaultPlayerCount = Self.clampedPlayerCount(try container.decode(Int.self, forKey: .defaultPlayerCount))
         defaultChessMinutes = try container.decode(Double.self, forKey: .defaultChessMinutes)
         prefersReducedAnimations = try container.decodeIfPresent(Bool.self, forKey: .prefersReducedAnimations) ?? false
         soundEnabled = try container.decodeIfPresent(Bool.self, forKey: .soundEnabled) ?? true
@@ -73,5 +75,9 @@ struct AppSettings: Codable {
         poisonThreshold = try container.decodeIfPresent(Int.self, forKey: .poisonThreshold) ?? 10
         commanderDamageThreshold = try container.decodeIfPresent(Int.self, forKey: .commanderDamageThreshold) ?? 21
         autoEliminateOnZeroLife = try container.decodeIfPresent(Bool.self, forKey: .autoEliminateOnZeroLife) ?? true
+    }
+
+    static func clampedPlayerCount(_ count: Int) -> Int {
+        min(supportedPlayerCounts.upperBound, max(supportedPlayerCounts.lowerBound, count))
     }
 }

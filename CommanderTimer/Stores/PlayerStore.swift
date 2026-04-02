@@ -13,7 +13,7 @@ final class PlayerStore {
     }
 
     func setPlayerCount(_ newCount: Int) {
-        let clamped = min(10, max(2, newCount))
+        let clamped = AppSettings.clampedPlayerCount(newCount)
         if clamped == store.state.players.count { return }
         let previousClockOwnerID = store.state.priorityPlayerID ?? store.state.activePlayerID
 

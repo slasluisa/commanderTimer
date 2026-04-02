@@ -127,7 +127,7 @@ struct GameCenterView: View {
                                 get: { store.state.players.count },
                                 set: { store.setPlayerCount($0) }
                             ),
-                            in: 2...10
+                            in: AppSettings.supportedPlayerCounts
                         )
                         .foregroundStyle(Arcane.cream)
 

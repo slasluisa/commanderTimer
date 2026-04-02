@@ -38,7 +38,7 @@ final class TurnEngine {
         DiagnosticsCenter.shared.recordAnalytics("game_reset", metadata: ["players": "\(store.state.players.count)"])
         var settings = store.state.settings
         if let playerCount {
-            settings.defaultPlayerCount = min(10, max(2, playerCount))
+            settings.defaultPlayerCount = AppSettings.clampedPlayerCount(playerCount)
         }
         store.state = AppState.fresh(settings: settings, ghostSeatIndex: ghostSeatIndex) { players in
             store.randomizer.element(from: players)?.id
@@ -56,7 +56,7 @@ final class TurnEngine {
         store.rouletteHighlightID = nil
 
         let players = store.state.players
-        guard players.count >= 2 else {
+        guard players.count > 1 else {
             store.rouletteHighlightID = players.first?.id
             store.rouletteFinished = true
             return

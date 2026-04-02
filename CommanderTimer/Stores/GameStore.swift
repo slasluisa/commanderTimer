@@ -58,6 +58,7 @@ final class GameStore: ObservableObject {
         gameHistory = loaded.history
         persistenceRecoveryMessages = loaded.recoveryMessages
 
+        normalizeSupportedPlayerCounts()
         persistenceCoordinator.migrateLegacyThemeImagesIfNeeded()
         soundPlayer.isEnabled = state.settings.soundEnabled
         Self.applyOrientationLock(state.settings.orientationLock)
@@ -123,7 +124,7 @@ final class GameStore: ObservableObject {
     }
 
     func setDefaultPlayerCountSetting(_ count: Int) {
-        state.settings.defaultPlayerCount = count
+        state.settings.defaultPlayerCount = AppSettings.clampedPlayerCount(count)
     }
 
     func setPoisonThreshold(_ threshold: Int) {
@@ -144,6 +145,10 @@ final class GameStore: ObservableObject {
 
         if state.players.isEmpty {
             criticalIssues.append("State has no players after \(context).")
+        }
+
+        if !AppSettings.supportedPlayerCounts.contains(state.players.count) {
+            criticalIssues.append("Unsupported player count \(state.players.count) after \(context).")
         }
 
         if let activePlayerID = state.activePlayerID, !playerIDs.contains(activePlayerID) {
@@ -191,5 +196,12 @@ final class GameStore: ObservableObject {
     nonisolated private static func defaultInvariantFailureHandler(_ message: String) {
         guard _isDebugAssertConfiguration() else { return }
         assertionFailure(message)
+    }
+
+    private func normalizeSupportedPlayerCounts() {
+        state.settings.defaultPlayerCount = AppSettings.clampedPlayerCount(state.settings.defaultPlayerCount)
+
+        guard !AppSettings.supportedPlayerCounts.contains(state.players.count) else { return }
+        playerStore.setPlayerCount(AppSettings.clampedPlayerCount(state.players.count))
     }
 }
