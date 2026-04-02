@@ -6,6 +6,9 @@
 - Keep feature logic in the right layer: views render, stores coordinate, services perform side effects.
 - Prefer focused files over adding another responsibility to an existing large file.
 - Add or update tests for every behavior change, or explicitly document why automated coverage is not feasible.
+- Push tests to the lowest tier that covers the behavior: unit > wiring > UI (see `docs/testing-coverage.md`).
+- When changing view-to-store bindings or accessibility identifiers, add or update a ViewInspector wiring test.
+- Only add UI tests for behaviors requiring the simulator (orientation, process lifecycle, launch timing).
 - Run the existing affected tests before review instead of assuming older expectations still hold.
 - Update stale tests in the same change when behavior intentionally changes.
 - Add regression coverage by default for gameplay, persistence, timer, diagnostics, and critical UI-flow changes.

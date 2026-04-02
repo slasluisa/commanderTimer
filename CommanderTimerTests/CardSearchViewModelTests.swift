@@ -189,6 +189,43 @@ final class CardSearchViewModelTests: XCTestCase {
         XCTAssertEqual(requests, ["stub://printings/sol-ring"])
     }
 
+    func testCardSearchWithNoResultsShowsEmptyState() async throws {
+        let cardService = StubCardService(searchResults: [
+            "no match": .success([])
+        ])
+        let viewModel = CardSearchViewModel(cardService: cardService)
+
+        viewModel.searchText = "no match"
+        viewModel.submitSearch()
+        await waitUntil("Expected empty search results to finish.") {
+            viewModel.hasSearched && !viewModel.isLoading
+        }
+
+        XCTAssertTrue(viewModel.cards.isEmpty)
+        XCTAssertTrue(viewModel.hasSearched)
+        XCTAssertNil(viewModel.errorMessage)
+    }
+
+    func testCardSearchIsLoadingDuringSlowRequest() async throws {
+        let card = makeCard(id: "sol-ring", name: "Sol Ring", printsSearchURI: "stub://printings/sol-ring")
+        let cardService = StubCardService(
+            searchResults: ["Slow": .success([card])],
+            searchDelayNanoseconds: ["Slow": 2_000_000_000]
+        )
+        let viewModel = CardSearchViewModel(cardService: cardService)
+
+        viewModel.searchText = "Slow"
+        viewModel.submitSearch()
+        await waitUntil("Expected slow search to begin loading.") {
+            viewModel.isLoading
+        }
+
+        XCTAssertTrue(viewModel.isLoading)
+        XCTAssertFalse(viewModel.hasSearched)
+
+        viewModel.cancelOutstandingWork()
+    }
+
     private func waitUntil(
         _ message: String, timeoutNanoseconds: UInt64 = 1_000_000_000, condition: @escaping () -> Bool
     ) async {

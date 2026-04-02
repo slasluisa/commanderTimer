@@ -195,6 +195,60 @@ final class GameStorePlayerStateTests: GameStoreTestBase {
     }
 
     @MainActor
+    func testSetLifeUpdatesPlayerLifeTotal() throws {
+        let store = try makeStore()
+        let playerID = store.state.players[0].id
+
+        store.setLife(for: playerID, to: 42)
+
+        XCTAssertEqual(store.state.players[0].life, 42)
+    }
+
+    @MainActor
+    func testSetLifeToZeroTriggersElimination() throws {
+        let store = try makeStore()
+        let playerID = store.state.players[0].id
+
+        store.setLife(for: playerID, to: 0)
+
+        XCTAssertTrue(store.state.players[0].isEliminated)
+    }
+
+    @MainActor
+    func testSetLifeLogsTransition() throws {
+        let store = try makeStore()
+        let playerID = store.state.players[0].id
+
+        store.setLife(for: playerID, to: 42)
+
+        let logEntry = store.state.gameLog.first
+        XCTAssertNotNil(logEntry)
+        XCTAssertTrue(logEntry?.message.contains("40") == true)
+        XCTAssertTrue(logEntry?.message.contains("42") == true)
+    }
+
+    @MainActor
+    func testRenamePlayerUpdatesName() throws {
+        let store = try makeStore()
+        let playerID = store.state.players[0].id
+
+        store.renamePlayer(playerID, to: "Alela")
+
+        XCTAssertEqual(store.state.players[0].name, "Alela")
+    }
+
+    @MainActor
+    func testRenamePlayerWithEmptyStringFallsBackToDefault() throws {
+        let store = try makeStore()
+        let playerID = store.state.players[0].id
+        let seat = store.state.players[0].seat
+
+        store.renamePlayer(playerID, to: "")
+
+        XCTAssertEqual(store.state.players[0].name, "Player \(seat)")
+    }
+
+    @MainActor
     func testArchiveCurrentGameCapturesWinnerAndHistory() throws {
         let store = try makeStore()
         let winnerName = store.state.players[0].name

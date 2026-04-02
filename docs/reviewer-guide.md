@@ -45,13 +45,17 @@ Primary references:
 
 ## Expected Test Scope
 
-- Pure rules or invariant-sensitive state changes should add or update unit tests in `CommanderTimerTests`.
-- Persistence, migration, diagnostics, or recovery behavior should add regression coverage near the existing persistence/diagnostics tests.
-- View-model async changes should add tests for loading, cancellation, retry, and user-facing error mapping.
-- UI flow changes should update `CommanderTimerUITests` when they affect navigation, persistence across relaunch, or critical screen states.
-- Reviewers should expect every behavior change to add or update tests, or to include a short explicit explanation for why automated coverage is not feasible.
-- Reviewers should confirm the author ran the existing affected tests instead of assuming older expectations still hold.
-- If a change intentionally shifts behavior, reviewers should expect stale tests to be updated in the same change.
+Tests follow a three-tier strategy (see `docs/testing-coverage.md` for full details). The guiding principle is to push tests to the lowest tier that can cover the behavior.
+
+- **Unit tests** (Tier 1): Pure rules, store logic, ViewModel async flows, persistence, performance budgets. This is the default tier for any behavior change.
+- **View wiring tests** (Tier 2): ViewInspector tests that verify buttons and controls are connected to the correct store methods. Add or update these when changing view-to-store bindings, accessibility identifiers, or tap handler wiring.
+- **UI tests** (Tier 3): Reserved for behaviors requiring the simulator — orientation, dynamic type, process lifecycle, launch performance. Do not add UI tests for logic that can be covered at Tier 1 or Tier 2.
+
+Reviewers should:
+- Expect every behavior change to add or update tests, or include a short explicit explanation for why automated coverage is not feasible.
+- Confirm the author ran the existing affected tests instead of assuming older expectations still hold.
+- Expect stale tests to be updated in the same change if behavior intentionally shifts.
+- Push back on new UI tests that could be covered by unit or wiring tests instead.
 
 Current command shortcuts:
 

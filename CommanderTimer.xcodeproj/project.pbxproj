@@ -37,6 +37,9 @@
 		A10000000000000000000031 /* ModesViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000033 /* ModesViewModelTests.swift */; };
 		A10000000000000000000032 /* ScryfallServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000034 /* ScryfallServiceTests.swift */; };
 		A10000000000000000000033 /* PerformanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000035 /* PerformanceTests.swift */; };
+		A10000000000000000000050 /* GameStoreTokenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000050 /* GameStoreTokenTests.swift */; };
+		A10000000000000000000051 /* ViewWiringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000051 /* ViewWiringTests.swift */; };
+		A10000000000000000000060 /* ViewInspector in Frameworks */ = {isa = PBXBuildFile; productRef = AD0000000000000000000001 /* ViewInspector */; };
 		A1000000000000000000001A /* BattlefieldTileViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001C /* BattlefieldTileViews.swift */; };
 		A1000000000000000000001B /* BattlefieldCenterHubViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001D /* BattlefieldCenterHubViews.swift */; };
 		A1000000000000000000001C /* PlayerDetailViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001E /* PlayerDetailViews.swift */; };
@@ -130,6 +133,8 @@
 		A20000000000000000000033 /* ModesViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModesViewModelTests.swift; sourceTree = "<group>"; };
 		A20000000000000000000034 /* ScryfallServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScryfallServiceTests.swift; sourceTree = "<group>"; };
 		A20000000000000000000035 /* PerformanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerformanceTests.swift; sourceTree = "<group>"; };
+		A20000000000000000000050 /* GameStoreTokenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameStoreTokenTests.swift; sourceTree = "<group>"; };
+		A20000000000000000000051 /* ViewWiringTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewWiringTests.swift; sourceTree = "<group>"; };
 		A2000000000000000000001C /* BattlefieldTileViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattlefieldTileViews.swift; sourceTree = "<group>"; };
 		A2000000000000000000001D /* BattlefieldCenterHubViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattlefieldCenterHubViews.swift; sourceTree = "<group>"; };
 		A2000000000000000000001E /* PlayerDetailViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerDetailViews.swift; sourceTree = "<group>"; };
@@ -184,6 +189,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A10000000000000000000060 /* ViewInspector in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -376,6 +382,8 @@
 				A20000000000000000000033 /* ModesViewModelTests.swift */,
 				A20000000000000000000034 /* ScryfallServiceTests.swift */,
 				A20000000000000000000035 /* PerformanceTests.swift */,
+				A20000000000000000000050 /* GameStoreTokenTests.swift */,
+				A20000000000000000000051 /* ViewWiringTests.swift */,
 			);
 			path = CommanderTimerTests;
 			sourceTree = "<group>";
@@ -422,6 +430,9 @@
 				AB0000000000000000000001 /* PBXTargetDependency */,
 			);
 			name = CommanderTimerTests;
+			packageProductDependencies = (
+				AD0000000000000000000001 /* ViewInspector */,
+			);
 			productName = CommanderTimerTests;
 			productReference = A20000000000000000000016 /* CommanderTimerTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -478,6 +489,9 @@
 			mainGroup = A40000000000000000000001;
 			productRefGroup = A40000000000000000000003 /* Products */;
 			projectDirPath = "";
+			packageReferences = (
+				AC0000000000000000000001 /* XCRemoteSwiftPackageReference "ViewInspector" */,
+			);
 			projectRoot = "";
 			targets = (
 				A50000000000000000000001 /* CommanderTimer */,
@@ -592,6 +606,8 @@
 				A10000000000000000000031 /* ModesViewModelTests.swift in Sources */,
 				A10000000000000000000032 /* ScryfallServiceTests.swift in Sources */,
 				A10000000000000000000033 /* PerformanceTests.swift in Sources */,
+				A10000000000000000000050 /* GameStoreTokenTests.swift in Sources */,
+				A10000000000000000000051 /* ViewWiringTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -907,6 +923,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		AC0000000000000000000001 /* XCRemoteSwiftPackageReference "ViewInspector" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/nalexn/ViewInspector";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.10.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		AD0000000000000000000001 /* ViewInspector */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AC0000000000000000000001 /* XCRemoteSwiftPackageReference "ViewInspector" */;
+			productName = ViewInspector;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A70000000000000000000001 /* Project object */;
 }

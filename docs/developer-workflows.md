@@ -41,6 +41,8 @@ For non-trivial product or architecture changes:
 - Run the existing tests that cover the changed area before review; do not assume older expectations are still valid.
 - If the change intentionally alters behavior, update the old tests in the same change so the suite describes the new contract.
 - For gameplay, persistence, timers, diagnostics, and critical UI flows, default to adding regression tests alongside the production code change.
+- **Push tests down**: prefer unit tests (Tier 1) over wiring tests (Tier 2) over UI tests (Tier 3). Only use UI tests when the behavior requires the simulator. See `docs/testing-coverage.md` for the full tier definitions.
+- When adding or changing a view-to-store binding, add a ViewInspector wiring test in `ViewWiringTests.swift` to verify the button triggers the correct store method.
 
 ## Branch Protection
 

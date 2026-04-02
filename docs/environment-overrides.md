@@ -44,3 +44,7 @@ These environment variables are used by the app and test targets to isolate stat
 - UI tests set unique persistence directories and user-default suites per run.
 - Stub Scryfall responses are useful for offline development and deterministic UI flows.
 - Any new environment override should be documented here when added.
+
+## UI Test Scope
+
+The UI test suite covers only behaviors requiring the simulator: orientation changes, dynamic type, persistence across process lifecycle, launch performance, and sheet presentation lifecycle. Logic previously tested through UI tests (tokens, clock controls, card search, manual life entry, modes, player editing) is now covered by unit tests and ViewInspector wiring tests. See `docs/testing-coverage.md` for the full testing strategy.

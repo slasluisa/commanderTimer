@@ -268,6 +268,54 @@ final class GameStoreGameplayTests: GameStoreTestBase {
     }
 
     @MainActor
+    func testToggleChessClockEnablesWhenDisabled() throws {
+        let store = try makeStore()
+        let playerID = store.state.players[0].id
+        store.state.activePlayerID = playerID
+        store.state.chessClock.isEnabled = false
+
+        store.toggleChessClock()
+
+        XCTAssertTrue(store.state.chessClock.isEnabled)
+        XCTAssertTrue(store.state.chessClock.isRunning)
+        XCTAssertEqual(store.state.chessClock.activePlayerID, playerID)
+    }
+
+    @MainActor
+    func testToggleChessClockPausesSetsIsRunningFalse() throws {
+        let store = try makeStore()
+        let playerID = store.state.players[0].id
+        store.now = Date(timeIntervalSinceReferenceDate: 100)
+        store.state.activePlayerID = playerID
+        store.state.chessClock.isEnabled = true
+        store.state.chessClock.isRunning = true
+        store.state.chessClock.activePlayerID = playerID
+        store.state.chessClock.runningSince = store.now
+
+        store.toggleChessClock()
+
+        XCTAssertFalse(store.state.chessClock.isRunning)
+    }
+
+    @MainActor
+    func testToggleChessClockResumeFromPauseSetsIsRunningTrue() throws {
+        let store = try makeStore()
+        let playerID = store.state.players[0].id
+        store.now = Date(timeIntervalSinceReferenceDate: 100)
+        store.state.activePlayerID = playerID
+        store.state.chessClock.isEnabled = true
+        store.state.chessClock.isRunning = true
+        store.state.chessClock.activePlayerID = playerID
+        store.state.chessClock.runningSince = store.now
+
+        store.toggleChessClock()
+        XCTAssertFalse(store.state.chessClock.isRunning)
+
+        store.toggleChessClock()
+        XCTAssertTrue(store.state.chessClock.isRunning)
+    }
+
+    @MainActor
     func testStoreInitialNowUsesInjectedDateProvider() throws {
         let seededDate = Date(timeIntervalSinceReferenceDate: 12_345)
         let store = try makeStore(dateProvider: FixedDateProvider(value: seededDate))
