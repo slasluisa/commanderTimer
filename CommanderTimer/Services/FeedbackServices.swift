@@ -111,6 +111,7 @@ final class SoundManager {
         buffers["alert"] = tone(freq: 350, dur: 0.15, vol: 0.20, fmt: fmt)
         buffers["roll"] = rattle(fmt: fmt)
         buffers["warning"] = tone(freq: 1000, dur: 0.06, vol: 0.18, fmt: fmt)
+        buffers["doom"] = tone(freq: 150, dur: 0.20, vol: 0.22, fmt: fmt)
     }
 
     func play(_ name: String) {

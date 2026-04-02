@@ -135,6 +135,7 @@ enum FeedbackEvent {
     case warning
     case error
     case tick
+    case doom
 }
 
 @MainActor
@@ -165,6 +166,9 @@ extension GameStore {
         case .tick:
             haptics.tick()
             soundPlayer.play("tick")
+        case .doom:
+            haptics.heavy()
+            soundPlayer.play("doom")
         }
     }
 }

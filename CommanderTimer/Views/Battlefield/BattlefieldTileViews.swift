@@ -14,6 +14,7 @@ struct BattlefieldTile: View {
     @State private var defeatedAppear = false
     @State private var particles: [Particle] = []
     @State private var shakeOffset: CGSize = .zero
+    @State private var defeatedBlur: CGFloat = 8
 
     let player: PlayerState
     let edge: TableEdge
@@ -162,11 +163,20 @@ struct BattlefieldTile: View {
                     }
                     .padding(20)
                     .multilineTextAlignment(.center)
-                    .scaleEffect(defeatedAppear ? 1 : 0.8)
+                    .scaleEffect(defeatedAppear ? 1 : 0.5)
                     .opacity(defeatedAppear ? 1 : 0)
+                    .blur(radius: defeatedBlur)
                     .onAppear {
-                        withAnimation(.easeOut(duration: 0.4)) {
+                        if reduceMotion {
                             defeatedAppear = true
+                            defeatedBlur = 0
+                        } else {
+                            withAnimation(.spring(duration: 0.6, bounce: 0.2)) {
+                                defeatedAppear = true
+                            }
+                            withAnimation(.easeOut(duration: 0.5)) {
+                                defeatedBlur = 0
+                            }
                         }
                     }
                     .onDisappear {
@@ -299,6 +309,28 @@ struct BattlefieldTile: View {
                     withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) {
                         clockPulse = false
                     }
+                }
+            }
+            .onChange(of: player.isEliminated) { _, eliminated in
+                guard eliminated else {
+                    defeatedBlur = 8
+                    return
+                }
+                store.playFeedback(.doom)
+                guard !reduceMotion else { return }
+                let now = Date()
+                for _ in 0..<25 {
+                    particles.append(Particle(
+                        x: CGFloat.random(in: 0.1...0.9),
+                        y: CGFloat.random(in: 0.4...0.8),
+                        vx: CGFloat.random(in: -0.08...0.08),
+                        vy: CGFloat.random(in: -0.25 ... -0.08),
+                        birth: now,
+                        lifetime: Double.random(in: 1.5...2.5),
+                        size: CGFloat.random(in: 2...5),
+                        color: [Arcane.bloodRose, Arcane.void, Color(hex: "#3A0A18")].randomElement()!,
+                        startOpacity: CGFloat.random(in: 0.4...0.8)
+                    ))
                 }
             }
         }
