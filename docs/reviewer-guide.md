@@ -49,6 +49,9 @@ Primary references:
 - Persistence, migration, diagnostics, or recovery behavior should add regression coverage near the existing persistence/diagnostics tests.
 - View-model async changes should add tests for loading, cancellation, retry, and user-facing error mapping.
 - UI flow changes should update `CommanderTimerUITests` when they affect navigation, persistence across relaunch, or critical screen states.
+- Reviewers should expect every behavior change to add or update tests, or to include a short explicit explanation for why automated coverage is not feasible.
+- Reviewers should confirm the author ran the existing affected tests instead of assuming older expectations still hold.
+- If a change intentionally shifts behavior, reviewers should expect stale tests to be updated in the same change.
 
 Current command shortcuts:
 
@@ -63,3 +66,4 @@ Current command shortcuts:
 - Are failure paths observable through logs/diagnostics and, when relevant, recovery messaging?
 - Were the right docs updated for architecture, state, persistence, or workflow drift?
 - Is the described test scope appropriate for the risk of the change?
+- Did the change add or update tests for the new behavior, and were the affected existing tests actually run?

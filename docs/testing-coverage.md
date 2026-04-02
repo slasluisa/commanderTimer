@@ -28,6 +28,13 @@ The repo now enforces these minimum line coverage thresholds through `scripts/ch
 
 These floors are set at the current measured baseline (ratcheted up from 60%/85%) and enforced in CI after both suites complete.
 
+## Policy
+
+- Coverage floors are not a substitute for targeted tests.
+- Any behavior change should add or update the tests that describe that behavior, even when overall coverage still passes.
+- When an older test stops matching the intended behavior, update that test in the same change instead of leaving the suite stale.
+- If automated coverage is genuinely not feasible, call that out explicitly in the PR with the gap and the manual validation performed.
+
 ## Commands
 
 Coverage is measured by merging the unit and UI result bundles:

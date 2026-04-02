@@ -34,6 +34,14 @@ For non-trivial product or architecture changes:
 5. `make build`
 6. Run relevant tests before review
 
+## Test Discipline
+
+- Treat test coverage as part of the implementation, not follow-up cleanup.
+- Any behavior change must add or update tests, or carry a short explicit note in the PR explaining why automated coverage is not feasible.
+- Run the existing tests that cover the changed area before review; do not assume older expectations are still valid.
+- If the change intentionally alters behavior, update the old tests in the same change so the suite describes the new contract.
+- For gameplay, persistence, timers, diagnostics, and critical UI flows, default to adding regression tests alongside the production code change.
+
 ## Branch Protection
 
 The `main` branch should be configured with the following GitHub branch protection rules:

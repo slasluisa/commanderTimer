@@ -39,6 +39,13 @@ make ui-test
 
 See [developer-workflows.md](/Users/solomon/code/commanderTimer/docs/developer-workflows.md) for the exact commands behind each target.
 
+## Definition Of Done
+
+- Every behavior change must add or update automated tests, or include a short explicit note explaining why automated coverage is not feasible.
+- Existing tests affected by the change must be run before review, not assumed green.
+- If a behavior change intentionally invalidates an older test expectation, update that test in the same change.
+- Changes touching gameplay, persisted state, timers, migrations, or critical UI flows should default to adding regression coverage.
+
 ## Local Overrides
 
 The app and tests support environment overrides for stub networking, persistence directories, and test isolation. See [environment-overrides.md](/Users/solomon/code/commanderTimer/docs/environment-overrides.md).
