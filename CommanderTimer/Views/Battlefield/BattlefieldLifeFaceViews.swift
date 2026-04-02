@@ -52,23 +52,6 @@ struct RotatedLifeFace: View {
                     .foregroundStyle(Arcane.cream)
                     .lineLimit(1)
 
-                if !player.isEliminated {
-                    Button(action: onCommanderDamage) {
-                        Image(systemName: "shield.lefthalf.filled.slash")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(Arcane.bloodRose.opacity(0.7))
-                            .frame(width: 28, height: 28)
-                            .background(Arcane.bloodRose.opacity(0.12), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                    .stroke(Arcane.bloodRose.opacity(0.25), lineWidth: 1)
-                            )
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Track commander damage for \(player.name)")
-                    .accessibilityIdentifier("commander-damage-button-\(player.seat)")
-                }
-
                 if isActive && !isGameStarted {
                     Text("FIRST")
                         .font(.system(size: 9, weight: .black))
@@ -237,6 +220,28 @@ struct RotatedLifeFace: View {
                 .accessibilityLabel("Take priority")
                 .accessibilityHint("Starts \(player.name)'s clock while acting on another player's turn.")
                 .accessibilityIdentifier("take-priority-button-\(player.seat)")
+            }
+
+            if !player.isEliminated && isGameStarted {
+                Button(action: onCommanderDamage) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "shield.lefthalf.filled.slash")
+                            .font(.system(size: 13, weight: .semibold))
+                        Text("Commander Damage")
+                            .font(.system(size: 12, weight: .bold))
+                    }
+                    .foregroundStyle(Arcane.bloodRose.opacity(0.85))
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                    .background(
+                        Arcane.bloodRose.opacity(0.12),
+                        in: Capsule()
+                    )
+                    .overlay(Capsule().stroke(Arcane.bloodRose.opacity(0.3), lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Track commander damage for \(player.name)")
+                .accessibilityIdentifier("commander-damage-button-\(player.seat)")
             }
 
             Spacer()

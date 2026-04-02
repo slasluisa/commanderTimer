@@ -136,6 +136,13 @@ struct CommanderDamageSummaryTile: View {
                 .tracking(2)
                 .foregroundStyle(Arcane.lavender.opacity(0.7))
 
+            Text("Tap +/\u{2212} on each opponent\u{2019}s tile to track damage they dealt to you")
+                .font(.palatino(11, italic: true))
+                .foregroundStyle(Arcane.lavender.opacity(0.45))
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .padding(.horizontal, 12)
+
             HStack(spacing: 12) {
                 ForEach(opponents) { opponent in
                     let total = totalDamage(from: opponent.id)
