@@ -3,6 +3,11 @@ import SwiftUI
 struct SmallCounterBadge: View {
     let counter: CounterValue
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var popScale: CGFloat = 1.0
+    @State private var poisonDrip: CGFloat = 0
+    @State private var energyGlow: CGFloat = 0.3
+
     private var tint: Color {
         switch counter.name.lowercased() {
         case "poison":
@@ -31,6 +36,8 @@ struct SmallCounterBadge: View {
                 .lineLimit(1)
             Text("\(counter.value)")
                 .font(.caption.monospacedDigit().weight(.bold))
+                .contentTransition(reduceMotion ? .identity : .numericText())
+                .animation(reduceMotion ? nil : .snappy(duration: 0.25), value: counter.value)
         }
         .font(.caption2.weight(.black))
         .foregroundStyle(textColor)
@@ -41,6 +48,33 @@ struct SmallCounterBadge: View {
             RoundedRectangle(cornerRadius: 6, style: .continuous)
                 .stroke(tint.opacity(0.25), lineWidth: 1)
         )
+        .scaleEffect(popScale)
+        .offset(y: counter.name.lowercased() == "poison" && counter.value > 0 && !reduceMotion ? poisonDrip : 0)
+        .shadow(
+            color: counter.name.lowercased() == "energy" && counter.value > 0
+                ? Arcane.etherBlue.opacity(energyGlow) : .clear,
+            radius: 6
+        )
+        .onChange(of: counter.value) { _, _ in
+            guard !reduceMotion else { return }
+            popScale = 1.15
+            withAnimation(.spring(duration: 0.3, bounce: 0.4)) {
+                popScale = 1.0
+            }
+        }
+        .onAppear {
+            guard !reduceMotion else { return }
+            if counter.name.lowercased() == "poison" && counter.value > 0 {
+                withAnimation(.easeInOut(duration: 2.0).repeatForever(autoreverses: true)) {
+                    poisonDrip = 1.0
+                }
+            }
+            if counter.name.lowercased() == "energy" && counter.value > 0 {
+                withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
+                    energyGlow = 0.6
+                }
+            }
+        }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(counter.name) counter")
         .accessibilityValue(Text("\(counter.value)"))
