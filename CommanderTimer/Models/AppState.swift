@@ -3,6 +3,7 @@ import Foundation
 struct AppState: Codable {
     var players: [PlayerState]
     var activePlayerID: PlayerID?
+    var priorityPlayerID: PlayerID?
     var isGameStarted: Bool
     var turnNumber: Int
     var turnStartedAt: Date
@@ -18,6 +19,7 @@ struct AppState: Codable {
     init(
         players: [PlayerState],
         activePlayerID: PlayerID?,
+        priorityPlayerID: PlayerID? = nil,
         isGameStarted: Bool,
         turnNumber: Int,
         turnStartedAt: Date,
@@ -32,6 +34,7 @@ struct AppState: Codable {
     ) {
         self.players = players
         self.activePlayerID = activePlayerID
+        self.priorityPlayerID = priorityPlayerID
         self.isGameStarted = isGameStarted
         self.turnNumber = turnNumber
         self.turnStartedAt = turnStartedAt
@@ -49,6 +52,7 @@ struct AppState: Codable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         players = try container.decode([PlayerState].self, forKey: .players)
         activePlayerID = try container.decodeIfPresent(PlayerID.self, forKey: .activePlayerID)
+        priorityPlayerID = try container.decodeIfPresent(PlayerID.self, forKey: .priorityPlayerID)
         isGameStarted = try container.decode(Bool.self, forKey: .isGameStarted)
         turnNumber = try container.decode(Int.self, forKey: .turnNumber)
         turnStartedAt = try container.decode(Date.self, forKey: .turnStartedAt)

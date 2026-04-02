@@ -119,4 +119,12 @@ extension GameStore {
     func advanceTurn() {
         turnEngine.advanceTurn()
     }
+
+    func takePriority(playerID: PlayerID) {
+        turnEngine.takePriority(playerID: playerID)
+    }
+
+    func releasePriority() {
+        turnEngine.releasePriority()
+    }
 }

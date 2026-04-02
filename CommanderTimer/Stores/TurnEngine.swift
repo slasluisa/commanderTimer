@@ -80,8 +80,40 @@ final class TurnEngine {
         store.playFeedback(.tap)
     }
 
+    func takePriority(playerID: PlayerID) {
+        guard store.state.isGameStarted,
+              store.state.priorityPlayerID == nil,
+              store.state.activePlayerID != playerID
+        else { return }
+
+        store.applyElapsedTurnTime()
+        store.state.priorityPlayerID = playerID
+        store.state.chessClock.activePlayerID = playerID
+        store.state.chessClock.runningSince =
+            store.state.chessClock.isEnabled && store.state.chessClock.isRunning ? store.now : nil
+        store.log("\(store.playerName(playerID)) takes priority")
+        store.playFeedback(.tap)
+    }
+
+    func releasePriority() {
+        guard store.state.priorityPlayerID != nil else { return }
+
+        store.applyElapsedTurnTime()
+        store.state.priorityPlayerID = nil
+        if let activeID = store.state.activePlayerID {
+            store.state.chessClock.activePlayerID = activeID
+            store.state.chessClock.runningSince =
+                store.state.chessClock.isEnabled && store.state.chessClock.isRunning ? store.now : nil
+        }
+        store.log("Priority released")
+        store.playFeedback(.tap)
+    }
+
     func advanceTurn() {
         guard store.state.isGameStarted else { return }
+        if store.state.priorityPlayerID != nil {
+            releasePriority()
+        }
         store.applyElapsedTurnTime()
 
         guard let currentID = store.state.activePlayerID else {

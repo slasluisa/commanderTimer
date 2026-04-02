@@ -54,6 +54,8 @@ struct RotatedLifeFace: View {
     let onPassTurn: () -> Void
     let onStartGame: () -> Void
     let onCommanderDamage: () -> Void
+    let onTakePriority: () -> Void
+    let onReleasePriority: () -> Void
 
     private var clockString: String {
         store.formattedDuration(remainingSeconds)
@@ -65,6 +67,14 @@ struct RotatedLifeFace: View {
 
     private var isClockCritical: Bool {
         store.state.chessClock.isEnabled && remainingSeconds > 0 && remainingSeconds <= 15
+    }
+
+    private var hasPriority: Bool {
+        store.state.priorityPlayerID == player.id
+    }
+
+    private var canTakePriority: Bool {
+        isGameStarted && !isActive && !player.isEliminated && store.state.priorityPlayerID == nil
     }
 
     private var reduceMotion: Bool {
@@ -224,6 +234,50 @@ struct RotatedLifeFace: View {
                     .accessibilityHint("Ends \(player.name)'s turn and advances to the next player.")
                     .accessibilityIdentifier("pass-turn-button-\(player.seat)")
                 }
+            } else if hasPriority {
+                Button(action: onReleasePriority) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "hand.raised.slash.fill")
+                            .font(.system(size: 14, weight: .semibold))
+                        Text("Release Priority")
+                            .font(.system(size: 13, weight: .bold))
+                    }
+                    .foregroundStyle(Arcane.cream)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 10)
+                    .background(
+                        Arcane.bloodRose.opacity(0.35),
+                        in: Capsule()
+                    )
+                    .overlay(Capsule().stroke(Arcane.bloodRose.opacity(0.5), lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .frame(minHeight: 44)
+                .accessibilityLabel("Release priority")
+                .accessibilityHint("Stops \(player.name)'s priority and returns the clock to the active player.")
+                .accessibilityIdentifier("release-priority-button-\(player.seat)")
+            } else if canTakePriority {
+                Button(action: onTakePriority) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "hand.raised.fill")
+                            .font(.system(size: 14, weight: .semibold))
+                        Text("Priority")
+                            .font(.system(size: 13, weight: .bold))
+                    }
+                    .foregroundStyle(Arcane.etherBlue)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 10)
+                    .background(
+                        Arcane.etherBlue.opacity(0.15),
+                        in: Capsule()
+                    )
+                    .overlay(Capsule().stroke(Arcane.etherBlue.opacity(0.3), lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+                .frame(minHeight: 44)
+                .accessibilityLabel("Take priority")
+                .accessibilityHint("Starts \(player.name)'s clock while acting on another player's turn.")
+                .accessibilityIdentifier("take-priority-button-\(player.seat)")
             }
 
             Spacer()

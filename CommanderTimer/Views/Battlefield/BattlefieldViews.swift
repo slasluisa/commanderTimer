@@ -74,6 +74,10 @@ struct BattlefieldScreen: View {
                         onManualLife: { manualLifePlayer = $0 },
                         onPassTurn: { store.advanceTurn() },
                         onStartGame: { store.startGame() },
+                        onTakePriority: { player in
+                            store.takePriority(playerID: player.id)
+                        },
+                        onReleasePriority: { store.releasePriority() },
                         commanderDamageTrackerID: commanderDamageTrackerID,
                         onCommanderDamage: { player in
                             commanderDamageTrackerID = player.id
@@ -192,6 +196,8 @@ struct BattlefieldBoard: View {
     let onManualLife: (PlayerState) -> Void
     let onPassTurn: () -> Void
     let onStartGame: () -> Void
+    let onTakePriority: (PlayerState) -> Void
+    let onReleasePriority: () -> Void
     var commanderDamageTrackerID: PlayerID?
     let onCommanderDamage: (PlayerState) -> Void
     let onDismissCommanderDamage: () -> Void
@@ -276,6 +282,8 @@ struct BattlefieldBoard: View {
             onManualLife: { onManualLife(player) },
             onPassTurn: onPassTurn,
             onStartGame: onStartGame,
+            onTakePriority: { onTakePriority(player) },
+            onReleasePriority: onReleasePriority,
             commanderDamageTrackerID: commanderDamageTrackerID,
             requestingEdge: requestingEdge(for: size),
             onCommanderDamage: { onCommanderDamage(player) },

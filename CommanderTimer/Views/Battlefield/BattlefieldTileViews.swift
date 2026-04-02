@@ -19,6 +19,8 @@ struct BattlefieldTile: View {
     let onManualLife: () -> Void
     let onPassTurn: () -> Void
     let onStartGame: () -> Void
+    let onTakePriority: () -> Void
+    let onReleasePriority: () -> Void
     let commanderDamageTrackerID: PlayerID?
     let requestingEdge: TableEdge?
     let onCommanderDamage: () -> Void
@@ -110,7 +112,9 @@ struct BattlefieldTile: View {
                         onManualLife: onManualLife,
                         onPassTurn: onPassTurn,
                         onStartGame: onStartGame,
-                        onCommanderDamage: onCommanderDamage
+                        onCommanderDamage: onCommanderDamage,
+                        onTakePriority: onTakePriority,
+                        onReleasePriority: onReleasePriority
                     )
                     .padding(geometry.size.width * 0.06)
                 }
