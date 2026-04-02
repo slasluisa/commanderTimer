@@ -1,5 +1,45 @@
 import SwiftUI
 
+enum MilestoneType {
+    case golden    // crossed above 40
+    case danger    // crossed below 10
+    case critical  // exactly 1 life
+}
+
+struct MilestoneOverlayView: View {
+    let milestone: MilestoneType
+    let edge: TableEdge
+    @State private var appear = false
+
+    var body: some View {
+        ZStack {
+            switch milestone {
+            case .golden:
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(Arcane.relicGold.opacity(appear ? 0.12 : 0))
+                    .allowsHitTesting(false)
+            case .danger:
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(Arcane.bloodRose.opacity(appear ? 0.15 : 0))
+                    .allowsHitTesting(false)
+            case .critical:
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(.system(size: 40))
+                    .foregroundStyle(Arcane.bloodRose)
+                    .shadow(color: Arcane.bloodRose.opacity(0.6), radius: 16)
+                    .scaleEffect(appear ? 1.0 : 1.3)
+                    .opacity(appear ? 0.7 : 0)
+                    .rotationEffect(.degrees(edge.rotation))
+            }
+        }
+        .onAppear {
+            withAnimation(.easeOut(duration: 0.3)) {
+                appear = true
+            }
+        }
+    }
+}
+
 // MARK: - BattlefieldTileNormalModeOverlays
 
 struct BattlefieldTileNormalModeOverlays: View {
@@ -15,6 +55,7 @@ struct BattlefieldTileNormalModeOverlays: View {
     let clockPulse: Bool
     let isRouletteHighlighted: Bool
     let isRouletteWinner: Bool
+    let milestone: MilestoneType?
 
     @ViewBuilder
     var body: some View {
@@ -88,6 +129,10 @@ struct BattlefieldTileNormalModeOverlays: View {
                 .rotationEffect(.degrees(edge.rotation))
                 .transition(.scale.combined(with: .opacity))
             }
+        }
+
+        if let milestone {
+            MilestoneOverlayView(milestone: milestone, edge: edge)
         }
     }
 }

@@ -16,6 +16,7 @@ struct BattlefieldTile: View {
     @State private var shakeOffset: CGSize = .zero
     @State private var defeatedBlur: CGFloat = 8
     @State private var sweepProgress: CGFloat = -0.3
+    @State private var activeMilestone: MilestoneType? = nil
 
     let player: PlayerState
     let edge: TableEdge
@@ -156,7 +157,8 @@ struct BattlefieldTile: View {
                         isClockLow: isClockLow,
                         clockPulse: clockPulse,
                         isRouletteHighlighted: isRouletteHighlighted,
-                        isRouletteWinner: isRouletteWinner
+                        isRouletteWinner: isRouletteWinner,
+                        milestone: activeMilestone
                     )
                 }
 
@@ -307,6 +309,26 @@ struct BattlefieldTile: View {
                     )
                     withAnimation(.spring(duration: 0.4, bounce: 0.3)) {
                         shakeOffset = .zero
+                    }
+                }
+                let newMilestone: MilestoneType? = {
+                    if newValue > 40 && oldValue <= 40 { return .golden }
+                    if newValue < 10 && oldValue >= 10 { return .danger }
+                    if newValue == 1 { return .critical }
+                    return nil
+                }()
+                if let milestone = newMilestone {
+                    activeMilestone = milestone
+                    switch milestone {
+                    case .golden: store.playFeedback(.success)
+                    case .danger: store.playFeedback(.warning)
+                    case .critical: store.playFeedback(.error)
+                    }
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .seconds(milestone == .critical ? 1.5 : 1.0))
+                        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) {
+                            activeMilestone = nil
+                        }
                     }
                 }
                 withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3).delay(1.2)) {
