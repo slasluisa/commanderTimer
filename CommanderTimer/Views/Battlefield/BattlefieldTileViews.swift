@@ -66,10 +66,6 @@ struct BattlefieldTile: View {
         store.state.chessClock.isEnabled && remainingSeconds > 0 && remainingSeconds <= 15
     }
 
-    private var hasTokenBadge: Bool {
-        store.state.tokens.monarchID == player.id || store.state.tokens.initiativeID == player.id
-    }
-
     private var reduceMotion: Bool {
         accessibilityReduceMotion || store.state.settings.prefersReducedAnimations
     }
@@ -120,7 +116,20 @@ struct BattlefieldTile: View {
                 }
 
                 if !isInCommanderDamageMode {
-                    normalModeOverlays
+                    BattlefieldTileNormalModeOverlays(
+                        showDelta: showDelta,
+                        lifeDelta: lifeDelta,
+                        edge: edge,
+                        hasMonarch: store.state.tokens.monarchID == player.id,
+                        hasInitiative: store.state.tokens.initiativeID == player.id,
+                        counters: nonZeroCounters,
+                        lifeFlash: lifeFlash,
+                        isClockCritical: isClockCritical,
+                        isClockLow: isClockLow,
+                        clockPulse: clockPulse,
+                        isRouletteHighlighted: isRouletteHighlighted,
+                        isRouletteWinner: isRouletteWinner
+                    )
                 }
 
                 if player.isEliminated {
@@ -253,81 +262,6 @@ struct BattlefieldTile: View {
                         clockPulse = false
                     }
                 }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var normalModeOverlays: some View {
-        if showDelta {
-            Text(lifeDelta > 0 ? "+\(lifeDelta)" : "\(lifeDelta)")
-                .font(.system(size: 14, weight: .black).monospacedDigit())
-                .foregroundStyle(lifeDelta > 0 ? Arcane.etherBlue : Arcane.bloodRose)
-                .shadow(color: (lifeDelta > 0 ? Arcane.etherBlue : Arcane.bloodRose).opacity(0.5), radius: 8)
-                .transition(
-                    .asymmetric(
-                        insertion: .scale(scale: 0.5).combined(with: .opacity),
-                        removal: .opacity
-                    )
-                )
-                .rotationEffect(.degrees(edge.rotation))
-        }
-
-        if !nonZeroCounters.isEmpty || hasTokenBadge {
-            HStack(spacing: 6) {
-                if store.state.tokens.monarchID == player.id {
-                    TokenBadge(icon: "crown.fill", label: "Monarch", tint: Arcane.relicGold)
-                }
-                if store.state.tokens.initiativeID == player.id {
-                    TokenBadge(icon: "shield.lefthalf.filled", label: "Initiative", tint: Arcane.etherBlue)
-                }
-                ForEach(nonZeroCounters) { counter in
-                    SmallCounterBadge(counter: counter)
-                }
-                Spacer()
-            }
-            .padding(14)
-            .rotationEffect(.degrees(edge.rotation))
-        }
-
-        if lifeFlash {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(
-                    lifeDelta > 0
-                        ? Arcane.etherBlue.opacity(0.08)
-                        : Arcane.bloodRose.opacity(0.1)
-                )
-                .allowsHitTesting(false)
-        }
-
-        if isClockCritical {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Arcane.bloodRose.opacity(clockPulse ? 0.12 : 0.04))
-                .allowsHitTesting(false)
-        } else if isClockLow {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Arcane.relicGold.opacity(0.06))
-                .allowsHitTesting(false)
-        }
-
-        if isRouletteHighlighted {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(
-                    isRouletteWinner
-                        ? Arcane.relicGold.opacity(0.15)
-                        : Arcane.violet.opacity(0.1)
-                )
-                .allowsHitTesting(false)
-
-            if isRouletteWinner {
-                VStack(spacing: 4) {
-                    Image(systemName: "crown.fill")
-                        .font(.system(size: 32))
-                        .foregroundStyle(Arcane.relicGold)
-                        .shadow(color: Arcane.relicGold.opacity(0.6), radius: 12)
-                }
-                .rotationEffect(.degrees(edge.rotation))
-                .transition(.scale.combined(with: .opacity))
             }
         }
     }

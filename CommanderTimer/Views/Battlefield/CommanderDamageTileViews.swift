@@ -88,9 +88,11 @@ struct CommanderDamageTile: View {
                         ? Arcane.bloodRose
                         : amount > 0 ? Arcane.cream : Arcane.lavender.opacity(0.5)
                 )
-                .shadow(color: amount >= store.state.settings.commanderDamageThreshold
-                    ? Arcane.bloodRose.opacity(0.5)
-                    : Arcane.violet.opacity(0.3), radius: 12)
+                .shadow(
+                    color: amount >= store.state.settings.commanderDamageThreshold
+                        ? Arcane.bloodRose.opacity(0.5)
+                        : Arcane.violet.opacity(0.3), radius: 12
+                )
                 .contentTransition(.numericText())
                 .animation(.snappy(duration: 0.25), value: amount)
                 .frame(minWidth: 48)

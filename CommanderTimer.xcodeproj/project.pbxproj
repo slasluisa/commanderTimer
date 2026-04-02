@@ -74,6 +74,9 @@
 		A10000000000000000000047 /* GameStore+PersistenceSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000047 /* GameStore+PersistenceSupport.swift */; };
 		A10000000000000000000048 /* CommanderDamageTileViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000048 /* CommanderDamageTileViews.swift */; };
 		A10000000000000000000049 /* NewGameSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000049 /* NewGameSheet.swift */; };
+		A1000000000000000000004A /* BattlefieldBoardViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000004A /* BattlefieldBoardViews.swift */; };
+		A1000000000000000000004B /* BattlefieldTileOverlayViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000004B /* BattlefieldTileOverlayViews.swift */; };
+		A1000000000000000000004C /* GameStorePlayerStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000004C /* GameStorePlayerStateTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -164,6 +167,9 @@
 		A20000000000000000000047 /* GameStore+PersistenceSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameStore+PersistenceSupport.swift"; sourceTree = "<group>"; };
 		A20000000000000000000048 /* CommanderDamageTileViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderDamageTileViews.swift; sourceTree = "<group>"; };
 		A20000000000000000000049 /* NewGameSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewGameSheet.swift; sourceTree = "<group>"; };
+		A2000000000000000000004A /* BattlefieldBoardViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattlefieldBoardViews.swift; sourceTree = "<group>"; };
+		A2000000000000000000004B /* BattlefieldTileOverlayViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattlefieldTileOverlayViews.swift; sourceTree = "<group>"; };
+		A2000000000000000000004C /* GameStorePlayerStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameStorePlayerStateTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -307,7 +313,9 @@
 			isa = PBXGroup;
 			children = (
 				A20000000000000000000009 /* BattlefieldViews.swift */,
+				A2000000000000000000004A /* BattlefieldBoardViews.swift */,
 				A2000000000000000000001C /* BattlefieldTileViews.swift */,
+				A2000000000000000000004B /* BattlefieldTileOverlayViews.swift */,
 				A2000000000000000000002B /* BattlefieldTileBackgroundView.swift */,
 				A20000000000000000000020 /* BattlefieldLifeFaceViews.swift */,
 				A2000000000000000000001D /* BattlefieldCenterHubViews.swift */,
@@ -360,6 +368,7 @@
 				A20000000000000000000018 /* AppPersistenceTests.swift */,
 				A20000000000000000000019 /* GameStoreTestHelpers.swift */,
 				A2000000000000000000002E /* GameStoreGameplayTests.swift */,
+				A2000000000000000000004C /* GameStorePlayerStateTests.swift */,
 				A2000000000000000000002F /* GameStoreModesTests.swift */,
 				A20000000000000000000030 /* GameStorePersistenceCoordinatorTests.swift */,
 				A20000000000000000000031 /* GameStoreFormattingTests.swift */,
@@ -524,7 +533,9 @@
 				A10000000000000000000007 /* LayoutComponents.swift in Sources */,
 				A10000000000000000000025 /* CounterBadges.swift in Sources */,
 				A10000000000000000000009 /* BattlefieldViews.swift in Sources */,
+				A1000000000000000000004A /* BattlefieldBoardViews.swift in Sources */,
 				A1000000000000000000001A /* BattlefieldTileViews.swift in Sources */,
+				A1000000000000000000004B /* BattlefieldTileOverlayViews.swift in Sources */,
 				A10000000000000000000029 /* BattlefieldTileBackgroundView.swift in Sources */,
 				A1000000000000000000001E /* BattlefieldLifeFaceViews.swift in Sources */,
 				A1000000000000000000001B /* BattlefieldCenterHubViews.swift in Sources */,
@@ -573,6 +584,7 @@
 				A10000000000000000000016 /* AppPersistenceTests.swift in Sources */,
 				A10000000000000000000017 /* GameStoreTestHelpers.swift in Sources */,
 				A1000000000000000000002C /* GameStoreGameplayTests.swift in Sources */,
+				A1000000000000000000004C /* GameStorePlayerStateTests.swift in Sources */,
 				A1000000000000000000002D /* GameStoreModesTests.swift in Sources */,
 				A1000000000000000000002E /* GameStorePersistenceCoordinatorTests.swift in Sources */,
 				A1000000000000000000002F /* GameStoreFormattingTests.swift in Sources */,

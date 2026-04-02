@@ -141,36 +141,10 @@ final class GameStore: ObservableObject {
 
     func validateStateSnapshot(context: String) {
         let playerIDs = Set(state.players.map(\.id))
-        var criticalIssues: [String] = []
-
-        if state.players.isEmpty {
-            criticalIssues.append("State has no players after \(context).")
-        }
-
-        if !AppSettings.supportedPlayerCounts.contains(state.players.count) {
-            criticalIssues.append("Unsupported player count \(state.players.count) after \(context).")
-        }
-
-        if let activePlayerID = state.activePlayerID, !playerIDs.contains(activePlayerID) {
-            criticalIssues.append("Active player is missing from player list after \(context).")
-        }
-
-        if let priorityPlayerID = state.priorityPlayerID, !playerIDs.contains(priorityPlayerID) {
-            criticalIssues.append("Priority player is missing from player list after \(context).")
-        }
-
-        if let chessActivePlayerID = state.chessClock.activePlayerID, !playerIDs.contains(chessActivePlayerID) {
-            criticalIssues.append("Chess clock active player is missing from player list after \(context).")
-        }
-
-        if state.players.count == 3 {
-            if let ghostSeatIndex = state.ghostSeatIndex, !(0...3).contains(ghostSeatIndex) {
-                criticalIssues.append("Ghost seat index is out of range after \(context).")
-            }
-        } else if state.ghostSeatIndex != nil {
-            criticalIssues.append("Ghost seat index is set for non-3-player game after \(context).")
-        }
-
+        let criticalIssues =
+            playerCountIssues(context: context)
+            + trackedPlayerIssues(context: context, playerIDs: playerIDs)
+            + ghostSeatIssues(context: context)
         for issue in criticalIssues {
             AppLogger.state.error("\(issue, privacy: .public)")
             invariantFailureHandler(issue)
@@ -203,5 +177,63 @@ final class GameStore: ObservableObject {
 
         guard !AppSettings.supportedPlayerCounts.contains(state.players.count) else { return }
         playerStore.setPlayerCount(AppSettings.clampedPlayerCount(state.players.count))
+    }
+
+    private func playerCountIssues(context: String) -> [String] {
+        var issues: [String] = []
+        if state.players.isEmpty {
+            issues.append("State has no players after \(context).")
+        }
+        if !AppSettings.supportedPlayerCounts.contains(state.players.count) {
+            issues.append("Unsupported player count \(state.players.count) after \(context).")
+        }
+        return issues
+    }
+
+    private func trackedPlayerIssues(context: String, playerIDs: Set<PlayerID>) -> [String] {
+        [
+            missingTrackedPlayerIssue(
+                state.activePlayerID,
+                label: "Active player",
+                context: context,
+                playerIDs: playerIDs
+            ),
+            missingTrackedPlayerIssue(
+                state.priorityPlayerID,
+                label: "Priority player",
+                context: context,
+                playerIDs: playerIDs
+            ),
+            missingTrackedPlayerIssue(
+                state.chessClock.activePlayerID,
+                label: "Chess clock active player",
+                context: context,
+                playerIDs: playerIDs
+            ),
+        ]
+        .compactMap { $0 }
+    }
+
+    private func ghostSeatIssues(context: String) -> [String] {
+        guard state.players.count == 3 else {
+            return state.ghostSeatIndex == nil
+                ? [] : ["Ghost seat index is set for non-3-player game after \(context)."]
+        }
+        guard let ghostSeatIndex = state.ghostSeatIndex else {
+            return []
+        }
+        return (0...3).contains(ghostSeatIndex) ? [] : ["Ghost seat index is out of range after \(context)."]
+    }
+
+    private func missingTrackedPlayerIssue(
+        _ playerID: PlayerID?,
+        label: String,
+        context: String,
+        playerIDs: Set<PlayerID>
+    ) -> String? {
+        guard let playerID, !playerIDs.contains(playerID) else {
+            return nil
+        }
+        return "\(label) is missing from player list after \(context)."
     }
 }

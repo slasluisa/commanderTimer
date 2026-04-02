@@ -85,10 +85,10 @@ final class TurnEngine {
 
     func takePriority(playerID: PlayerID) {
         guard store.state.isGameStarted,
-              store.state.priorityPlayerID == nil,
-              store.state.activePlayerID != playerID,
-              let player = store.state.players.first(where: { $0.id == playerID }),
-              !player.isEliminated
+            store.state.priorityPlayerID == nil,
+            store.state.activePlayerID != playerID,
+            let player = store.state.players.first(where: { $0.id == playerID }),
+            !player.isEliminated
         else { return }
 
         store.applyElapsedTurnTime()

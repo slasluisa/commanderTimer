@@ -97,7 +97,8 @@ final class PlayerStore {
         }
 
         if store.state.priorityPlayerID == playerID,
-           store.state.players.first(where: { $0.id == playerID })?.isEliminated == true {
+            store.state.players.first(where: { $0.id == playerID })?.isEliminated == true
+        {
             store.state.priorityPlayerID = nil
         }
 

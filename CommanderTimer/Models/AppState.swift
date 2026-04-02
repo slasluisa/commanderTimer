@@ -77,7 +77,8 @@ struct AppState: Codable {
     ) -> AppState {
         var normalizedSettings = settings
         normalizedSettings.defaultPlayerCount = AppSettings.clampedPlayerCount(settings.defaultPlayerCount)
-        let normalizedGhostSeatIndex = normalizedSettings.defaultPlayerCount == 3
+        let normalizedGhostSeatIndex =
+            normalizedSettings.defaultPlayerCount == 3
             ? min(3, max(0, ghostSeatIndex ?? 0))
             : nil
         let players = (0..<normalizedSettings.defaultPlayerCount).map {

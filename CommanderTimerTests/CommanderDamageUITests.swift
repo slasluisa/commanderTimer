@@ -12,9 +12,10 @@ final class CommanderDamageUITests: GameStoreTestBase {
         let target = store.state.players[0]
         let source = store.state.players[1]
 
-        let amount = target.incomingCommanderDamage.first(where: {
-            $0.sourcePlayerID == source.id && $0.slot == .primary
-        })?.amount ?? 0
+        let amount =
+            target.incomingCommanderDamage.first(where: {
+                $0.sourcePlayerID == source.id && $0.slot == .primary
+            })?.amount ?? 0
 
         XCTAssertEqual(amount, 0)
     }
@@ -28,9 +29,10 @@ final class CommanderDamageUITests: GameStoreTestBase {
         store.setCommanderDamage(targetID: targetID, sourceID: sourceID, slot: .primary, amount: 7)
 
         let target = store.state.players[0]
-        let amount = target.incomingCommanderDamage.first(where: {
-            $0.sourcePlayerID == sourceID && $0.slot == .primary
-        })?.amount ?? 0
+        let amount =
+            target.incomingCommanderDamage.first(where: {
+                $0.sourcePlayerID == sourceID && $0.slot == .primary
+            })?.amount ?? 0
 
         XCTAssertEqual(amount, 7)
     }
@@ -46,9 +48,10 @@ final class CommanderDamageUITests: GameStoreTestBase {
         store.setCommanderDamage(targetID: targetID, sourceID: sourceID, slot: .primary, amount: 3)
         store.setCommanderDamage(targetID: targetID, sourceID: sourceID, slot: .primary, amount: 4)
 
-        let amount = store.state.players[0].incomingCommanderDamage.first(where: {
-            $0.sourcePlayerID == sourceID && $0.slot == .primary
-        })?.amount ?? 0
+        let amount =
+            store.state.players[0].incomingCommanderDamage.first(where: {
+                $0.sourcePlayerID == sourceID && $0.slot == .primary
+            })?.amount ?? 0
 
         XCTAssertEqual(amount, 4)
         XCTAssertEqual(store.state.players[0].life, 40 - 4)
@@ -65,9 +68,10 @@ final class CommanderDamageUITests: GameStoreTestBase {
         let newAmount = max(0, 2 - 5)
         store.setCommanderDamage(targetID: targetID, sourceID: sourceID, slot: .primary, amount: newAmount)
 
-        let amount = store.state.players[0].incomingCommanderDamage.first(where: {
-            $0.sourcePlayerID == sourceID && $0.slot == .primary
-        })?.amount ?? 0
+        let amount =
+            store.state.players[0].incomingCommanderDamage.first(where: {
+                $0.sourcePlayerID == sourceID && $0.slot == .primary
+            })?.amount ?? 0
 
         XCTAssertEqual(amount, 0)
         XCTAssertEqual(store.state.players[0].life, 40)
@@ -85,12 +89,14 @@ final class CommanderDamageUITests: GameStoreTestBase {
         store.setCommanderDamage(targetID: targetID, sourceID: sourceID, slot: .partner, amount: 3)
 
         let target = store.state.players[0]
-        let primaryAmount = target.incomingCommanderDamage.first(where: {
-            $0.sourcePlayerID == sourceID && $0.slot == .primary
-        })?.amount ?? 0
-        let partnerAmount = target.incomingCommanderDamage.first(where: {
-            $0.sourcePlayerID == sourceID && $0.slot == .partner
-        })?.amount ?? 0
+        let primaryAmount =
+            target.incomingCommanderDamage.first(where: {
+                $0.sourcePlayerID == sourceID && $0.slot == .primary
+            })?.amount ?? 0
+        let partnerAmount =
+            target.incomingCommanderDamage.first(where: {
+                $0.sourcePlayerID == sourceID && $0.slot == .partner
+            })?.amount ?? 0
 
         XCTAssertEqual(primaryAmount, 5)
         XCTAssertEqual(partnerAmount, 3)

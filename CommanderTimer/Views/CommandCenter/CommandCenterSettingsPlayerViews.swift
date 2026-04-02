@@ -5,13 +5,17 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var store: GameStore
-    @Environment(\.dismiss) private var dismiss
     @State private var startingLife: Double = 40
     @State private var defaultPlayers: Double = 4
     @State private var defaultChessMinutes: Double = 20
     @State private var poisonThreshold: Double = 10
     @State private var commanderDamageThreshold: Double = 21
     @State private var completedFlow = false
+
+    private var defaultPlayerRange: ClosedRange<Double> {
+        let supportedCounts = AppSettings.supportedPlayerCounts
+        return Double(supportedCounts.lowerBound)...Double(supportedCounts.upperBound)
+    }
 
     var body: some View {
         ScrollView {
@@ -24,7 +28,9 @@ struct SettingsView: View {
                         Divider().background(Color.white.opacity(0.08))
                         ArcaneSliderRow(
                             label: "Default players", valueText: "\(Int(defaultPlayers))", value: $defaultPlayers,
-                            range: Double(AppSettings.supportedPlayerCounts.lowerBound)...Double(AppSettings.supportedPlayerCounts.upperBound), step: 1)
+                            range: defaultPlayerRange,
+                            step: 1
+                        )
                         Divider().background(Color.white.opacity(0.08))
                         ArcaneSliderRow(
                             label: "Chess clock (min)", valueText: "\(Int(defaultChessMinutes))",
@@ -67,29 +73,17 @@ struct SettingsView: View {
                     .foregroundStyle(Arcane.cream)
                 }
 
-                SectionCard(title: "Actions", subtitle: "Apply configuration or start fresh") {
-                    HStack(spacing: 12) {
-                        Button("Apply Defaults") {
-                            completedFlow = true
-                            DiagnosticsCenter.shared.completeFlow("settings", metadata: ["action": "apply_defaults"])
-                            store.setStartingLife(Int(startingLife))
-                            store.setDefaultPlayerCountSetting(Int(defaultPlayers))
-                            store.setChessMinutes(defaultChessMinutes)
-                            store.setPoisonThreshold(Int(poisonThreshold))
-                            store.setCommanderDamageThreshold(Int(commanderDamageThreshold))
-                        }
-                        .buttonStyle(ArcaneButtonStyle())
-
-                        Button(UXCopy.newGame) {
-                            completedFlow = true
-                            DiagnosticsCenter.shared.completeFlow("settings", metadata: ["action": "new_game"])
-                            dismiss()
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                                store.resetGame()
-                            }
-                        }
-                        .buttonStyle(DestructiveButtonStyle())
+                SectionCard(title: "Actions", subtitle: "Apply configuration changes") {
+                    Button("Apply Defaults") {
+                        completedFlow = true
+                        DiagnosticsCenter.shared.completeFlow("settings", metadata: ["action": "apply_defaults"])
+                        store.setStartingLife(Int(startingLife))
+                        store.setDefaultPlayerCountSetting(Int(defaultPlayers))
+                        store.setChessMinutes(defaultChessMinutes)
+                        store.setPoisonThreshold(Int(poisonThreshold))
+                        store.setCommanderDamageThreshold(Int(commanderDamageThreshold))
                     }
+                    .buttonStyle(ArcaneButtonStyle())
                 }
 
                 SectionCard(title: "Orientation", subtitle: "Lock screen rotation") {
