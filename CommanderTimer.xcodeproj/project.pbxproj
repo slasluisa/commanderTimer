@@ -73,6 +73,7 @@
 		A10000000000000000000046 /* PersistenceCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000046 /* PersistenceCoordinator.swift */; };
 		A10000000000000000000047 /* GameStore+PersistenceSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000047 /* GameStore+PersistenceSupport.swift */; };
 		A10000000000000000000048 /* CommanderDamageTileViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000048 /* CommanderDamageTileViews.swift */; };
+		A10000000000000000000049 /* NewGameSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000049 /* NewGameSheet.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -162,6 +163,7 @@
 		A20000000000000000000046 /* PersistenceCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersistenceCoordinator.swift; sourceTree = "<group>"; };
 		A20000000000000000000047 /* GameStore+PersistenceSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameStore+PersistenceSupport.swift"; sourceTree = "<group>"; };
 		A20000000000000000000048 /* CommanderDamageTileViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderDamageTileViews.swift; sourceTree = "<group>"; };
+		A20000000000000000000049 /* NewGameSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewGameSheet.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -313,6 +315,7 @@
 				A20000000000000000000021 /* PlayerDetailSupportViews.swift */,
 				A2000000000000000000001F /* ManualLifeSheet.swift */,
 				A20000000000000000000048 /* CommanderDamageTileViews.swift */,
+				A20000000000000000000049 /* NewGameSheet.swift */,
 			);
 			path = Battlefield;
 			sourceTree = "<group>";
@@ -545,6 +548,7 @@
 				A10000000000000000000046 /* PersistenceCoordinator.swift in Sources */,
 				A10000000000000000000047 /* GameStore+PersistenceSupport.swift in Sources */,
 				A10000000000000000000048 /* CommanderDamageTileViews.swift in Sources */,
+				A10000000000000000000049 /* NewGameSheet.swift in Sources */,
 				A10000000000000000000011 /* CardSearchViewModel.swift in Sources */,
 				A10000000000000000000012 /* ModesViewModel.swift in Sources */,
 				A10000000000000000000013 /* CommandCenterGameViews.swift in Sources */,

@@ -15,6 +15,7 @@ struct AppState: Codable {
     var modes: ModeDeckState
     var tokens: GameTokens
     var settings: AppSettings
+    var ghostSeatIndex: Int?
 
     init(
         players: [PlayerState],
@@ -30,7 +31,8 @@ struct AppState: Codable {
         gameLog: [GameLogEntry],
         modes: ModeDeckState,
         tokens: GameTokens,
-        settings: AppSettings
+        settings: AppSettings,
+        ghostSeatIndex: Int? = nil
     ) {
         self.players = players
         self.activePlayerID = activePlayerID
@@ -46,6 +48,7 @@ struct AppState: Codable {
         self.modes = modes
         self.tokens = tokens
         self.settings = settings
+        self.ghostSeatIndex = ghostSeatIndex
     }
 
     init(from decoder: Decoder) throws {
@@ -64,10 +67,12 @@ struct AppState: Codable {
         modes = try container.decode(ModeDeckState.self, forKey: .modes)
         tokens = try container.decodeIfPresent(GameTokens.self, forKey: .tokens) ?? .empty
         settings = try container.decodeIfPresent(AppSettings.self, forKey: .settings) ?? .defaultSettings
+        ghostSeatIndex = try container.decodeIfPresent(Int.self, forKey: .ghostSeatIndex)
     }
 
     static func fresh(
         settings: AppSettings = .defaultSettings,
+        ghostSeatIndex: Int? = nil,
         chooseFirstPlayer: ([PlayerState]) -> PlayerID? = { $0.randomElement()?.id }
     ) -> AppState {
         let players = (0..<settings.defaultPlayerCount).map {
@@ -91,7 +96,8 @@ struct AppState: Codable {
             gameLog: [],
             modes: .empty,
             tokens: .empty,
-            settings: settings
+            settings: settings,
+            ghostSeatIndex: ghostSeatIndex
         )
     }
 }

@@ -24,7 +24,7 @@ struct BattlefieldScreen: View {
     @State private var manualLifePlayer: PlayerState?
     @State private var showingCommandCenter = false
     @State private var commandCenterTab: CommandCenterTab = .game
-    @State private var showingNewGameConfirm = false
+    @State private var showingNewGameSheet = false
     @State private var commanderDamageTrackerID: PlayerID?
     @State private var didApplyUITestLaunchOverrides = false
 
@@ -84,7 +84,8 @@ struct BattlefieldScreen: View {
                         },
                         onDismissCommanderDamage: {
                             commanderDamageTrackerID = nil
-                        }
+                        },
+                        ghostSeatIndex: store.state.ghostSeatIndex
                     )
                     .ignoresSafeArea()
 
@@ -95,7 +96,7 @@ struct BattlefieldScreen: View {
                                 Spacer()
                                 CenterHub(
                                     onOpenMenu: { showingCommandCenter = true },
-                                    onNewGame: { showingNewGameConfirm = true }
+                                    onNewGame: { showingNewGameSheet = true }
                                 )
                             }
                         }
@@ -104,7 +105,7 @@ struct BattlefieldScreen: View {
                     } else {
                         CenterHub(
                             onOpenMenu: { showingCommandCenter = true },
-                            onNewGame: { showingNewGameConfirm = true }
+                            onNewGame: { showingNewGameSheet = true }
                         )
                         .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
                     }
@@ -125,13 +126,8 @@ struct BattlefieldScreen: View {
                 selectedPlayer = player
             }
         }
-        .alert(UXCopy.newGame, isPresented: $showingNewGameConfirm) {
-            Button(UXCopy.newGame, role: .destructive) {
-                store.resetGame()
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Start a new game? Current game will be lost.")
+        .sheet(isPresented: $showingNewGameSheet) {
+            NewGameSheet()
         }
         .alert(
             UXCopy.recoveredSavedData,
@@ -201,6 +197,7 @@ struct BattlefieldBoard: View {
     var commanderDamageTrackerID: PlayerID?
     let onCommanderDamage: (PlayerState) -> Void
     let onDismissCommanderDamage: () -> Void
+    var ghostSeatIndex: Int?
 
     private let divider: CGFloat = 4
 
@@ -222,23 +219,7 @@ struct BattlefieldBoard: View {
                         }
                     }
                 case 3:
-                    if size.width > size.height {
-                        HStack(spacing: divider) {
-                            tile(for: 0, edge: .left, size: size)
-                            VStack(spacing: divider) {
-                                tile(for: 1, edge: .top, size: size)
-                                tile(for: 2, edge: .bottom, size: size)
-                            }
-                        }
-                    } else {
-                        VStack(spacing: divider) {
-                            tile(for: 0, edge: .top, size: size)
-                            HStack(spacing: divider) {
-                                tile(for: 1, edge: .left, size: size)
-                                tile(for: 2, edge: .right, size: size)
-                            }
-                        }
-                    }
+                    ghostAwareFourGrid(size: size)
                 case 4:
                     VStack(spacing: divider) {
                         HStack(spacing: divider) {
@@ -308,18 +289,12 @@ struct BattlefieldBoard: View {
             }
             return index == 0 ? .top : .bottom
         case 3:
-            if isLandscape {
-                switch index {
-                case 0: return .left
-                case 1: return .top
-                default: return .bottom
-                }
+            let ghost = ghostSeatIndex ?? 0
+            let slots = ghostSlotMapping(ghostIndex: ghost)
+            if let gridPos = slots.firstIndex(where: { $0 == index }) {
+                return gridPos < 2 ? .top : .bottom
             }
-            switch index {
-            case 0: return .top
-            case 1: return .left
-            default: return .right
-            }
+            return .bottom
         case 4:
             return index < 2 ? .top : .bottom
         default:
@@ -335,5 +310,67 @@ struct BattlefieldBoard: View {
             return 3
         }
         return 2
+    }
+
+    // MARK: - 3-Player Ghost Layout
+
+    /// Renders a 2x2 grid with 3 real player tiles and 1 ghost (black) tile.
+    /// The ghost tile occupies the slot at `ghostSeatIndex` (0-3).
+    /// Grid positions: 0=top-left, 1=top-right, 2=bottom-right, 3=bottom-left.
+    @ViewBuilder
+    private func ghostAwareFourGrid(size: CGSize) -> some View {
+        let ghost = ghostSeatIndex ?? 0
+        let slots = ghostSlotMapping(ghostIndex: ghost)
+
+        VStack(spacing: divider) {
+            HStack(spacing: divider) {
+                slotView(slots[0], edge: .top, size: size)
+                slotView(slots[1], edge: .top, size: size)
+            }
+            HStack(spacing: divider) {
+                slotView(slots[3], edge: .bottom, size: size)
+                slotView(slots[2], edge: .bottom, size: size)
+            }
+        }
+    }
+
+    /// Maps grid positions 0-3 to either a player index or nil (ghost).
+    private func ghostSlotMapping(ghostIndex: Int) -> [Int?] {
+        var slots: [Int?] = Array(repeating: nil, count: 4)
+        var playerIndex = 0
+        for gridPos in 0..<4 {
+            if gridPos == ghostIndex {
+                slots[gridPos] = nil
+            } else {
+                slots[gridPos] = playerIndex
+                playerIndex += 1
+            }
+        }
+        return slots
+    }
+
+    @ViewBuilder
+    private func slotView(_ playerIndex: Int?, edge: TableEdge, size: CGSize) -> some View {
+        if let playerIndex {
+            tile(for: playerIndex, edge: edge, size: size)
+        } else {
+            GhostTile()
+        }
+    }
+}
+
+// MARK: - GhostTile
+
+struct GhostTile: View {
+    var body: some View {
+        ZStack {
+            Color.black
+            Arcane.void.opacity(0.6)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .stroke(Color.white.opacity(0.04), lineWidth: 1)
+        )
     }
 }

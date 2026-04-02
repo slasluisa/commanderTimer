@@ -29,15 +29,18 @@ final class TurnEngine {
         store.playFeedback(.success)
     }
 
-    func resetGame() {
+    func resetGame(playerCount: Int? = nil, ghostSeatIndex: Int? = nil) {
         store.cancelRoulette()
         if store.state.isGameStarted {
             store.archiveCurrentGame()
         }
 
         DiagnosticsCenter.shared.recordAnalytics("game_reset", metadata: ["players": "\(store.state.players.count)"])
-        let settings = store.state.settings
-        store.state = AppState.fresh(settings: settings) { players in
+        var settings = store.state.settings
+        if let playerCount {
+            settings.defaultPlayerCount = min(10, max(2, playerCount))
+        }
+        store.state = AppState.fresh(settings: settings, ghostSeatIndex: ghostSeatIndex) { players in
             store.randomizer.element(from: players)?.id
         }
         store.validateStateSnapshot(context: "replace state")

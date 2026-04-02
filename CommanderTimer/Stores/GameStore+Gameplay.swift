@@ -8,8 +8,8 @@ extension GameStore {
         turnEngine.startGame()
     }
 
-    func resetGame() {
-        turnEngine.resetGame()
+    func resetGame(playerCount: Int? = nil, ghostSeatIndex: Int? = nil) {
+        turnEngine.resetGame(playerCount: playerCount, ghostSeatIndex: ghostSeatIndex)
     }
 
     func runRoulette() {

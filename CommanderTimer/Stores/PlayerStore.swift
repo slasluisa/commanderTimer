@@ -35,6 +35,13 @@ final class PlayerStore {
             }
         }
 
+        // Keep ghostSeatIndex in sync: only meaningful for 3-player games.
+        if clamped == 3 && store.state.ghostSeatIndex == nil {
+            store.state.ghostSeatIndex = 0
+        } else if clamped != 3 {
+            store.state.ghostSeatIndex = nil
+        }
+
         store.reseatPlayers()
         store.syncAncillaryState()
         store.validateStateSnapshot(context: "set player count")
