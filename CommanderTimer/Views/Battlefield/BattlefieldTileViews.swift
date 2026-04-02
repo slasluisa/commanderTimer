@@ -13,6 +13,7 @@ struct BattlefieldTile: View {
     @State private var showDelta = false
     @State private var defeatedAppear = false
     @State private var particles: [Particle] = []
+    @State private var shakeOffset: CGSize = .zero
 
     let player: PlayerState
     let edge: TableEdge
@@ -173,6 +174,7 @@ struct BattlefieldTile: View {
                     }
                 }
             }
+            .offset(shakeOffset)
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -256,6 +258,17 @@ struct BattlefieldTile: View {
                             color: isGain ? Arcane.etherBlue : Arcane.bloodRose,
                             startOpacity: CGFloat.random(in: 0.6...0.9)
                         ))
+                    }
+                }
+                if !reduceMotion && delta <= -5 {
+                    let intensity = CGFloat(min(abs(delta), 20)) / 20.0 * 8.0
+                    let angle = CGFloat.random(in: 0...(2 * .pi))
+                    shakeOffset = CGSize(
+                        width: cos(angle) * intensity,
+                        height: sin(angle) * intensity
+                    )
+                    withAnimation(.spring(duration: 0.4, bounce: 0.3)) {
+                        shakeOffset = .zero
                     }
                 }
                 withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3).delay(1.2)) {
