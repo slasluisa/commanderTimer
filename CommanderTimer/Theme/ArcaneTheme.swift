@@ -136,6 +136,10 @@ enum FeedbackEvent {
     case error
     case tick
     case doom
+    case turnSweep      // harmonic handoff between tiles
+    case heavyImpact    // massive damage (10+)
+    case priorityGrab   // sharp percussive hit
+    case victoryChord   // rising harmonic
 }
 
 @MainActor
@@ -169,6 +173,18 @@ extension GameStore {
         case .doom:
             haptics.heavy()
             soundPlayer.play("doom")
+        case .turnSweep:
+            haptics.light()
+            soundPlayer.play("turnSweep")
+        case .heavyImpact:
+            haptics.heavy()
+            soundPlayer.play("heavyImpact")
+        case .priorityGrab:
+            haptics.medium()
+            soundPlayer.play("priorityGrab")
+        case .victoryChord:
+            haptics.success()
+            soundPlayer.play("victoryChord")
         }
     }
 }

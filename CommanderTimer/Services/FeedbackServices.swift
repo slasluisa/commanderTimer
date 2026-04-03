@@ -112,6 +112,10 @@ final class SoundManager {
         buffers["roll"] = rattle(fmt: fmt)
         buffers["warning"] = tone(freq: 1000, dur: 0.06, vol: 0.18, fmt: fmt)
         buffers["doom"] = tone(freq: 150, dur: 0.20, vol: 0.22, fmt: fmt)
+        buffers["turnSweep"] = sweep(fmt: fmt)
+        buffers["heavyImpact"] = impact(fmt: fmt)
+        buffers["priorityGrab"] = snap(fmt: fmt)
+        buffers["victoryChord"] = chord(fmt: fmt)
     }
 
     func play(_ name: String) {
@@ -179,6 +183,84 @@ final class SoundManager {
             samples[index] = sin(Float(2 * .pi * frequency * time)) * 0.12 * envelope
         }
         return buffer
+    }
+
+    /// Frequency sweep: descending then ascending tone for turn handoff.
+    private func sweep(fmt: AVAudioFormat) -> AVAudioPCMBuffer {
+        let dur = 0.35
+        let frames = Int(rate * dur)
+        let buf = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: AVAudioFrameCount(frames))!
+        buf.frameLength = AVAudioFrameCount(frames)
+        let data = buf.floatChannelData![0]
+        for i in 0..<frames {
+            let t = Double(i) / rate
+            let progress = t / dur
+            let freq: Double
+            if progress < 0.4 {
+                freq = 600 - 300 * (progress / 0.4)
+            } else {
+                freq = 300 + 600 * ((progress - 0.4) / 0.6)
+            }
+            let envelope = Float(min(t / 0.005, max(0, 1 - (t - dur + 0.02) / 0.02)))
+            data[i] = sin(Float(2.0 * .pi * freq * t)) * 0.12 * envelope
+        }
+        return buf
+    }
+
+    /// Low-frequency impact with resonance for massive damage.
+    private func impact(fmt: AVAudioFormat) -> AVAudioPCMBuffer {
+        let dur = 0.25
+        let frames = Int(rate * dur)
+        let buf = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: AVAudioFrameCount(frames))!
+        buf.frameLength = AVAudioFrameCount(frames)
+        let data = buf.floatChannelData![0]
+        for i in 0..<frames {
+            let t = Double(i) / rate
+            let freq = 80.0 + 40.0 * exp(-t * 8.0)
+            let envelope = Float(exp(-t * 6.0))
+            data[i] = sin(Float(2.0 * .pi * freq * t)) * 0.22 * envelope
+        }
+        return buf
+    }
+
+    /// Sharp percussive snap for priority grab.
+    private func snap(fmt: AVAudioFormat) -> AVAudioPCMBuffer {
+        let dur = 0.08
+        let frames = Int(rate * dur)
+        let buf = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: AVAudioFrameCount(frames))!
+        buf.frameLength = AVAudioFrameCount(frames)
+        let data = buf.floatChannelData![0]
+        for i in 0..<frames {
+            let t = Double(i) / rate
+            let freq = 1800.0 * exp(-t * 20.0)
+            let envelope = Float(exp(-t * 30.0))
+            data[i] = sin(Float(2.0 * .pi * freq * t)) * 0.18 * envelope
+        }
+        return buf
+    }
+
+    /// Rising harmonic chord for victory.
+    private func chord(fmt: AVAudioFormat) -> AVAudioPCMBuffer {
+        let dur = 0.6
+        let frames = Int(rate * dur)
+        let buf = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: AVAudioFrameCount(frames))!
+        buf.frameLength = AVAudioFrameCount(frames)
+        let data = buf.floatChannelData![0]
+        for i in 0..<frames {
+            let t = Double(i) / rate
+            let progress = t / dur
+            let base = 440.0 + 220.0 * progress
+            let third = base * 1.25
+            let fifth = base * 1.5
+            let attack = Float(min(t / 0.01, 1.0))
+            let release = Float(max(0, 1.0 - (t - dur + 0.1) / 0.1))
+            let envelope = attack * release
+            let sample = sin(Float(2.0 * .pi * base * t)) * 0.08
+                       + sin(Float(2.0 * .pi * third * t)) * 0.06
+                       + sin(Float(2.0 * .pi * fifth * t)) * 0.05
+            data[i] = sample * envelope
+        }
+        return buf
     }
 }
 
