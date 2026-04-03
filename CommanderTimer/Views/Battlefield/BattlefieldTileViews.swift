@@ -343,15 +343,20 @@ struct BattlefieldTile: View {
                             let now = Date()
                             for _ in 0..<20 {
                                 let angle = CGFloat.random(in: 0...(2 * .pi))
+                                let speed = CGFloat.random(in: 0.3...0.7)
                                 particles.append(Particle(
                                     x: 0.5, y: 0.5,
-                                    vx: cos(angle) * CGFloat.random(in: 0.2...0.5),
-                                    vy: sin(angle) * CGFloat.random(in: 0.2...0.5),
+                                    vx: cos(angle) * speed,
+                                    vy: sin(angle) * speed - 0.1,
+                                    ax: 0, ay: 0.15,
+                                    drag: 0.88,
                                     birth: now,
-                                    lifetime: Double.random(in: 1.0...2.0),
+                                    lifetime: Double.random(in: 1.2...2.5),
                                     size: CGFloat.random(in: 3...8),
                                     color: Arcane.relicGold,
-                                    startOpacity: CGFloat.random(in: 0.7...1.0)
+                                    startOpacity: CGFloat.random(in: 0.7...1.0),
+                                    stretch: 2.5,
+                                    growDuration: 0.05
                                 ))
                             }
                             withAnimation(.spring(duration: 0.8, bounce: 0.25)) {
@@ -415,13 +420,17 @@ struct BattlefieldTile: View {
                             particles.append(Particle(
                                 x: CGFloat.random(in: 0.1...0.9),
                                 y: CGFloat.random(in: 0.3...0.7),
-                                vx: CGFloat.random(in: -0.15...0.15),
-                                vy: CGFloat.random(in: -0.2...0.0),
+                                vx: CGFloat.random(in: -0.1...0.1),
+                                vy: CGFloat.random(in: -0.25 ... -0.05),
+                                ax: CGFloat.random(in: -0.02...0.02), ay: -0.03,
+                                drag: 0.93,
                                 birth: now,
-                                lifetime: Double.random(in: 0.5...0.8),
-                                size: CGFloat.random(in: 2...4),
+                                lifetime: Double.random(in: 0.6...1.0),
+                                size: CGFloat.random(in: 2...5),
                                 color: Color(hex: player.theme.primaryHex),
-                                startOpacity: CGFloat.random(in: 0.3...0.6)
+                                startOpacity: CGFloat.random(in: 0.3...0.6),
+                                stretch: 1.8,
+                                growDuration: 0.15
                             ))
                         }
                         withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
@@ -440,13 +449,15 @@ struct BattlefieldTile: View {
                             particles.append(Particle(
                                 x: 0.5 + cos(angle) * 0.2,
                                 y: 0.5 + sin(angle) * 0.2,
-                                vx: cos(angle) * 0.1,
-                                vy: sin(angle) * 0.1,
+                                vx: cos(angle) * 0.15,
+                                vy: sin(angle) * 0.15,
+                                drag: 0.90,
                                 birth: now,
                                 lifetime: Double.random(in: 0.6...1.0),
-                                size: CGFloat.random(in: 2...4),
+                                size: CGFloat.random(in: 2...5),
                                 color: Color(hex: player.theme.primaryHex),
-                                startOpacity: CGFloat.random(in: 0.2...0.4)
+                                startOpacity: CGFloat.random(in: 0.2...0.4),
+                                stretch: 2.0
                             ))
                         }
                     }
@@ -492,12 +503,15 @@ struct BattlefieldTile: View {
                         particles.append(Particle(
                             x: 0.5 + CGFloat.random(in: -0.03...0.03),
                             y: 0.5 + CGFloat.random(in: -0.03...0.03),
-                            vx: cos(angle) * 0.1,
-                            vy: sin(angle) * 0.1 + (isGain ? -0.05 : 0.05),
-                            birth: now, lifetime: 0.5,
+                            vx: cos(angle) * 0.12,
+                            vy: sin(angle) * 0.12 + (isGain ? -0.08 : 0.08),
+                            ax: 0, ay: isGain ? -0.05 : 0.12,
+                            drag: 0.91,
+                            birth: now, lifetime: 0.6,
                             size: CGFloat.random(in: 2...4),
                             color: isGain ? Arcane.etherBlue : Arcane.bloodRose,
-                            startOpacity: CGFloat.random(in: 0.4...0.7)
+                            startOpacity: CGFloat.random(in: 0.4...0.7),
+                            stretch: isGain ? 1.5 : 2.0
                         ))
                     }
                 } else if magnitude <= 9 {
@@ -509,13 +523,17 @@ struct BattlefieldTile: View {
                         particles.append(Particle(
                             x: 0.5 + CGFloat.random(in: -0.05...0.05),
                             y: 0.5 + CGFloat.random(in: -0.05...0.05),
-                            vx: cos(angle) * speed,
-                            vy: sin(angle) * speed + (isGain ? -0.15 : 0.15),
+                            vx: cos(angle) * speed * 1.3,
+                            vy: sin(angle) * speed * 1.3 + (isGain ? -0.15 : 0.15),
+                            ax: 0, ay: isGain ? -0.04 : 0.18,
+                            drag: 0.89,
                             birth: now,
-                            lifetime: Double.random(in: 0.6...1.0),
-                            size: CGFloat.random(in: 3...6),
+                            lifetime: Double.random(in: 0.7...1.2),
+                            size: CGFloat.random(in: 3...7),
                             color: isGain ? Arcane.etherBlue : Arcane.bloodRose,
-                            startOpacity: CGFloat.random(in: 0.6...0.9)
+                            startOpacity: CGFloat.random(in: 0.6...0.9),
+                            stretch: 2.5,
+                            growDuration: 0.05
                         ))
                     }
                     // Moderate shake for damage
@@ -539,13 +557,36 @@ struct BattlefieldTile: View {
                         particles.append(Particle(
                             x: 0.5 + CGFloat.random(in: -0.08...0.08),
                             y: 0.5 + CGFloat.random(in: -0.08...0.08),
-                            vx: cos(angle) * speed,
-                            vy: sin(angle) * speed + (isGain ? -0.2 : 0.2),
+                            vx: cos(angle) * speed * 1.5,
+                            vy: sin(angle) * speed * 1.5 + (isGain ? -0.2 : 0.2),
+                            ax: 0, ay: isGain ? -0.05 : 0.22,
+                            drag: 0.86,
                             birth: now,
                             lifetime: Double.random(in: 0.8...1.5),
-                            size: CGFloat.random(in: 2...10),
+                            size: CGFloat.random(in: 3...10),
                             color: isGain ? Arcane.etherBlue : Arcane.bloodRose,
-                            startOpacity: CGFloat.random(in: 0.7...1.0)
+                            startOpacity: CGFloat.random(in: 0.7...1.0),
+                            stretch: 3.0,
+                            growDuration: 0.03
+                        ))
+                    }
+                    // Residual embers — slower, smaller, longer lived
+                    for _ in 0..<(count / 2) {
+                        let angle = CGFloat.random(in: 0...(2 * .pi))
+                        particles.append(Particle(
+                            x: 0.5 + CGFloat.random(in: -0.12...0.12),
+                            y: 0.5 + CGFloat.random(in: -0.08...0.08),
+                            vx: cos(angle) * CGFloat.random(in: 0.02...0.08),
+                            vy: sin(angle) * CGFloat.random(in: 0.02...0.08) + (isGain ? -0.03 : 0.06),
+                            ax: 0, ay: isGain ? 0 : 0.08,
+                            drag: 0.95,
+                            birth: now,
+                            lifetime: Double.random(in: 1.5...2.5),
+                            size: CGFloat.random(in: 1.5...3),
+                            color: isGain ? Arcane.etherBlue : Arcane.bloodRose,
+                            startOpacity: CGFloat.random(in: 0.3...0.5),
+                            stretch: 1.2,
+                            growDuration: 0.2
                         ))
                     }
                     if !isGain {
@@ -641,12 +682,16 @@ struct BattlefieldTile: View {
                         x: CGFloat.random(in: 0.1...0.9),
                         y: CGFloat.random(in: 0.2...0.6),
                         vx: CGFloat.random(in: -0.05...0.05),
-                        vy: CGFloat.random(in: 0.1...0.35), // downward drain
+                        vy: CGFloat.random(in: 0.05...0.15),
+                        ax: 0, ay: 0.12,
+                        drag: 0.96,
                         birth: now,
                         lifetime: Double.random(in: 1.5...3.0),
-                        size: CGFloat.random(in: 2...6),
+                        size: CGFloat.random(in: 2...7),
                         color: [Arcane.bloodRose, Arcane.void, Color(hex: "#3A0A18")].randomElement()!,
-                        startOpacity: CGFloat.random(in: 0.4...0.8)
+                        startOpacity: CGFloat.random(in: 0.4...0.8),
+                        stretch: 2.0,
+                        growDuration: 0.1
                     ))
                 }
             }
@@ -672,11 +717,16 @@ struct BattlefieldTile: View {
             let plife: Double = .random(in: 3...5)
             let psize: CGFloat = .random(in: 3...6)
             let popacity: CGFloat = .random(in: 0.25...0.45)
+            let wobbleAx = CGFloat.random(in: -0.008...0.008)
             let particle = Particle(
                 x: px, y: py, vx: pvx, vy: pvy,
+                ax: wobbleAx, ay: -0.005,
+                drag: 0.98,
                 birth: now, lifetime: plife,
                 size: psize, color: themeColor,
-                startOpacity: popacity
+                startOpacity: popacity,
+                stretch: 1.3,
+                growDuration: 0.2
             )
             particles.append(particle)
             let baseInterval = Double.random(in: 0.5...1.0)
