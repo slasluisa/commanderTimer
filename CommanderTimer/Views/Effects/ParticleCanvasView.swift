@@ -57,7 +57,7 @@ struct ParticleCanvasView: View {
                     let opacity = particle.startOpacity * (1 - easeOut)
 
                     // Size curve: grow in first N%, hold, then shrink last 30%
-                    let growEnd = particle.growDuration
+                    let growEnd = max(particle.growDuration, 0.01)
                     let shrinkStart: CGFloat = 0.7
                     let sizeMult: CGFloat
                     if progress < growEnd {
@@ -87,9 +87,12 @@ struct ParticleCanvasView: View {
 
                         let ellipseRect = CGRect(x: -w / 2, y: -h / 2, width: w, height: h)
                         let ellipsePath = Ellipse().path(in: ellipseRect)
-                        let transformedPath = Path(ellipsePath.cgPath.copy(using: &transform)!)
-
-                        context.fill(transformedPath, with: .color(particle.color))
+                        if let cgPath = ellipsePath.cgPath.copy(using: &transform) {
+                            context.fill(Path(cgPath), with: .color(particle.color))
+                        } else {
+                            let rect = CGRect(x: px - radius, y: py - radius, width: radius * 2, height: radius * 2)
+                            context.fill(Circle().path(in: rect), with: .color(particle.color))
+                        }
                     } else {
                         // Standard circle for slow/non-stretched particles
                         let rect = CGRect(
