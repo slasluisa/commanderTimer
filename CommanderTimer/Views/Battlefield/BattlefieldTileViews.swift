@@ -123,6 +123,36 @@ struct BattlefieldTile: View {
         return battlefieldEnv.gravity(for: player.life, allLives: allLives)
     }
 
+    private var effectiveShaderIntensity: Float {
+        if isInCommanderDamageMode {
+            if commanderDamageTrackerID == player.id {
+                return max(currentPriority.shaderIntensity, 0.6)
+            } else {
+                return 0.08
+            }
+        }
+        return currentPriority.shaderIntensity
+    }
+
+    private var incomingRipple: (origin: CGPoint, strength: Float, time: Float)? {
+        guard let latestRipple = battlefieldEnv.ripples.last,
+              latestRipple.originSeat != player.seat else { return nil }
+
+        let distance = abs(latestRipple.originSeat - player.seat)
+        let strength = DamageRipple.attenuate(damage: latestRipple.damage, distance: distance)
+        guard strength > 0 else { return nil }
+
+        let elapsed = Float(Date().timeIntervalSince(latestRipple.timestamp))
+        let duration: Float = 0.8
+        guard elapsed < duration else { return nil }
+
+        let originUV: CGPoint = latestRipple.originSeat < player.seat
+            ? CGPoint(x: 0.0, y: 0.5)
+            : CGPoint(x: 1.0, y: 0.5)
+
+        return (origin: originUV, strength: strength, time: elapsed / duration)
+    }
+
     private func updateTileSize(_ size: CGSize) {
         if tileSizeForTouch != size {
             DispatchQueue.main.async {
@@ -137,18 +167,14 @@ struct BattlefieldTile: View {
             ZStack {
                 BattlefieldTileBackgroundView(
                     player: player,
-                    intensity: currentPriority.shaderIntensity,
+                    intensity: effectiveShaderIntensity,
                     tension: battlefieldEnv.tension,
                     gravity: gravity,
                     breathPhase: breathPhase,
-                    touchPosition: touchPosition
-                )
-
-                RadialGradient(
-                    colors: [Color.white.opacity(0.08), Color.clear],
-                    center: UnitPoint(x: 0.4, y: 0.3),
-                    startRadius: 0,
-                    endRadius: geometry.size.width * 0.6
+                    touchPosition: touchPosition,
+                    rippleOrigin: incomingRipple?.origin,
+                    rippleStrength: incomingRipple?.strength ?? 0,
+                    rippleTime: incomingRipple?.time ?? 0
                 )
 
                 if !reduceMotion {
@@ -340,7 +366,7 @@ struct BattlefieldTile: View {
             .overlay(
                 TileEdgeGlowView(
                     primaryColor: edgeColor,
-                    intensity: currentPriority.shaderIntensity,
+                    intensity: effectiveShaderIntensity,
                     breathValue: breathValue
                 )
             )
@@ -594,6 +620,11 @@ struct BattlefieldTile: View {
                         clockPulse = false
                     }
                 }
+            }
+            .onChange(of: store.state.priorityPlayerID) { oldValue, newValue in
+                guard let newValue, newValue == player.id else { return }
+                store.playFeedback(.priorityGrab)
+                battlefieldEnv.emitRipple(fromSeat: player.seat, damage: 10)
             }
             .onChange(of: player.isEliminated) { _, eliminated in
                 guard eliminated else {
