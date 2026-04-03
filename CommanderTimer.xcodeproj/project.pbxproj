@@ -83,6 +83,8 @@
 		A1000000000000000000004D /* ParticleCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000004D /* ParticleCanvasView.swift */; };
 		A1000000000000000000004E /* VisualPriority.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000004E /* VisualPriority.swift */; };
 		A1000000000000000000004F /* VisualPriorityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000004F /* VisualPriorityTests.swift */; };
+		A10000000000000000000052 /* BattlefieldEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000052 /* BattlefieldEnvironment.swift */; };
+		A10000000000000000000053 /* BattlefieldEnvironmentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000053 /* BattlefieldEnvironmentTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -181,6 +183,8 @@
 		A2000000000000000000004D /* ParticleCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParticleCanvasView.swift; sourceTree = "<group>"; };
 		A2000000000000000000004E /* VisualPriority.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisualPriority.swift; sourceTree = "<group>"; };
 		A2000000000000000000004F /* VisualPriorityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisualPriorityTests.swift; sourceTree = "<group>"; };
+		A20000000000000000000052 /* BattlefieldEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattlefieldEnvironment.swift; sourceTree = "<group>"; };
+		A20000000000000000000053 /* BattlefieldEnvironmentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattlefieldEnvironmentTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -255,6 +259,7 @@
 				A20000000000000000000039 /* ModeModels.swift */,
 				A2000000000000000000003A /* GameplayRules.swift */,
 				A2000000000000000000004E /* VisualPriority.swift */,
+				A20000000000000000000052 /* BattlefieldEnvironment.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -401,6 +406,7 @@
 				A20000000000000000000050 /* GameStoreTokenTests.swift */,
 				A20000000000000000000051 /* ViewWiringTests.swift */,
 				A2000000000000000000004F /* VisualPriorityTests.swift */,
+				A20000000000000000000053 /* BattlefieldEnvironmentTests.swift */,
 			);
 			path = CommanderTimerTests;
 			sourceTree = "<group>";
@@ -607,6 +613,7 @@
 				A10000000000000000000040 /* ScryfallService+Stubs.swift in Sources */,
 				A1000000000000000000004D /* ParticleCanvasView.swift in Sources */,
 				A1000000000000000000004E /* VisualPriority.swift in Sources */,
+				A10000000000000000000052 /* BattlefieldEnvironment.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -628,6 +635,7 @@
 				A10000000000000000000050 /* GameStoreTokenTests.swift in Sources */,
 				A10000000000000000000051 /* ViewWiringTests.swift in Sources */,
 				A1000000000000000000004F /* VisualPriorityTests.swift in Sources */,
+				A10000000000000000000053 /* BattlefieldEnvironmentTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
