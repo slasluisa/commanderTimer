@@ -2,6 +2,14 @@ import SwiftUI
 
 struct BattlefieldTileBackgroundView: View {
     let player: PlayerState
+    var intensity: Float = 0.15
+    var tension: Float = 0
+    var gravity: Float = 0
+    var breathPhase: Float = 0
+    var touchPosition: CGPoint? = nil
+    var rippleOrigin: CGPoint? = nil
+    var rippleStrength: Float = 0
+    var rippleTime: Float = 0
 
     var body: some View {
         if let uiImage = ThemeImageStore.shared.uiImage(for: player.theme.imageAssetID) {
@@ -9,34 +17,36 @@ struct BattlefieldTileBackgroundView: View {
                 Image(uiImage: uiImage)
                     .resizable()
                     .scaledToFill()
-                LinearGradient(
-                    colors: [Color.black.opacity(0.4), Color(hex: player.theme.primaryHex).opacity(0.35)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
+
+                ShaderBackgroundView(
+                    primaryHex: player.theme.primaryHex,
+                    secondaryHex: player.theme.secondaryHex,
+                    time: 0,
+                    intensity: intensity,
+                    tension: tension,
+                    gravity: gravity,
+                    breathPhase: breathPhase,
+                    touchPosition: touchPosition,
+                    rippleOrigin: rippleOrigin,
+                    rippleStrength: rippleStrength,
+                    rippleTime: rippleTime
                 )
+                .opacity(0.6)
             }
         } else {
-            ZStack {
-                LinearGradient(
-                    colors: [
-                        Color(hex: player.theme.secondaryHex).opacity(0.8),
-                        Color(hex: player.theme.primaryHex).opacity(0.9),
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-                .overlay(Arcane.void.opacity(0.45))
-
-                RadialGradient(
-                    colors: [
-                        Color(hex: player.theme.primaryHex).opacity(0.15),
-                        Color.clear,
-                    ],
-                    center: UnitPoint(x: 0.7, y: 0.8),
-                    startRadius: 0,
-                    endRadius: 300
-                )
-            }
+            ShaderBackgroundView(
+                primaryHex: player.theme.primaryHex,
+                secondaryHex: player.theme.secondaryHex,
+                time: 0,
+                intensity: intensity,
+                tension: tension,
+                gravity: gravity,
+                breathPhase: breathPhase,
+                touchPosition: touchPosition,
+                rippleOrigin: rippleOrigin,
+                rippleStrength: rippleStrength,
+                rippleTime: rippleTime
+            )
         }
     }
 }
