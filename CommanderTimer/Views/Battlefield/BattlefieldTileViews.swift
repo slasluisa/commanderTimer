@@ -399,7 +399,7 @@ struct BattlefieldTile: View {
                 continue
             }
             let now = Date()
-            let themeColor = Color(hex: player.theme.primaryHex)
+            let themeColor = Color(hex: player.theme.secondaryHex)
             let px: CGFloat = .random(in: 0.1...0.9)
             let py: CGFloat = .random(in: 0.7...0.95)
             let pvx: CGFloat = .random(in: -0.02...0.02)
