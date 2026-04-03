@@ -189,6 +189,21 @@ extension GameStore {
     }
 }
 
+// MARK: - Saturation Scaling
+
+extension Color {
+    /// Returns a new color with its saturation multiplied by the given factor.
+    /// Factor < 1.0 desaturates; > 1.0 oversaturates.
+    func scaledSaturation(_ factor: CGFloat) -> Color {
+        guard factor != 1.0 else { return self }
+        let uiColor = UIColor(self)
+        var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        uiColor.getHue(&h, saturation: &s, brightness: &b, alpha: &a)
+        let newS = min(1.0, max(0.0, s * factor))
+        return Color(hue: h, saturation: newS, brightness: b, opacity: a)
+    }
+}
+
 // MARK: - Hex Color Extension
 
 extension Color {

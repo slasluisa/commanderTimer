@@ -102,20 +102,22 @@ struct BattlefieldTile: View {
     }
 
     private var edgeColor: Color {
+        let base: Color
         switch currentPriority {
         case .critical:
-            return player.isEliminated ? Arcane.bloodRose : Arcane.relicGold
+            base = player.isEliminated ? Arcane.bloodRose : Arcane.relicGold
         case .urgent:
-            return Arcane.bloodRose
+            base = Arcane.bloodRose
         case .alert:
-            if isClockLow { return Arcane.relicGold }
-            if isRouletteWinner { return Arcane.relicGold }
-            return Arcane.violet
+            if isClockLow { base = Arcane.relicGold }
+            else if isRouletteWinner { base = Arcane.relicGold }
+            else { base = Arcane.violet }
         case .active:
-            return Arcane.violet
+            base = Arcane.violet
         case .ambient:
-            return Color(hex: player.theme.primaryHex)
+            base = Color(hex: player.theme.primaryHex)
         }
+        return base.scaledSaturation(currentPriority.saturationFactor)
     }
 
     private var gravity: Float {
