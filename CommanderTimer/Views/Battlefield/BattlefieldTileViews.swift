@@ -704,7 +704,8 @@ struct BattlefieldTile: View {
                     touchPosition: touchPosition,
                     rippleOrigin: incomingRipple?.origin,
                     rippleStrength: incomingRipple?.strength ?? 0,
-                    rippleTime: incomingRipple?.time ?? 0
+                    rippleTime: incomingRipple?.time ?? 0,
+                    isActive: isActive
                 )
 
                 if !reduceMotion {

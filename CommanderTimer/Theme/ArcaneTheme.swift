@@ -19,7 +19,7 @@ enum Arcane {
     static let cream = Color(hex: "#E8E0F0")
     static let lavender = Color(hex: "#C4B5FD")
     static let mist = Color.white.opacity(0.5)
-    static let faded = Color.white.opacity(0.35)
+    static let faded = Color.white.opacity(0.50)
 
     // Backgrounds
     static var voidToObsidian: LinearGradient {
@@ -34,13 +34,14 @@ extension Font {
         bold ? .custom("Georgia-Bold", size: size) : .custom("Georgia", size: size)
     }
 
-    /// Display serif for dramatic headings — fantasy/engraved feel.
+    /// Display serif for dramatic headings — Georgia Bold with extra tracking.
     static func displaySerif(_ size: CGFloat, bold: Bool = false) -> Font {
-        bold ? .custom("Copperplate-Bold", size: size) : .custom("Copperplate", size: size)
+        bold ? .custom("Georgia-Bold", size: size) : .custom("Georgia", size: size)
     }
 
+    /// Flavor text serif — Georgia italic for subtitles and secondary prose.
     static func palatino(_ size: CGFloat, italic: Bool = false) -> Font {
-        italic ? .custom("Palatino-Italic", size: size) : .custom("Palatino-Roman", size: size)
+        italic ? .custom("Georgia-BoldItalic", size: size) : .custom("Georgia", size: size)
     }
 
     /// Instrument font: monospaced, for clocks and timers.

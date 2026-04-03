@@ -5,7 +5,6 @@ import SwiftUI
 struct CenterHub: View {
     @EnvironmentObject private var store: GameStore
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
-    @State private var breathing = false
     @State private var didLongPress = false
     let onOpenMenu: () -> Void
     let onNewGame: () -> Void
@@ -47,42 +46,12 @@ struct CenterHub: View {
                         endPoint: .bottom
                     )
                 )
-                .overlay(
-                    RadialGradient(
-                        colors: [Arcane.violet.opacity(breathing ? 0.14 : 0.08), .clear],
-                        center: UnitPoint(x: 0.5, y: 0.42),
-                        startRadius: 4,
-                        endRadius: 92
-                    )
-                )
         )
         .overlay(
             RoundedRectangle(cornerRadius: 30, style: .continuous)
-                .stroke(
-                    LinearGradient(
-                        colors: [Arcane.relicGold.opacity(0.24), Arcane.relicGold.opacity(0.08)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 1
-                )
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 30, style: .continuous)
-                .inset(by: 1.5)
-                .stroke(Arcane.violet.opacity(0.12), lineWidth: 1)
+                .stroke(Arcane.relicGold.opacity(0.14), lineWidth: 1)
         )
         .shadow(color: Arcane.void.opacity(0.45), radius: 24, y: 12)
-        .shadow(color: Arcane.violet.opacity(0.14), radius: 14)
-        .onAppear {
-            if reduceMotion {
-                breathing = true
-            } else {
-                withAnimation(.easeInOut(duration: 2.5).repeatForever(autoreverses: true)) {
-                    breathing = true
-                }
-            }
-        }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: store.canUndo)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: store.state.isGameStarted)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: store.state.turnNumber)
@@ -124,36 +93,10 @@ struct CenterHub: View {
     private var menuCradle: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [Arcane.void.opacity(0.95), Arcane.obsidian.opacity(0.92)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
+                .fill(Arcane.void.opacity(0.95))
                 .frame(width: cradleWidth, height: 86)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 22, style: .continuous)
-                        .stroke(Arcane.relicGold.opacity(0.1), lineWidth: 1)
-                )
-
-            HStack(spacing: 0) {
-                Capsule()
-                    .fill(Arcane.relicGold.opacity(0.1))
-                    .frame(width: 18, height: 2)
-                Spacer()
-                Capsule()
-                    .fill(Arcane.relicGold.opacity(0.1))
-                    .frame(width: 18, height: 2)
-            }
-            .frame(width: cradleWidth + 16)
 
             ZStack {
-                Circle()
-                    .fill(Arcane.violet.opacity(breathing ? 0.16 : 0.08))
-                    .frame(width: 74, height: 74)
-                    .blur(radius: 6)
-
                 Circle()
                     .fill(
                         RadialGradient(
@@ -166,27 +109,12 @@ struct CenterHub: View {
                     .frame(width: 58, height: 58)
                     .overlay(
                         Circle()
-                            .stroke(
-                                LinearGradient(
-                                    colors: [Arcane.relicGold.opacity(0.58), Arcane.relicGold.opacity(0.18)],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ),
-                                lineWidth: 1.8
-                            )
+                            .stroke(Arcane.relicGold.opacity(0.38), lineWidth: 1.5)
                     )
-                    .overlay(
-                        Circle()
-                            .inset(by: 5)
-                            .stroke(Arcane.violet.opacity(0.18), lineWidth: 1)
-                    )
-                    .shadow(color: Arcane.violet.opacity(0.28), radius: 12)
 
                 Image(systemName: "pentagon.fill")
                     .font(.system(size: 20, weight: .bold))
                     .foregroundStyle(Arcane.relicGold.opacity(0.86))
-                    .shadow(color: Arcane.relicGold.opacity(0.3), radius: 4)
-                    .rotationEffect(.degrees(breathing ? 0.5 : -0.5))
             }
             .contentShape(Circle())
             .accessibilityElement(children: .ignore)
@@ -270,77 +198,73 @@ struct CenterHub: View {
 
 struct WelcomeOverlay: View {
     let onDismiss: () -> Void
+    @State private var step = 0
+
+    private let steps: [(icon: String, title: String, detail: String)] = [
+        ("hand.tap.fill", "Life Totals", "Tap the left half of a tile to lose life, the right half to gain. Long-press for ±10."),
+        ("arrow.right.circle.fill", "Turns & Priority", "The active player can pass their turn. Any other player can take priority to interrupt."),
+        ("pentagon.fill", "Command Center", "Tap the center pentagon to open the menu. Long-press it to start a new game.")
+    ]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Text("Welcome to Commander Timer")
-                .font(.georgia(24, bold: true))
-                .foregroundStyle(Arcane.cream)
-
-            Text("Everything important is reachable from the battlefield now.")
-                .font(.georgia(14))
-                .foregroundStyle(Arcane.mist)
-
-            WelcomeTipRow(
-                icon: "play.circle.fill",
-                title: "Turn Flow",
-                detail: "The center hub lets you start the game or pass the turn in one tap."
-            )
-
-            WelcomeTipRow(
-                icon: "pause.circle.fill",
-                title: "Clocks",
-                detail: "Pause or resume the chess clock from the center hub without opening the menu."
-            )
-
-            WelcomeTipRow(
-                icon: "slider.horizontal.3",
-                title: UXCopy.commandCenterTitle,
-                detail: "Open the command center for logs, tools, cards, modes, history, and settings."
-            )
-
-            WelcomeTipRow(
-                icon: "sparkles.rectangle.stack",
-                title: "Modes",
-                detail: "Planechase, Archenemy, and Bounty live under the Modes tab when you are ready."
-            )
-
-            Button("Let’s Play") {
-                onDismiss()
+        VStack(spacing: 20) {
+            // Step indicator
+            HStack(spacing: 6) {
+                ForEach(0..<steps.count, id: \.self) { i in
+                    Capsule()
+                        .fill(i == step ? Arcane.relicGold : Arcane.faded)
+                        .frame(width: i == step ? 24 : 8, height: 4)
+                        .animation(.easeOut(duration: 0.2), value: step)
+                }
             }
-            .buttonStyle(ArcaneButtonStyle())
+
+            // Current tip
+            let current = steps[step]
+            VStack(spacing: 14) {
+                Image(systemName: current.icon)
+                    .font(.system(size: 32, weight: .bold))
+                    .foregroundStyle(Arcane.relicGold)
+
+                Text(current.title)
+                    .font(.georgia(20, bold: true))
+                    .foregroundStyle(Arcane.cream)
+
+                Text(current.detail)
+                    .font(.georgia(14))
+                    .foregroundStyle(Arcane.mist)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .id(step)
+            .transition(.opacity)
+            .animation(.easeOut(duration: 0.25), value: step)
+
+            // Navigation
+            HStack(spacing: 12) {
+                if step > 0 {
+                    Button("Back") {
+                        step -= 1
+                    }
+                    .buttonStyle(GhostButtonStyle())
+                }
+
+                Button(step < steps.count - 1 ? "Next" : "Let’s Play") {
+                    if step < steps.count - 1 {
+                        step += 1
+                    } else {
+                        onDismiss()
+                    }
+                }
+                .buttonStyle(ArcaneButtonStyle())
+            }
         }
-        .padding(20)
+        .padding(24)
+        .frame(maxWidth: 360)
         .background(Arcane.obsidian.opacity(0.96), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .stroke(Arcane.relicGold.opacity(0.15), lineWidth: 1)
         )
         .shadow(color: Arcane.void.opacity(0.35), radius: 24, y: 12)
-    }
-}
-
-struct WelcomeTipRow: View {
-    let icon: String
-    let title: String
-    let detail: String
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: icon)
-                .font(.system(size: 18, weight: .bold))
-                .foregroundStyle(Arcane.relicGold)
-                .frame(width: 24)
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title)
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(Arcane.cream)
-                Text(detail)
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(Arcane.mist)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
     }
 }
