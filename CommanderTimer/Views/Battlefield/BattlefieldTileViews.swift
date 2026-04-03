@@ -696,6 +696,7 @@ struct BattlefieldTile: View {
             ZStack {
                 BattlefieldTileBackgroundView(
                     player: player,
+                    edge: edge,
                     intensity: effectiveShaderIntensity,
                     tension: battlefieldEnv.tension,
                     gravity: gravity,
