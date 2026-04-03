@@ -114,6 +114,17 @@ final class PlayerStore {
             store.state.turnStartedAt = store.now
         }
 
+        if store.state.isGameStarted,
+            let winnerID = GameOutcomeRules.winnerID(players: store.state.players)
+        {
+            let winnerName = store.playerName(winnerID)
+            store.log("\(winnerName) wins the game!")
+            store.state.gameClock.runningSince = nil
+            store.state.chessClock.isRunning = false
+            store.state.chessClock.runningSince = nil
+            store.playFeedback(.success)
+        }
+
         let currentClockOwnerID = store.state.priorityPlayerID ?? store.state.activePlayerID
         store.syncClockOwner(
             resetRunningSince: currentClockOwnerID != previousClockOwnerID,

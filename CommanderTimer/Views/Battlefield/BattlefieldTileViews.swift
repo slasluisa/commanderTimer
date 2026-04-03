@@ -71,6 +71,12 @@ struct BattlefieldTile: View {
         store.state.chessClock.isEnabled && remainingSeconds > 0 && remainingSeconds <= 15
     }
 
+    private var isGameWinner: Bool {
+        store.state.isGameStarted
+            && !player.isEliminated
+            && GameOutcomeRules.winnerID(players: store.state.players) == player.id
+    }
+
     private var reduceMotion: Bool {
         accessibilityReduceMotion || store.state.settings.prefersReducedAnimations
     }
@@ -205,6 +211,33 @@ struct BattlefieldTile: View {
                     .onDisappear {
                         defeatedAppear = false
                     }
+                }
+
+                if isGameWinner {
+                    Arcane.void.opacity(0.6)
+                    RadialGradient(
+                        colors: [Arcane.relicGold.opacity(0.2), .clear],
+                        center: .center,
+                        startRadius: 0,
+                        endRadius: 150
+                    )
+                    VStack(spacing: 6) {
+                        Image(systemName: "crown.fill")
+                            .font(.system(size: 32))
+                            .foregroundStyle(Arcane.relicGold)
+                            .shadow(color: Arcane.relicGold.opacity(0.6), radius: 12)
+                        Text("VICTORY")
+                            .font(Font.georgia(22, bold: true))
+                            .tracking(3)
+                            .foregroundStyle(Arcane.relicGold)
+                            .shadow(color: Arcane.relicGold.opacity(0.6), radius: 12)
+                        Text(player.victoryMessage)
+                            .font(.palatino(13, italic: true))
+                            .foregroundStyle(Arcane.cream.opacity(0.6))
+                    }
+                    .padding(20)
+                    .multilineTextAlignment(.center)
+                    .transition(.scale.combined(with: .opacity))
                 }
             }
             .offset(shakeOffset)

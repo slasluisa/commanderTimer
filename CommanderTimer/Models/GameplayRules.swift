@@ -41,4 +41,9 @@ enum GameOutcomeRules {
         let alivePlayers = players.filter { !$0.isEliminated }
         return alivePlayers.count == 1 ? alivePlayers.first?.name : nil
     }
+
+    static func winnerID(players: [PlayerState]) -> PlayerID? {
+        let alivePlayers = players.filter { !$0.isEliminated }
+        return alivePlayers.count == 1 ? alivePlayers.first?.id : nil
+    }
 }

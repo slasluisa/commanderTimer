@@ -647,6 +647,79 @@ final class GameStoreGameplayTests: GameStoreTestBase {
     }
 
     @MainActor
+    func testLastPlayerStandingIsDeclaredWinner() throws {
+        let store = try makeStore()
+        store.state.activePlayerID = store.state.players[0].id
+        store.state.isGameStarted = true
+        store.now = Date(timeIntervalSinceReferenceDate: 100)
+        store.state.turnStartedAt = store.now
+        store.state.gameClock.runningSince = store.now
+
+        // Eliminate players 1 and 2, leaving only player 0 and player 3
+        store.toggleElimination(for: store.state.players[1].id)
+        store.toggleElimination(for: store.state.players[2].id)
+
+        // No winner yet — two players remain
+        XCTAssertNil(GameOutcomeRules.winnerID(players: store.state.players))
+
+        // Eliminate player 3 — player 0 should be the winner
+        store.toggleElimination(for: store.state.players[3].id)
+
+        XCTAssertEqual(GameOutcomeRules.winnerID(players: store.state.players), store.state.players[0].id)
+        XCTAssertTrue(store.state.gameLog.contains(where: { $0.message.contains("wins the game") }))
+        XCTAssertNil(store.state.gameClock.runningSince, "Game clock should stop when winner is declared")
+        XCTAssertFalse(store.state.chessClock.isRunning, "Chess clock should stop when winner is declared")
+    }
+
+    @MainActor
+    func testAutoEliminationDeclaresWinnerWhenOneRemains() throws {
+        let settings = AppSettings(
+            startingLife: 40,
+            defaultPlayerCount: 3,
+            defaultChessMinutes: 20,
+            prefersReducedAnimations: false,
+            soundEnabled: false,
+            orientationLock: .off,
+            poisonThreshold: 10,
+            commanderDamageThreshold: 21,
+            autoEliminateOnZeroLife: true
+        )
+        let loadResult = PersistenceLoadResult(
+            state: AppState.fresh(settings: settings) { $0.first?.id },
+            history: [],
+            recoveryMessages: []
+        )
+        let store = try makeStore(loadResult: loadResult)
+        store.state.activePlayerID = store.state.players[0].id
+        store.state.isGameStarted = true
+        store.now = Date(timeIntervalSinceReferenceDate: 100)
+        store.state.turnStartedAt = store.now
+
+        // Eliminate player 1 manually
+        store.toggleElimination(for: store.state.players[1].id)
+
+        // Auto-eliminate player 2 via life reaching 0
+        store.adjustLife(for: store.state.players[2].id, by: -40)
+
+        XCTAssertTrue(store.state.players[2].isEliminated)
+        XCTAssertEqual(GameOutcomeRules.winnerID(players: store.state.players), store.state.players[0].id)
+        XCTAssertTrue(store.state.gameLog.contains(where: { $0.message.contains("wins the game") }))
+    }
+
+    @MainActor
+    func testWinnerNotDeclaredBeforeGameStarts() throws {
+        let store = try makeStore()
+        XCTAssertFalse(store.state.isGameStarted)
+
+        // Eliminate all but one player before the game starts
+        store.toggleElimination(for: store.state.players[1].id)
+        store.toggleElimination(for: store.state.players[2].id)
+        store.toggleElimination(for: store.state.players[3].id)
+
+        XCTAssertFalse(store.state.gameLog.contains(where: { $0.message.contains("wins the game") }))
+    }
+
+    @MainActor
     func testTurnCounterDoesNotAdvanceWhenAllPlayersEliminated() throws {
         let store = try makeStore()
         store.state.activePlayerID = store.state.players[0].id
