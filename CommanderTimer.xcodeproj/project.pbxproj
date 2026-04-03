@@ -42,6 +42,7 @@
 		A10000000000000000000060 /* ViewInspector in Frameworks */ = {isa = PBXBuildFile; productRef = AD0000000000000000000001 /* ViewInspector */; };
 		A1000000000000000000001A /* BattlefieldTileViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001C /* BattlefieldTileViews.swift */; };
 		A10000000000000000000080 /* TileEdgeGlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000080 /* TileEdgeGlowView.swift */; };
+		A10000000000000000000081 /* EliminationFractureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000081 /* EliminationFractureView.swift */; };
 		A1000000000000000000001B /* BattlefieldCenterHubViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001D /* BattlefieldCenterHubViews.swift */; };
 		A1000000000000000000001C /* PlayerDetailViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001E /* PlayerDetailViews.swift */; };
 		A1000000000000000000001D /* ManualLifeSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001F /* ManualLifeSheet.swift */; };
@@ -147,6 +148,7 @@
 		A20000000000000000000051 /* ViewWiringTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewWiringTests.swift; sourceTree = "<group>"; };
 		A2000000000000000000001C /* BattlefieldTileViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattlefieldTileViews.swift; sourceTree = "<group>"; };
 		A20000000000000000000080 /* TileEdgeGlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TileEdgeGlowView.swift; sourceTree = "<group>"; };
+		A20000000000000000000081 /* EliminationFractureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EliminationFractureView.swift; sourceTree = "<group>"; };
 		A2000000000000000000001D /* BattlefieldCenterHubViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattlefieldCenterHubViews.swift; sourceTree = "<group>"; };
 		A2000000000000000000001E /* PlayerDetailViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerDetailViews.swift; sourceTree = "<group>"; };
 		A2000000000000000000001F /* ManualLifeSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualLifeSheet.swift; sourceTree = "<group>"; };
@@ -363,6 +365,7 @@
 				A2000000000000000000004A /* BattlefieldBoardViews.swift */,
 				A2000000000000000000001C /* BattlefieldTileViews.swift */,
 				A20000000000000000000080 /* TileEdgeGlowView.swift */,
+				A20000000000000000000081 /* EliminationFractureView.swift */,
 				A2000000000000000000004B /* BattlefieldTileOverlayViews.swift */,
 				A2000000000000000000002B /* BattlefieldTileBackgroundView.swift */,
 				A20000000000000000000055 /* ShaderBackgroundView.swift */,
@@ -596,6 +599,7 @@
 				A1000000000000000000004A /* BattlefieldBoardViews.swift in Sources */,
 				A1000000000000000000001A /* BattlefieldTileViews.swift in Sources */,
 				A10000000000000000000080 /* TileEdgeGlowView.swift in Sources */,
+				A10000000000000000000081 /* EliminationFractureView.swift in Sources */,
 				A1000000000000000000004B /* BattlefieldTileOverlayViews.swift in Sources */,
 				A10000000000000000000029 /* BattlefieldTileBackgroundView.swift in Sources */,
 				A10000000000000000000055 /* ShaderBackgroundView.swift in Sources */,

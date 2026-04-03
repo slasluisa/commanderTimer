@@ -20,6 +20,7 @@ struct BattlefieldTile: View {
     @State private var activeMilestone: MilestoneType? = nil
     @State private var breathPhase: Float = Float.random(in: 0...(2 * .pi))
     @State private var breathValue: CGFloat = 0
+    @State private var victoryBurst = false
 
     let player: PlayerState
     let edge: TableEdge
@@ -215,6 +216,12 @@ struct BattlefieldTile: View {
                 }
 
                 if player.isEliminated {
+                    // Fracture lines expanding from center
+                    EliminationFractureView(
+                        progress: defeatedAppear ? 1.0 : 0.0,
+                        playerColor: Arcane.bloodRose
+                    )
+
                     Arcane.void.opacity(defeatedAppear ? 0.8 : 0)
                     RadialGradient(
                         colors: [Arcane.bloodRose.opacity(defeatedAppear ? 0.12 : 0), .clear],
@@ -260,30 +267,60 @@ struct BattlefieldTile: View {
                 }
 
                 if isGameWinner {
-                    Arcane.void.opacity(0.6)
+                    Arcane.void.opacity(victoryBurst ? 0.6 : 0)
+
                     RadialGradient(
-                        colors: [Arcane.relicGold.opacity(0.2), .clear],
+                        colors: [
+                            Arcane.relicGold.opacity(victoryBurst ? 0.4 : 0),
+                            Arcane.relicGold.opacity(victoryBurst ? 0.15 : 0),
+                            .clear
+                        ],
                         center: .center,
                         startRadius: 0,
-                        endRadius: 150
+                        endRadius: victoryBurst ? 300 : 50
                     )
+
                     VStack(spacing: 6) {
                         Image(systemName: "crown.fill")
                             .font(.system(size: 32))
                             .foregroundStyle(Arcane.relicGold)
-                            .shadow(color: Arcane.relicGold.opacity(0.6), radius: 12)
+                            .shadow(color: Arcane.relicGold.opacity(0.8), radius: 16)
                         Text("VICTORY")
                             .font(Font.georgia(22, bold: true))
                             .tracking(3)
                             .foregroundStyle(Arcane.relicGold)
-                            .shadow(color: Arcane.relicGold.opacity(0.6), radius: 12)
+                            .shadow(color: Arcane.relicGold.opacity(0.8), radius: 16)
                         Text(player.victoryMessage)
                             .font(.palatino(13, italic: true))
                             .foregroundStyle(Arcane.cream.opacity(0.6))
                     }
                     .padding(20)
                     .multilineTextAlignment(.center)
-                    .transition(.scale.combined(with: .opacity))
+                    .scaleEffect(victoryBurst ? 1.0 : 0.3)
+                    .opacity(victoryBurst ? 1 : 0)
+                    .onAppear {
+                        if reduceMotion {
+                            victoryBurst = true
+                        } else {
+                            let now = Date()
+                            for _ in 0..<20 {
+                                let angle = CGFloat.random(in: 0...(2 * .pi))
+                                particles.append(Particle(
+                                    x: 0.5, y: 0.5,
+                                    vx: cos(angle) * CGFloat.random(in: 0.2...0.5),
+                                    vy: sin(angle) * CGFloat.random(in: 0.2...0.5),
+                                    birth: now,
+                                    lifetime: Double.random(in: 1.0...2.0),
+                                    size: CGFloat.random(in: 3...8),
+                                    color: Arcane.relicGold,
+                                    startOpacity: CGFloat.random(in: 0.7...1.0)
+                                ))
+                            }
+                            withAnimation(.spring(duration: 0.8, bounce: 0.25)) {
+                                victoryBurst = true
+                            }
+                        }
+                    }
                 }
             }
             .offset(shakeOffset)
@@ -537,17 +574,19 @@ struct BattlefieldTile: View {
                     return
                 }
                 store.playFeedback(.doom)
+                // Battlefield tremor
+                battlefieldEnv.emitRipple(fromSeat: player.seat, damage: 21)
                 guard !reduceMotion else { return }
                 let now = Date()
-                for _ in 0..<25 {
+                for _ in 0..<30 {
                     particles.append(Particle(
                         x: CGFloat.random(in: 0.1...0.9),
-                        y: CGFloat.random(in: 0.4...0.8),
-                        vx: CGFloat.random(in: -0.08...0.08),
-                        vy: CGFloat.random(in: -0.25 ... -0.08),
+                        y: CGFloat.random(in: 0.2...0.6),
+                        vx: CGFloat.random(in: -0.05...0.05),
+                        vy: CGFloat.random(in: 0.1...0.35), // downward drain
                         birth: now,
-                        lifetime: Double.random(in: 1.5...2.5),
-                        size: CGFloat.random(in: 2...5),
+                        lifetime: Double.random(in: 1.5...3.0),
+                        size: CGFloat.random(in: 2...6),
                         color: [Arcane.bloodRose, Arcane.void, Color(hex: "#3A0A18")].randomElement()!,
                         startOpacity: CGFloat.random(in: 0.4...0.8)
                     ))
