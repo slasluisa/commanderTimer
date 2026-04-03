@@ -91,6 +91,7 @@
 		A10000000000000000000055 /* ShaderBackgroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000055 /* ShaderBackgroundView.swift */; };
 		A10000000000000000000056 /* DividerEnergy.metal in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000056 /* DividerEnergy.metal */; };
 		A10000000000000000000057 /* DividerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000057 /* DividerView.swift */; };
+		A10000000000000000000058 /* ChromaticAberration.metal in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000058 /* ChromaticAberration.metal */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -197,6 +198,7 @@
 		A20000000000000000000055 /* ShaderBackgroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShaderBackgroundView.swift; sourceTree = "<group>"; };
 		A20000000000000000000056 /* DividerEnergy.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = DividerEnergy.metal; sourceTree = "<group>"; };
 		A20000000000000000000057 /* DividerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DividerView.swift; sourceTree = "<group>"; };
+		A20000000000000000000058 /* ChromaticAberration.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = ChromaticAberration.metal; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -256,6 +258,7 @@
 			children = (
 				A20000000000000000000054 /* EnergyField.metal */,
 				A20000000000000000000056 /* DividerEnergy.metal */,
+				A20000000000000000000058 /* ChromaticAberration.metal */,
 			);
 			path = Shaders;
 			sourceTree = "<group>";
@@ -645,6 +648,7 @@
 				A10000000000000000000052 /* BattlefieldEnvironment.swift in Sources */,
 				A10000000000000000000054 /* EnergyField.metal in Sources */,
 				A10000000000000000000056 /* DividerEnergy.metal in Sources */,
+				A10000000000000000000058 /* ChromaticAberration.metal in Sources */,
 				A10000000000000000000057 /* DividerView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

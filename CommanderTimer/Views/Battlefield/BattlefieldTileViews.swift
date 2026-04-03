@@ -15,6 +15,7 @@ struct BattlefieldTile: View {
     @State private var defeatedAppear = false
     @State private var particles: [Particle] = []
     @State private var shakeOffset: CGSize = .zero
+    @State private var aberrationStrength: CGFloat = 0
     @State private var defeatedBlur: CGFloat = 8
     @State private var sweepProgress: CGFloat = -0.3
     @State private var activeMilestone: MilestoneType? = nil
@@ -369,6 +370,13 @@ struct BattlefieldTile: View {
                 }
             }
             .offset(shakeOffset)
+            .layerEffect(
+                ShaderLibrary.chromaticAberration(
+                    .float2(geometry.size.width, geometry.size.height),
+                    .float(Float(aberrationStrength))
+                ),
+                maxSampleOffset: CGSize(width: 8, height: 8)
+            )
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay(
                 TileEdgeGlowView(
@@ -550,6 +558,13 @@ struct BattlefieldTile: View {
                             shakeOffset = .zero
                         }
                     }
+                    // Chromatic aberration flash
+                    if !reduceMotion {
+                        aberrationStrength = min(CGFloat(magnitude) / 15.0, 1.0)
+                        withAnimation(.easeOut(duration: 0.3)) {
+                            aberrationStrength = 0
+                        }
+                    }
                 } else {
                     // MASSIVE (10+): explosion, heavy shake
                     let count = min(magnitude, 20) + 10
@@ -600,6 +615,13 @@ struct BattlefieldTile: View {
                         )
                         withAnimation(.spring(duration: 0.5, bounce: 0.35)) {
                             shakeOffset = .zero
+                        }
+                    }
+                    // Strong chromatic aberration
+                    if !reduceMotion {
+                        aberrationStrength = 1.0
+                        withAnimation(.easeOut(duration: 0.4)) {
+                            aberrationStrength = 0
                         }
                     }
                 }
