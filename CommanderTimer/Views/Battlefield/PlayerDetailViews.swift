@@ -31,10 +31,6 @@ struct PlayerDetailSheet: View {
                 if let player {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 18) {
-                            SectionCard(title: "Commander Damage", subtitle: "Incoming damage per commander slot") {
-                                CommanderDamageEditor(playerID: playerID)
-                            }
-
                             SectionCard(title: "Profile", subtitle: "Name, commander, and flavor messages") {
                                 profileSection(for: player)
                             }

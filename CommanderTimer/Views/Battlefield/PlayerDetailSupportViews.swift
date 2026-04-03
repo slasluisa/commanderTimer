@@ -1,7 +1,5 @@
 import SwiftUI
 
-// MARK: - CommanderDamageEditor
-
 struct PlayerDetailTextField: View {
     let placeholder: String
     @Binding var text: String
@@ -41,65 +39,6 @@ struct PlayerDetailTextField: View {
             "player-custom-counter-field"
         default:
             placeholder
-        }
-    }
-}
-
-struct CommanderDamageEditor: View {
-    @EnvironmentObject private var store: GameStore
-    let playerID: PlayerID
-
-    var body: some View {
-        let attackers = store.state.players.filter { $0.id != playerID }
-
-        VStack(alignment: .leading, spacing: 14) {
-            ForEach(attackers) { attacker in
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(attacker.name)
-                        .font(.georgia(15, bold: true))
-                        .foregroundStyle(Arcane.cream)
-
-                    ForEach(CommanderSlot.allCases) { slot in
-                        HStack {
-                            Text(slot.title)
-                                .font(.system(size: 13))
-                                .foregroundStyle(Arcane.mist)
-                            Spacer()
-                            Stepper(
-                                "\(currentValue(from: attacker.id, slot: slot))",
-                                value: binding(attackerID: attacker.id, slot: slot),
-                                in: 0...99
-                            )
-                            .foregroundStyle(Arcane.lavender)
-                        }
-                    }
-                }
-                .padding(.vertical, 4)
-
-                if attacker.id != attackers.last?.id {
-                    Divider()
-                        .background(Color.white.opacity(0.08))
-                }
-            }
-
-            Button("Reset Commander Damage") {
-                store.resetCommanderDamage(for: playerID)
-            }
-            .buttonStyle(DestructiveButtonStyle())
-        }
-    }
-
-    private func currentValue(from attackerID: PlayerID, slot: CommanderSlot) -> Int {
-        guard let player = store.state.players.first(where: { $0.id == playerID }) else { return 0 }
-        return player.incomingCommanderDamage.first(where: { $0.sourcePlayerID == attackerID && $0.slot == slot })?
-            .amount ?? 0
-    }
-
-    private func binding(attackerID: PlayerID, slot: CommanderSlot) -> Binding<Int> {
-        Binding {
-            currentValue(from: attackerID, slot: slot)
-        } set: { newValue in
-            store.setCommanderDamage(targetID: playerID, sourceID: attackerID, slot: slot, amount: newValue)
         }
     }
 }

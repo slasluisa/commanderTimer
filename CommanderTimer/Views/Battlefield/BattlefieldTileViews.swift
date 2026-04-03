@@ -1123,17 +1123,26 @@ struct BattlefieldTile: View {
             }
             let now = Date()
             let themeColor = Color(hex: player.theme.secondaryHex)
-            let px: CGFloat = .random(in: 0.1...0.9)
-            let py: CGFloat = .random(in: 0.7...0.95)
-            let pvx: CGFloat = .random(in: -0.02...0.02)
-            let pvy: CGFloat = .random(in: -0.08 ... -0.03)
+            let origin = orientedPoint(
+                forward: CGFloat.random(in: -0.42 ... -0.24),
+                lateral: CGFloat.random(in: -0.38...0.38),
+                base: CGPoint(x: 0.5, y: 0.5)
+            )
+            let velocity = orientedVelocity(
+                forward: CGFloat.random(in: 0.03...0.08),
+                lateral: CGFloat.random(in: -0.02...0.02)
+            )
             let plife: Double = .random(in: 3...5)
             let psize: CGFloat = .random(in: 3...6)
             let popacity: CGFloat = .random(in: 0.25...0.45)
-            let wobbleAx = CGFloat.random(in: -0.008...0.008)
+            let accel = orientedVelocity(
+                forward: 0.005,
+                lateral: CGFloat.random(in: -0.008...0.008)
+            )
             let particle = Particle(
-                x: px, y: py, vx: pvx, vy: pvy,
-                ax: wobbleAx, ay: -0.005,
+                x: origin.x, y: origin.y,
+                vx: velocity.vx, vy: velocity.vy,
+                ax: accel.vx, ay: accel.vy,
                 drag: 0.98,
                 birth: now, lifetime: plife,
                 size: psize, color: themeColor,
