@@ -81,6 +81,37 @@ struct BattlefieldTile: View {
         accessibilityReduceMotion || store.state.settings.prefersReducedAnimations
     }
 
+    private var currentPriority: VisualPriority {
+        VisualPriority.resolve(
+            isEliminated: player.isEliminated,
+            isGameWinner: isGameWinner,
+            isClockCritical: isClockCritical,
+            isClockLow: isClockLow,
+            activeMilestone: activeMilestone,
+            isRouletteWinner: isRouletteWinner,
+            isActive: isActive,
+            hasPriority: store.state.priorityPlayerID == player.id,
+            isRouletteHighlighted: isRouletteHighlighted
+        )
+    }
+
+    private var edgeColor: Color {
+        switch currentPriority {
+        case .critical:
+            return player.isEliminated ? Arcane.bloodRose : Arcane.relicGold
+        case .urgent:
+            return Arcane.bloodRose
+        case .alert:
+            if isClockLow { return Arcane.relicGold }
+            if isRouletteWinner { return Arcane.relicGold }
+            return Arcane.violet
+        case .active:
+            return Arcane.violet
+        case .ambient:
+            return Color(hex: player.theme.primaryHex)
+        }
+    }
+
     var body: some View {
         GeometryReader { geometry in
             ZStack {
@@ -243,35 +274,15 @@ struct BattlefieldTile: View {
             .offset(shakeOffset)
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(
-                        isRouletteWinner
-                            ? Arcane.relicGold.opacity(0.9)
-                            : isRouletteHighlighted
-                                ? Arcane.violet.opacity(0.7)
-                                : isClockCritical
-                                    ? Arcane.bloodRose.opacity(clockPulse ? 0.9 : 0.4)
-                                    : isClockLow
-                                        ? Arcane.relicGold.opacity(0.5)
-                                        : isActive && !isRouletteRunning
-                                            ? Arcane.violet.opacity(activePulse ? 0.8 : 0.4)
-                                            : Arcane.relicGold.opacity(0.08),
-                        lineWidth: isRouletteWinner
-                            ? 3
-                            : isRouletteHighlighted
-                                ? 2.5
-                                : isClockCritical ? 2.5 : isClockLow ? 2 : isActive && !isRouletteRunning ? 2.5 : 0.5
-                    )
+                TileEdgeGlowView(
+                    primaryColor: edgeColor,
+                    intensity: currentPriority.shaderIntensity,
+                    breathValue: activePulse ? 1.0 : 0.0
+                )
             )
             .shadow(
-                color: isRouletteWinner
-                    ? Arcane.relicGold.opacity(0.5)
-                    : isRouletteHighlighted
-                        ? Arcane.violet.opacity(0.3)
-                        : isActive && !isRouletteRunning
-                            ? Arcane.violet.opacity(activePulse ? 0.35 : 0.15)
-                            : .clear,
-                radius: isRouletteWinner ? 16 : 12
+                color: edgeColor.opacity(Double(currentPriority.shaderIntensity) * 0.4),
+                radius: CGFloat(8 + currentPriority.shaderIntensity * 12)
             )
             .animation(reduceMotion ? nil : .easeOut(duration: 0.08), value: isRouletteHighlighted)
             .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: isRouletteWinner)
