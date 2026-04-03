@@ -85,6 +85,7 @@
 		A1000000000000000000004F /* VisualPriorityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000004F /* VisualPriorityTests.swift */; };
 		A10000000000000000000052 /* BattlefieldEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000052 /* BattlefieldEnvironment.swift */; };
 		A10000000000000000000053 /* BattlefieldEnvironmentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000053 /* BattlefieldEnvironmentTests.swift */; };
+		A10000000000000000000054 /* EnergyField.metal in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000054 /* EnergyField.metal */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -185,6 +186,7 @@
 		A2000000000000000000004F /* VisualPriorityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisualPriorityTests.swift; sourceTree = "<group>"; };
 		A20000000000000000000052 /* BattlefieldEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattlefieldEnvironment.swift; sourceTree = "<group>"; };
 		A20000000000000000000053 /* BattlefieldEnvironmentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattlefieldEnvironmentTests.swift; sourceTree = "<group>"; };
+		A20000000000000000000054 /* EnergyField.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = EnergyField.metal; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -233,9 +235,18 @@
 				A4000000000000000000000A /* ViewModels */,
 				A4000000000000000000000B /* Theme */,
 				A4000000000000000000000C /* Views */,
+				A40000000000000000000011 /* Shaders */,
 				A2000000000000000000002D /* Assets.xcassets */,
 			);
 			path = CommanderTimer;
+			sourceTree = "<group>";
+		};
+		A40000000000000000000011 /* Shaders */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000054 /* EnergyField.metal */,
+			);
+			path = Shaders;
 			sourceTree = "<group>";
 		};
 		A40000000000000000000006 /* App */ = {
@@ -614,6 +625,7 @@
 				A1000000000000000000004D /* ParticleCanvasView.swift in Sources */,
 				A1000000000000000000004E /* VisualPriority.swift in Sources */,
 				A10000000000000000000052 /* BattlefieldEnvironment.swift in Sources */,
+				A10000000000000000000054 /* EnergyField.metal in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
