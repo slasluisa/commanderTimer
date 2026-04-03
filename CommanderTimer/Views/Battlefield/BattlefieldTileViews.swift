@@ -318,7 +318,9 @@ struct BattlefieldTile: View {
                     return nil
                 }()
                 if let milestone = newMilestone {
-                    activeMilestone = milestone
+                    withAnimation(reduceMotion ? nil : .spring(duration: 0.4, bounce: 0.3)) {
+                        activeMilestone = milestone
+                    }
                     switch milestone {
                     case .golden: store.playFeedback(.success)
                     case .danger: store.playFeedback(.warning)
@@ -403,8 +405,8 @@ struct BattlefieldTile: View {
             let pvx: CGFloat = .random(in: -0.02...0.02)
             let pvy: CGFloat = .random(in: -0.08 ... -0.03)
             let plife: Double = .random(in: 3...5)
-            let psize: CGFloat = .random(in: 2...4)
-            let popacity: CGFloat = .random(in: 0.12...0.22)
+            let psize: CGFloat = .random(in: 3...6)
+            let popacity: CGFloat = .random(in: 0.25...0.45)
             let particle = Particle(
                 x: px, y: py, vx: pvx, vy: pvy,
                 birth: now, lifetime: plife,
