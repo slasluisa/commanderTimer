@@ -35,6 +35,114 @@ struct MilestoneOverlayView: View {
     }
 }
 
+struct TurnTransferOverlay: View {
+    let edge: TableEdge
+    let progress: CGFloat
+    let opacity: CGFloat
+    let color: Color
+    let incoming: Bool
+
+    var body: some View {
+        GeometryReader { geo in
+            let bandHeight = geo.size.height * (incoming ? 0.34 : 0.26)
+            let travel = geo.size.height * (incoming ? 0.54 : 0.36)
+            let y = incoming
+                ? (-bandHeight * 0.7) + travel * progress
+                : (geo.size.height * 0.24) - travel * progress
+
+            ZStack {
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            stops: [
+                                .init(color: .clear, location: 0),
+                                .init(color: color.opacity(0.06), location: 0.22),
+                                .init(color: color.opacity(incoming ? 0.3 : 0.18), location: 0.5),
+                                .init(color: color.opacity(0.06), location: 0.78),
+                                .init(color: .clear, location: 1)
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+                    .frame(width: geo.size.width * 0.94, height: bandHeight)
+                    .blur(radius: incoming ? 18 : 12)
+                    .offset(y: y)
+
+                Capsule()
+                    .fill(color.opacity(incoming ? 0.65 : 0.4))
+                    .frame(width: geo.size.width * (incoming ? 0.42 : 0.3), height: incoming ? 4 : 3)
+                    .blur(radius: incoming ? 2 : 1)
+                    .offset(y: y)
+
+                Circle()
+                    .fill(color.opacity(incoming ? 0.34 : 0.2))
+                    .frame(width: geo.size.width * 0.26, height: geo.size.width * 0.26)
+                    .blur(radius: incoming ? 20 : 14)
+                    .offset(y: incoming ? y + bandHeight * 0.18 : y - bandHeight * 0.1)
+            }
+            .rotationEffect(.degrees(edge.rotation))
+            .blendMode(.screen)
+            .opacity(opacity)
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+struct PriorityInterruptOverlay: View {
+    let edge: TableEdge
+    let progress: CGFloat
+    let opacity: CGFloat
+    let color: Color
+    let claiming: Bool
+
+    var body: some View {
+        GeometryReader { geo in
+            let beamHeight = geo.size.height * 0.16
+            let beamTravel = geo.size.height * 0.26
+            let y = claiming
+                ? (geo.size.height * 0.22) - beamTravel * progress
+                : (-beamHeight * 0.8) + beamTravel * progress
+
+            ZStack {
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            stops: [
+                                .init(color: .clear, location: 0),
+                                .init(color: color.opacity(claiming ? 0.12 : 0.16), location: 0.28),
+                                .init(color: color.opacity(claiming ? 0.36 : 0.5), location: 0.5),
+                                .init(color: color.opacity(claiming ? 0.12 : 0.16), location: 0.72),
+                                .init(color: .clear, location: 1)
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+                    .frame(width: geo.size.width * 0.88, height: beamHeight)
+                    .blur(radius: claiming ? 8 : 10)
+                    .offset(y: y)
+
+                Capsule()
+                    .fill(color.opacity(claiming ? 0.9 : 0.82))
+                    .frame(width: geo.size.width * (claiming ? 0.26 : 0.56), height: claiming ? 3 : 4)
+                    .blur(radius: 1.2)
+                    .offset(y: y)
+
+                Circle()
+                    .fill(color.opacity(claiming ? 0.5 : 0.28))
+                    .frame(width: geo.size.width * 0.18, height: geo.size.width * 0.18)
+                    .blur(radius: claiming ? 8 : 14)
+                    .offset(y: claiming ? y - beamHeight * 0.2 : y + beamHeight * 0.12)
+            }
+            .rotationEffect(.degrees(edge.rotation))
+            .blendMode(.screen)
+            .opacity(opacity)
+        }
+        .allowsHitTesting(false)
+    }
+}
+
 // MARK: - BattlefieldTileNormalModeOverlays
 
 struct BattlefieldTileNormalModeOverlays: View {

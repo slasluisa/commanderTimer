@@ -13,14 +13,34 @@ enum BattlefieldTension {
     ) -> Float {
         guard !lives.isEmpty else { return 0 }
 
-        let lowestLife = Float(lives.min() ?? 40)
-        let startingLife: Float = 40.0
+        let lowestLife = lives.min() ?? 40
+        let lifePressure: Float
+        switch lowestLife {
+        case ...5:
+            lifePressure = 0.8
+        case ...10:
+            lifePressure = 0.62
+        case ...15:
+            lifePressure = 0.48
+        case ...20:
+            lifePressure = 0.34
+        case ...30:
+            lifePressure = 0.18
+        default:
+            lifePressure = 0
+        }
 
-        // Life pressure: 0 when all at 40, approaches 1 as lowest life nears 0
-        let lifePressure = max(0, 1.0 - (lowestLife / startingLife))
-
-        // Turn pressure: slow ramp, reaches 0.3 around turn 10
-        let turnPressure = min(0.3, Float(turnNumber) / 33.0)
+        let turnPressure: Float
+        switch turnNumber {
+        case 0...4:
+            turnPressure = 0
+        case 5...8:
+            turnPressure = 0.08
+        case 9...12:
+            turnPressure = 0.16
+        default:
+            turnPressure = 0.24
+        }
 
         // Elimination pressure: huge jump when players start dying
         let eliminatedCount = totalCount - aliveCount
@@ -48,13 +68,27 @@ enum BattlefieldTension {
 
 enum LifeGravity {
     /// Computes gravity for a single player (-1.0 to 1.0).
-    /// Positive = dominant (particles pull inward). Negative = threatened (particles leak outward).
-    static func compute(playerLife: Int, allLives: [Int]) -> Float {
-        guard allLives.count > 1 else { return 0 }
-        let avg = Float(allLives.reduce(0, +)) / Float(allLives.count)
-        guard avg > 0 else { return 0 }
-        let deviation = (Float(playerLife) - avg) / avg
-        return min(1.0, max(-1.0, deviation))
+    /// Positive = composed/inward. Negative = unstable/leaking outward.
+    static func compute(playerLife: Int, startingLife: Int) -> Float {
+        guard startingLife > 0 else { return 0 }
+        let ratio = Float(playerLife) / Float(startingLife)
+
+        switch ratio {
+        case ..<0.2:
+            return -0.9
+        case ..<0.35:
+            return -0.65
+        case ..<0.55:
+            return -0.4
+        case ..<0.85:
+            return -0.15
+        case ..<1.1:
+            return 0.05
+        case ..<1.4:
+            return 0.22
+        default:
+            return 0.35
+        }
     }
 }
 
@@ -107,7 +141,7 @@ final class BattlefieldEnvironment: ObservableObject {
         }
     }
 
-    func gravity(for playerLife: Int, allLives: [Int]) -> Float {
-        LifeGravity.compute(playerLife: playerLife, allLives: allLives)
+    func gravity(for playerLife: Int, startingLife: Int) -> Float {
+        LifeGravity.compute(playerLife: playerLife, startingLife: startingLife)
     }
 }

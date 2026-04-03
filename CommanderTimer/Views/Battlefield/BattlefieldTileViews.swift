@@ -17,7 +17,14 @@ struct BattlefieldTile: View {
     @State private var shakeOffset: CGSize = .zero
     @State private var aberrationStrength: CGFloat = 0
     @State private var defeatedBlur: CGFloat = 8
-    @State private var sweepProgress: CGFloat = -0.3
+    @State private var transferProgress: CGFloat = 0
+    @State private var transferOpacity: CGFloat = 0
+    @State private var transferColor: Color = Arcane.violet
+    @State private var transferIncoming = true
+    @State private var interruptProgress: CGFloat = 0
+    @State private var interruptOpacity: CGFloat = 0
+    @State private var interruptColor: Color = Arcane.etherBlue
+    @State private var interruptClaiming = false
     @State private var activeMilestone: MilestoneType? = nil
     @State private var breathPhase: Float = Float.random(in: 0...(2 * .pi))
     @State private var breathValue: CGFloat = 0
@@ -122,8 +129,10 @@ struct BattlefieldTile: View {
     }
 
     private var gravity: Float {
-        let allLives = store.state.players.filter { !$0.isEliminated }.map(\.life)
-        return battlefieldEnv.gravity(for: player.life, allLives: allLives)
+        battlefieldEnv.gravity(
+            for: player.life,
+            startingLife: store.state.settings.startingLife
+        )
     }
 
     private var effectiveShaderIntensity: Float {
@@ -517,6 +526,119 @@ struct BattlefieldTile: View {
         }
     }
 
+    private func emitTurnTransferParticles(incoming: Bool, color: Color, at now: Date) {
+        let count = incoming ? 10 : 7
+        for _ in 0..<count {
+            let origin = incoming
+                ? orientedPoint(
+                    forward: CGFloat.random(in: 0.24...0.36),
+                    lateral: CGFloat.random(in: -0.18...0.18),
+                    base: CGPoint(x: 0.5, y: 0.5)
+                )
+                : orientedPoint(
+                    forward: CGFloat.random(in: -0.02...0.04),
+                    lateral: CGFloat.random(in: -0.12...0.12),
+                    base: CGPoint(x: 0.5, y: 0.5)
+                )
+            let velocity = orientedVelocity(
+                forward: incoming ? CGFloat.random(in: -0.36 ... -0.16) : CGFloat.random(in: 0.16...0.32),
+                lateral: CGFloat.random(in: -0.05...0.05)
+            )
+            let accel = orientedVelocity(
+                forward: incoming ? -0.02 : 0.015,
+                lateral: CGFloat.random(in: -0.008...0.008)
+            )
+            particles.append(Particle(
+                x: origin.x,
+                y: origin.y,
+                vx: velocity.vx,
+                vy: velocity.vy,
+                ax: accel.vx,
+                ay: accel.vy,
+                drag: incoming ? 0.91 : 0.93,
+                birth: now,
+                lifetime: Double.random(in: incoming ? 0.7...1.1 : 0.6...0.95),
+                size: CGFloat.random(in: incoming ? 2.5...6 : 2...4.5),
+                color: color,
+                startOpacity: CGFloat.random(in: incoming ? 0.4...0.72 : 0.24...0.45),
+                stretch: incoming ? 2.6 : 2.1,
+                growDuration: 0.08
+            ))
+        }
+    }
+
+    private func emitPriorityParticles(claiming: Bool, at now: Date) {
+        let color = claiming ? Arcane.etherBlue : Arcane.bloodRose
+        let count = claiming ? 8 : 6
+        for _ in 0..<count {
+            let origin = claiming
+                ? orientedPoint(
+                    forward: CGFloat.random(in: -0.04...0.02),
+                    lateral: CGFloat.random(in: -0.08...0.08),
+                    base: CGPoint(x: 0.5, y: 0.5)
+                )
+                : orientedPoint(
+                    forward: CGFloat.random(in: 0.24...0.34),
+                    lateral: CGFloat.random(in: -0.14...0.14),
+                    base: CGPoint(x: 0.5, y: 0.5)
+                )
+            let velocity = orientedVelocity(
+                forward: claiming ? CGFloat.random(in: 0.22...0.4) : CGFloat.random(in: -0.28 ... -0.14),
+                lateral: CGFloat.random(in: -0.05...0.05)
+            )
+            let accel = orientedVelocity(
+                forward: claiming ? 0.02 : -0.02,
+                lateral: CGFloat.random(in: -0.01...0.01)
+            )
+            particles.append(Particle(
+                x: origin.x,
+                y: origin.y,
+                vx: velocity.vx,
+                vy: velocity.vy,
+                ax: accel.vx,
+                ay: accel.vy,
+                drag: 0.9,
+                birth: now,
+                lifetime: Double.random(in: 0.45...0.8),
+                size: CGFloat.random(in: 2...5),
+                color: color,
+                startOpacity: CGFloat.random(in: 0.45...0.8),
+                stretch: 3.0,
+                growDuration: 0.04
+            ))
+        }
+    }
+
+    private func triggerTurnTransfer(incoming: Bool, color: Color) {
+        transferIncoming = incoming
+        transferColor = color
+        transferProgress = 0
+        transferOpacity = reduceMotion ? 0.18 : 0.95
+
+        let now = Date()
+        emitTurnTransferParticles(incoming: incoming, color: color, at: now)
+
+        withAnimation(reduceMotion ? .easeOut(duration: 0.25) : .easeInOut(duration: incoming ? 0.6 : 0.45)) {
+            transferProgress = 1
+            transferOpacity = 0
+        }
+    }
+
+    private func triggerPriorityInterrupt(claiming: Bool) {
+        interruptClaiming = claiming
+        interruptColor = claiming ? Arcane.etherBlue : Arcane.bloodRose
+        interruptProgress = 0
+        interruptOpacity = reduceMotion ? 0.2 : 1
+
+        let now = Date()
+        emitPriorityParticles(claiming: claiming, at: now)
+
+        withAnimation(reduceMotion ? .easeOut(duration: 0.22) : .easeOut(duration: claiming ? 0.38 : 0.32)) {
+            interruptProgress = 1
+            interruptOpacity = 0
+        }
+    }
+
     var body: some View {
         GeometryReader { geometry in
             let _ = updateTileSize(geometry.size)
@@ -538,23 +660,21 @@ struct BattlefieldTile: View {
                 }
 
                 if !reduceMotion {
-                    GeometryReader { geo in
-                        LinearGradient(
-                            stops: [
-                                .init(color: .clear, location: 0),
-                                .init(color: .white.opacity(0.08), location: 0.4),
-                                .init(color: .white.opacity(0.12), location: 0.5),
-                                .init(color: .white.opacity(0.08), location: 0.6),
-                                .init(color: .clear, location: 1),
-                            ],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                        .frame(width: geo.size.width * 0.4)
-                        .offset(x: geo.size.width * (sweepProgress - 0.2))
-                        .allowsHitTesting(false)
-                    }
-                    .clipped()
+                    TurnTransferOverlay(
+                        edge: edge,
+                        progress: transferProgress,
+                        opacity: transferOpacity,
+                        color: transferColor,
+                        incoming: transferIncoming
+                    )
+
+                    PriorityInterruptOverlay(
+                        edge: edge,
+                        progress: interruptProgress,
+                        opacity: interruptOpacity,
+                        color: interruptColor,
+                        claiming: interruptClaiming
+                    )
                 }
 
                 if let trackerID = commanderDamageTrackerID, let reqEdge = requestingEdge {
@@ -777,69 +897,26 @@ struct BattlefieldTile: View {
             .accessibilityAction(named: "Edit Player") {
                 onEdit()
             }
-            .onChange(of: isActive) { wasActive, nowActive in
-                if nowActive {
-                    // Incoming: energy wave arrival
-                    store.playFeedback(.tick)
+            .onChange(of: store.state.activePlayerID) { oldValue, newValue in
+                guard oldValue != newValue else { return }
 
-                    if reduceMotion {
-                        activePulse = true
-                    } else {
-                        // Sweep shader intensity up
-                        sweepProgress = -0.3
-                        withAnimation(.easeInOut(duration: 0.5)) {
-                            sweepProgress = 1.3
-                        }
-                        // Stir ambient particles briefly
-                        let now = Date()
-                        for _ in 0..<8 {
-                            particles.append(Particle(
-                                x: CGFloat.random(in: 0.1...0.9),
-                                y: CGFloat.random(in: 0.3...0.7),
-                                vx: CGFloat.random(in: -0.1...0.1),
-                                vy: CGFloat.random(in: -0.25 ... -0.05),
-                                ax: CGFloat.random(in: -0.02...0.02), ay: -0.03,
-                                drag: 0.93,
-                                birth: now,
-                                lifetime: Double.random(in: 0.6...1.0),
-                                size: CGFloat.random(in: 2...5),
-                                color: Color(hex: player.theme.primaryHex),
-                                startOpacity: CGFloat.random(in: 0.3...0.6),
-                                stretch: 1.8,
-                                growDuration: 0.15
-                            ))
-                        }
-                        withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
-                            activePulse = true
-                        }
-                        withAnimation(.easeInOut(duration: 4.5).repeatForever(autoreverses: true)) {
-                            breathValue = 1.0
-                        }
-                    }
-                } else if wasActive {
-                    // Outgoing: energy exhale
+                if newValue == player.id {
+                    store.playFeedback(.turnSweep)
+                    activePulse = true
                     if !reduceMotion {
-                        let now = Date()
-                        for _ in 0..<6 {
-                            let angle = CGFloat.random(in: 0...(2 * .pi))
-                            particles.append(Particle(
-                                x: 0.5 + cos(angle) * 0.2,
-                                y: 0.5 + sin(angle) * 0.2,
-                                vx: cos(angle) * 0.15,
-                                vy: sin(angle) * 0.15,
-                                drag: 0.90,
-                                birth: now,
-                                lifetime: Double.random(in: 0.6...1.0),
-                                size: CGFloat.random(in: 2...5),
-                                color: Color(hex: player.theme.primaryHex),
-                                startOpacity: CGFloat.random(in: 0.2...0.4),
-                                stretch: 2.0
-                            ))
-                        }
+                        triggerTurnTransfer(incoming: true, color: Arcane.violet)
                     }
+                }
 
+                if oldValue == player.id && newValue != player.id {
                     withAnimation(reduceMotion ? nil : .easeOut(duration: 0.4)) {
                         activePulse = false
+                    }
+                    if !reduceMotion {
+                        triggerTurnTransfer(
+                            incoming: false,
+                            color: Color(hex: player.theme.primaryHex).scaledSaturation(1.1)
+                        )
                     }
                 }
             }
@@ -937,9 +1014,25 @@ struct BattlefieldTile: View {
                 }
             }
             .onChange(of: store.state.priorityPlayerID) { oldValue, newValue in
-                guard let newValue, newValue == player.id else { return }
-                store.playFeedback(.priorityGrab)
-                battlefieldEnv.emitRipple(fromSeat: player.seat, damage: 10)
+                guard oldValue != newValue else { return }
+
+                if let newValue {
+                    if newValue == player.id {
+                        store.playFeedback(.priorityGrab)
+                        battlefieldEnv.emitRipple(fromSeat: player.seat, damage: 10)
+                        if !reduceMotion {
+                            triggerPriorityInterrupt(claiming: true)
+                        }
+                    } else if store.state.activePlayerID == player.id {
+                        if !reduceMotion {
+                            triggerPriorityInterrupt(claiming: false)
+                        }
+                    }
+                } else if oldValue != nil, store.state.activePlayerID == player.id {
+                    if !reduceMotion {
+                        triggerTurnTransfer(incoming: true, color: Arcane.violet.opacity(0.9))
+                    }
+                }
             }
             .onChange(of: player.isEliminated) { _, eliminated in
                 guard eliminated else {

@@ -260,6 +260,9 @@ struct LifeAdjustButton: View {
     let onLongPress: () -> Void
 
     @State private var didLongPress = false
+    private var accent: Color {
+        symbol == "plus" ? Arcane.etherBlue : Arcane.bloodRose
+    }
 
     var body: some View {
         Button {
@@ -271,15 +274,10 @@ struct LifeAdjustButton: View {
         } label: {
             Image(systemName: symbol)
                 .font(.system(size: 22, weight: .bold))
-                .foregroundStyle(Color.white.opacity(0.78))
+                .foregroundStyle(Arcane.cream.opacity(0.84))
                 .frame(width: 56, height: 56)
-                .background(Color.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .stroke(Color.white.opacity(0.18), lineWidth: 1)
-                )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LifeAdjustButtonStyle(accent: accent))
         .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .accessibilityLabel(accessibilityLabel)
         .accessibilityHint(accessibilityHint)
@@ -289,5 +287,47 @@ struct LifeAdjustButton: View {
                 onLongPress()
             }
         )
+    }
+}
+
+struct LifeAdjustButtonStyle: ButtonStyle {
+    let accent: Color
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                Arcane.obsidian.opacity(configuration.isPressed ? 0.96 : 0.88),
+                                Arcane.void.opacity(configuration.isPressed ? 0.94 : 0.84)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(
+                        LinearGradient(
+                            colors: [
+                                accent.opacity(configuration.isPressed ? 0.55 : 0.18),
+                                Color.white.opacity(configuration.isPressed ? 0.12 : 0.05)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 1
+                    )
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(accent.opacity(configuration.isPressed ? 0.16 : 0.04))
+            )
+            .scaleEffect(configuration.isPressed ? 0.94 : 1)
+            .shadow(color: accent.opacity(configuration.isPressed ? 0.22 : 0.08), radius: configuration.isPressed ? 8 : 4)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
