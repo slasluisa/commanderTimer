@@ -179,8 +179,10 @@ half4 energyField(
     float shoulderGlow = softOrb(uv, float2(0.38, 0.42), float2(1.7, 2.0), 11.0) * 0.35;
     float bodyPresence = clamp(vignette * 0.45 + coreGlow * 0.95 + shoulderGlow * bodyMass, 0.0, 1.0);
 
-    // Stone grain layer
+    // Stone grain layer — more visible surface texture
     float grain = stoneGrain(uv, animTime);
+    float grainDetail = stoneGrain(uv * 1.7 + 5.0, animTime * 0.8) * 0.6;
+    grain = grain * 0.7 + grainDetail * 0.3;
 
     // Veins are now subordinate detail riding on top of the heavier material.
     float2 veinUV = uv * (2.3 + temperament * 0.8) + (drift - 0.5) * 0.12;
@@ -195,14 +197,14 @@ half4 energyField(
     // Color mixing
     half4 baseColor = mix(color1, color2, half(bodyMass));
 
-    // Dark stone base with subtle variation and a cooler obsidian tint.
-    half stoneBase = half(0.022 + grain * 0.018 + vignette * 0.012);
-    half4 darkBase = half4(stoneBase * 0.9h, stoneBase * 0.92h, stoneBase + 0.012h, 1.0h);
+    // Dark stone base — visible surface material with cooler obsidian tint.
+    half stoneBase = half(0.028 + grain * 0.026 + vignette * 0.016);
+    half4 darkBase = half4(stoneBase * 0.88h, stoneBase * 0.91h, stoneBase + 0.016h, 1.0h);
 
     // Subsurface energy pool. This is now the main read, not the veins.
     float bodyLight = bodyPresence * (0.14 + intensity * 0.18) * breathIntensity;
     float edgeQuiet = 1.0 - smoothstep(0.28, 0.82, centerDist);
-    float colorWash = (0.035 + intensity * 0.05) * (0.35 + bodyMass * 0.65) * (0.6 + edgeQuiet * 0.4);
+    float colorWash = (0.045 + intensity * 0.06) * (0.4 + bodyMass * 0.6) * (0.65 + edgeQuiet * 0.35);
 
     half4 result = darkBase;
     result += baseColor * half(colorWash);

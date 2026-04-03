@@ -6,6 +6,7 @@ struct CenterHub: View {
     @EnvironmentObject private var store: GameStore
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
     @State private var didLongPress = false
+    @State private var hubBreath: CGFloat = 0
     let onOpenMenu: () -> Void
     let onNewGame: () -> Void
 
@@ -13,45 +14,74 @@ struct CenterHub: View {
         accessibilityReduceMotion || store.state.settings.prefersReducedAnimations
     }
 
-    private let plateWidth: CGFloat = 126
-    private let footerWidth: CGFloat = 138
-    private let cradleWidth: CGFloat = 104
+    private let plateWidth: CGFloat = 152
+    private let footerWidth: CGFloat = 160
+    private let cradleWidth: CGFloat = 120
 
     var body: some View {
         VStack(spacing: 0) {
             topPlate
-                .padding(.bottom, 6)
+                .padding(.bottom, 8)
 
             Capsule()
-                .fill(Arcane.relicGold.opacity(0.08))
-                .frame(width: 52, height: 1)
+                .fill(Arcane.relicGold.opacity(0.24))
+                .frame(width: 84, height: 1.5)
 
             menuCradle
-                .padding(.vertical, 7)
+                .padding(.vertical, 9)
 
             Capsule()
-                .fill(Arcane.relicGold.opacity(0.08))
-                .frame(width: 52, height: 1)
+                .fill(Arcane.relicGold.opacity(0.24))
+                .frame(width: 84, height: 1.5)
 
             footerPlate
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 14)
         .background(
-            RoundedRectangle(cornerRadius: 30, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [Arcane.obsidian.opacity(0.97), Arcane.void.opacity(0.99)],
-                        startPoint: .top,
-                        endPoint: .bottom
+            ZStack {
+                RoundedRectangle(cornerRadius: 32, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [Arcane.obsidian.opacity(0.97), Arcane.void.opacity(0.99)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
                     )
-                )
+
+                // Active game aura — subtle glow when game is running
+                if store.state.isGameStarted {
+                    RoundedRectangle(cornerRadius: 32, style: .continuous)
+                        .stroke(
+                            Arcane.violet.opacity(0.06 + hubBreath * 0.08),
+                            lineWidth: 4
+                        )
+                        .blur(radius: 8)
+                }
+            }
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 30, style: .continuous)
-                .stroke(Arcane.relicGold.opacity(0.14), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 32, style: .continuous)
+                .stroke(
+                    LinearGradient(
+                        colors: [
+                            Arcane.relicGold.opacity(0.32),
+                            Arcane.violet.opacity(0.18),
+                            Arcane.relicGold.opacity(0.2)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 1
+                )
         )
-        .shadow(color: Arcane.void.opacity(0.45), radius: 24, y: 12)
+        .shadow(color: Arcane.void.opacity(0.5), radius: 28, y: 14)
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 2.8).repeatForever(autoreverses: true)) {
+                hubBreath = 1
+            }
+        }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: store.canUndo)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: store.state.isGameStarted)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: store.state.turnNumber)
@@ -60,18 +90,24 @@ struct CenterHub: View {
     private var topPlate: some View {
         Group {
             if store.state.isGameStarted {
-                VStack(spacing: 2) {
+                VStack(spacing: 4) {
                     Text("TURN")
-                        .font(.chrome(8, weight: .black))
-                        .tracking(1.8)
-                        .foregroundStyle(Arcane.relicGold.opacity(0.82))
+                        .font(.chrome(11, weight: .black))
+                        .tracking(2.4)
+                        .foregroundStyle(Arcane.relicGold)
+
                     Text("\(store.state.turnNumber)")
-                        .font(.displaySerif(24, bold: true))
+                        .font(.displaySerif(36, bold: true))
                         .monospacedDigit()
-                        .foregroundStyle(Arcane.cream)
+                        .foregroundStyle(Arcane.pureWhite)
+                        .shadow(color: Arcane.relicGold.opacity(0.15), radius: 8)
+
+                    Capsule()
+                        .fill(Arcane.relicGold.opacity(0.3))
+                        .frame(width: 48, height: 2)
                 }
                 .frame(width: plateWidth)
-                .padding(.vertical, 8)
+                .padding(.vertical, 10)
                 .background(insetFill(opacity: 0.96))
                 .overlay(insetStroke)
                 .accessibilityLabel("Turn \(store.state.turnNumber)")
@@ -79,11 +115,11 @@ struct CenterHub: View {
                 .transition(.move(edge: .top).combined(with: .opacity))
             } else {
                 Text(UXCopy.commandCenterTitle.uppercased())
-                    .font(.chrome(9, weight: .black))
-                    .tracking(1.6)
-                    .foregroundStyle(Arcane.relicGold.opacity(0.72))
+                    .font(.chrome(10, weight: .black))
+                    .tracking(1.8)
+                    .foregroundStyle(Arcane.relicGold.opacity(0.82))
                     .frame(width: plateWidth)
-                    .padding(.vertical, 10)
+                    .padding(.vertical, 12)
                     .background(insetFill(opacity: 0.85))
                     .overlay(insetStroke)
             }
@@ -92,29 +128,44 @@ struct CenterHub: View {
 
     private var menuCradle: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .fill(Arcane.void.opacity(0.95))
-                .frame(width: cradleWidth, height: 86)
+                .frame(width: cradleWidth, height: 98)
 
             ZStack {
+                // Outer breathing aura when game is active
+                if store.state.isGameStarted {
+                    Circle()
+                        .fill(Arcane.violet.opacity(0.04 + hubBreath * 0.06))
+                        .frame(width: 82, height: 82)
+                        .blur(radius: 6)
+                }
+
                 Circle()
                     .fill(
                         RadialGradient(
                             colors: [Arcane.amethyst, Arcane.void],
                             center: UnitPoint(x: 0.35, y: 0.35),
                             startRadius: 0,
-                            endRadius: 28
+                            endRadius: 36
                         )
                     )
-                    .frame(width: 58, height: 58)
+                    .frame(width: 72, height: 72)
                     .overlay(
                         Circle()
-                            .stroke(Arcane.relicGold.opacity(0.38), lineWidth: 1.5)
+                            .stroke(Arcane.relicGold.opacity(0.58), lineWidth: 1.5)
+                    )
+                    // Outer ring glow
+                    .overlay(
+                        Circle()
+                            .stroke(Arcane.relicGold.opacity(0.12 + hubBreath * 0.1), lineWidth: 3)
+                            .blur(radius: 4)
                     )
 
                 Image(systemName: "pentagon.fill")
-                    .font(.system(size: 20, weight: .bold))
-                    .foregroundStyle(Arcane.relicGold.opacity(0.86))
+                    .font(.system(size: 26, weight: .bold))
+                    .foregroundStyle(Arcane.relicGold.opacity(0.92))
+                    .shadow(color: Arcane.relicGold.opacity(0.2), radius: 6)
             }
             .contentShape(Circle())
             .accessibilityElement(children: .ignore)
@@ -141,16 +192,17 @@ struct CenterHub: View {
                 Button {
                     store.undo()
                 } label: {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 8) {
                         Image(systemName: "arrow.uturn.backward")
-                            .font(.system(size: 11, weight: .bold))
-                        Text("Undo")
-                            .font(.chrome(10, weight: .black))
-                            .tracking(0.8)
+                            .font(.system(size: 14, weight: .bold))
+                        Text("UNDO")
+                            .font(.chrome(13, weight: .black))
+                            .tracking(1.2)
                     }
                     .foregroundStyle(Arcane.lavender)
-                    .frame(width: footerWidth, height: 36)
+                    .frame(width: footerWidth, height: 44)
                     .background(insetFill(opacity: 0.96))
+                    .background(Arcane.violet.opacity(0.08))
                     .overlay(insetStroke)
                 }
                 .buttonStyle(.plain)
@@ -159,20 +211,20 @@ struct CenterHub: View {
                 .accessibilityIdentifier("undo-button")
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             } else {
-                HStack(spacing: 6) {
-                    Image(systemName: "sparkle")
-                        .font(.system(size: 9, weight: .bold))
-                    Text("Hold for New Game")
-                        .font(.chrome(8, weight: .bold))
-                        .tracking(1)
+                HStack(spacing: 8) {
+                    Image(systemName: "arrow.counterclockwise")
+                        .font(.system(size: 12, weight: .bold))
+                    Text("HOLD · NEW GAME")
+                        .font(.chrome(10, weight: .black))
+                        .tracking(1.2)
                 }
-                .foregroundStyle(Arcane.faded.opacity(0.85))
-                .frame(width: footerWidth, height: 36)
+                .foregroundStyle(Arcane.mist)
+                .frame(width: footerWidth, height: 44)
                 .background(insetFill(opacity: 0.78))
                 .overlay(insetStroke.opacity(0.7))
             }
         }
-        .padding(.top, 6)
+        .padding(.top, 8)
     }
 
     private func insetFill(opacity: Double) -> some ShapeStyle {
@@ -184,10 +236,10 @@ struct CenterHub: View {
     }
 
     private var insetStroke: some View {
-        RoundedRectangle(cornerRadius: 16, style: .continuous)
+        RoundedRectangle(cornerRadius: 18, style: .continuous)
             .stroke(
                 LinearGradient(
-                    colors: [Arcane.relicGold.opacity(0.18), Arcane.violet.opacity(0.12)],
+                    colors: [Arcane.relicGold.opacity(0.24), Arcane.violet.opacity(0.16)],
                     startPoint: .topLeading,
                     endPoint: .bottomTrailing
                 ),

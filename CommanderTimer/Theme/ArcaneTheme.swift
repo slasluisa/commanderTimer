@@ -17,6 +17,7 @@ enum Arcane {
 
     // Text colors
     static let cream = Color(hex: "#E8E0F0")
+    static let pureWhite = Color(hex: "#F5F5F5")
     static let lavender = Color(hex: "#C4B5FD")
     static let mist = Color.white.opacity(0.5)
     static let faded = Color.white.opacity(0.50)
@@ -83,11 +84,11 @@ struct ArcaneButtonStyle: ButtonStyle {
 
                     VStack {
                         Capsule()
-                            .fill(Arcane.relicGold.opacity(configuration.isPressed ? 0.46 : 0.26))
+                            .fill(Arcane.relicGold.opacity(configuration.isPressed ? 0.6 : 0.42))
                             .frame(width: 74, height: 2)
                         Spacer(minLength: 0)
                         Capsule()
-                            .fill(Arcane.violet.opacity(configuration.isPressed ? 0.32 : 0.16))
+                            .fill(Arcane.violet.opacity(configuration.isPressed ? 0.44 : 0.28))
                             .frame(width: 112, height: 3)
                             .blur(radius: 2)
                     }
@@ -99,9 +100,9 @@ struct ArcaneButtonStyle: ButtonStyle {
                     .stroke(
                         LinearGradient(
                             colors: [
-                                Arcane.relicGold.opacity(configuration.isPressed ? 0.34 : 0.18),
-                                Arcane.violet.opacity(configuration.isPressed ? 0.44 : 0.28),
-                                Color.white.opacity(0.04)
+                                Arcane.relicGold.opacity(configuration.isPressed ? 0.48 : 0.3),
+                                Arcane.violet.opacity(configuration.isPressed ? 0.55 : 0.38),
+                                Color.white.opacity(0.06)
                             ],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
@@ -140,8 +141,8 @@ struct GhostButtonStyle: ButtonStyle {
                     .stroke(
                         LinearGradient(
                             colors: [
-                                Arcane.relicGold.opacity(0.08),
-                                Color.white.opacity(configuration.isPressed ? 0.14 : 0.08)
+                                Arcane.relicGold.opacity(0.18),
+                                Color.white.opacity(configuration.isPressed ? 0.2 : 0.12)
                             ],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
@@ -184,8 +185,8 @@ struct DestructiveButtonStyle: ButtonStyle {
                     .stroke(
                         LinearGradient(
                             colors: [
-                                Arcane.bloodRose.opacity(configuration.isPressed ? 0.56 : 0.36),
-                                Color.white.opacity(0.05)
+                                Arcane.bloodRose.opacity(configuration.isPressed ? 0.7 : 0.48),
+                                Color.white.opacity(0.08)
                             ],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing

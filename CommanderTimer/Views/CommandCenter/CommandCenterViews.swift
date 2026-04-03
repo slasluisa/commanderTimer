@@ -229,7 +229,7 @@ private struct CommandCenterHeader: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .stroke(Color.white.opacity(0.06), lineWidth: 1)
+                .stroke(Color.white.opacity(0.12), lineWidth: 1)
         )
     }
 }
@@ -249,7 +249,7 @@ private struct CommandCenterRail: View {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .stroke(Arcane.relicGold.opacity(0.12), lineWidth: 1)
+                    .stroke(Arcane.relicGold.opacity(0.24), lineWidth: 1)
             )
     }
 }
@@ -292,12 +292,12 @@ private struct CommandCenterTabLabel: View {
         .frame(width: isWide ? 142 : 116)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(isSelected ? Arcane.violet.opacity(0.18) : Arcane.dusk.opacity(0.32))
+                .fill(isSelected ? Arcane.violet.opacity(0.3) : Arcane.dusk.opacity(0.32))
         )
         .overlay(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .stroke(
-                    isSelected ? Arcane.violet.opacity(0.4) : Color.white.opacity(0.04),
+                    isSelected ? Arcane.violet.opacity(0.55) : Color.white.opacity(0.08),
                     lineWidth: 1
                 )
         )

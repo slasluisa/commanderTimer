@@ -169,10 +169,10 @@ enum VisualPriority: Int, Comparable, Equatable {
     /// Maps tier to Metal shader intensity uniform (0.0–1.0).
     var shaderIntensity: Float {
         switch self {
-        case .ambient:  return 0.15
-        case .active:   return 0.4
-        case .alert:    return 0.6
-        case .urgent:   return 0.8
+        case .ambient:  return 0.22
+        case .active:   return 0.5
+        case .alert:    return 0.7
+        case .urgent:   return 0.88
         case .critical: return 1.0
         }
     }
@@ -181,11 +181,11 @@ enum VisualPriority: Int, Comparable, Equatable {
     /// so active/alert elements pop against a muted backdrop.
     var saturationFactor: CGFloat {
         switch self {
-        case .ambient:  return 0.55
+        case .ambient:  return 0.7
         case .active:   return 1.0
-        case .alert:    return 1.0
-        case .urgent:   return 1.1
-        case .critical: return 1.15
+        case .alert:    return 1.05
+        case .urgent:   return 1.15
+        case .critical: return 1.2
         }
     }
 

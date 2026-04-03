@@ -12,6 +12,9 @@ struct BattlefieldTileBackgroundView: View {
     var rippleStrength: Float = 0
     var rippleTime: Float = 0
     var isActive: Bool = false
+    var isEliminated: Bool = false
+    var isLeading: Bool = false
+    var isInPeril: Bool = false
 
     @StateObject private var artManager: CommanderArtManager = .shared
     @State private var artVisible = false
@@ -25,15 +28,10 @@ struct BattlefieldTileBackgroundView: View {
         return artManager.art(for: player.primaryCommanderName)
     }
 
-    /// The background image to show behind the shader, if any.
-    private var underlayImage: UIImage? {
-        customThemeImage ?? commanderArt
-    }
-
     /// Shader opacity: lower when compositing over an image, full when shader-only.
     private var shaderOpacity: Double {
-        if customThemeImage != nil { return 0.6 }
-        if commanderArt != nil { return 0.42 }
+        if customThemeImage != nil { return 0.55 }
+        if commanderArt != nil { return 0.5 }
         return 1.0
     }
 
@@ -42,13 +40,29 @@ struct BattlefieldTileBackgroundView: View {
         customThemeImage == nil && commanderArt != nil
     }
 
-    /// Active players get slightly more vivid art.
+    /// Active players get more vivid art.
     private var artOpacity: Double {
-        isActive ? 0.62 : 0.52
+        isActive ? 0.72 : 0.6
     }
 
     private var artSaturation: Double {
-        isActive ? 0.8 : 0.65
+        if isEliminated { return 0.0 }
+        return isActive ? 0.85 : 0.72
+    }
+
+    /// Frame accent color based on game state
+    private var frameColor: Color {
+        if isEliminated { return Arcane.bloodRose }
+        if isLeading { return Arcane.relicGold }
+        if isInPeril { return Arcane.bloodRose }
+        if isActive { return Arcane.violet }
+        return Color(hex: player.theme.secondaryHex)
+    }
+
+    private var frameOpacity: Double {
+        if isEliminated || isLeading || isInPeril { return 0.6 }
+        if isActive { return 0.4 }
+        return 0.2
     }
 
     var body: some View {
@@ -64,7 +78,7 @@ struct BattlefieldTileBackgroundView: View {
                         .clipped()
                 }
 
-                // Commander art: composited with vignette mask and theme tint
+                // Commander art: portrait zone + ambient background
                 if shouldTreatAsCommanderArt, let artImage = commanderArt {
                     commanderArtLayer(artImage, in: geometry.size)
                         .opacity(artVisible ? 1 : 0)
@@ -109,33 +123,157 @@ struct BattlefieldTileBackgroundView: View {
     private func commanderArtLayer(_ image: UIImage, in size: CGSize) -> some View {
         let themeColor = Color(hex: player.theme.secondaryHex)
 
-        Image(uiImage: image)
-            .resizable()
-            .scaledToFill()
-            .frame(width: size.width, height: size.height)
-            .rotationEffect(.degrees(edge.rotation))
-            .blur(radius: 4)
-            .saturation(artSaturation)
-            .opacity(artOpacity)
-            .overlay(
-                // Theme color tint — multiply-style blend for cohesion
-                themeColor.opacity(0.18)
-                    .blendMode(.overlay)
-            )
-            .mask(
-                // Radial vignette: bright center, dark edges
-                RadialGradient(
-                    gradient: Gradient(stops: [
-                        .init(color: .white, location: 0.0),
-                        .init(color: .white.opacity(0.9), location: 0.3),
-                        .init(color: .white.opacity(0.5), location: 0.65),
-                        .init(color: .clear, location: 1.0)
-                    ]),
-                    center: .center,
-                    startRadius: 0,
-                    endRadius: max(size.width, size.height) * 0.7
+        ZStack {
+            // Background ambient layer: blurred art fills the full tile
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: size.width, height: size.height)
+                .rotationEffect(.degrees(edge.rotation))
+                .blur(radius: 12)
+                .saturation(artSaturation * 0.6)
+                .opacity(0.3)
+                .clipped()
+
+            // Portrait zone: crisp art in the upper portion (from player's perspective)
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: size.width, height: size.height)
+                .rotationEffect(.degrees(edge.rotation))
+                .blur(radius: 1.5)
+                .saturation(artSaturation)
+                .opacity(artOpacity)
+                .overlay(
+                    themeColor.opacity(0.12)
+                        .blendMode(.overlay)
                 )
-            )
-            .clipped()
+                .mask(
+                    // Portrait mask: visible in upper 40%, fading to shader below
+                    LinearGradient(
+                        stops: [
+                            .init(color: .white, location: 0.0),
+                            .init(color: .white.opacity(0.85), location: 0.2),
+                            .init(color: .white.opacity(0.5), location: 0.35),
+                            .init(color: .clear, location: 0.5)
+                        ],
+                        startPoint: portraitGradientStart,
+                        endPoint: portraitGradientEnd
+                    )
+                )
+                .clipped()
+
+            // Portrait frame accent line
+            portraitFrameLine(in: size)
+
+            // State-reactive overlay on the art
+            if isEliminated {
+                // Desaturated + crack tint
+                Color.black.opacity(0.3)
+                    .mask(
+                        LinearGradient(
+                            stops: [
+                                .init(color: .white, location: 0.0),
+                                .init(color: .clear, location: 0.4)
+                            ],
+                            startPoint: portraitGradientStart,
+                            endPoint: portraitGradientEnd
+                        )
+                    )
+            }
+
+            if isInPeril && !isEliminated {
+                // Red vignette over art when in danger
+                Arcane.bloodRose.opacity(0.08)
+                    .mask(
+                        LinearGradient(
+                            stops: [
+                                .init(color: .white, location: 0.0),
+                                .init(color: .clear, location: 0.35)
+                            ],
+                            startPoint: portraitGradientStart,
+                            endPoint: portraitGradientEnd
+                        )
+                    )
+                    .blendMode(.overlay)
+            }
+
+            if isLeading && !isEliminated {
+                // Golden halo over art when leading
+                Arcane.relicGold.opacity(0.06)
+                    .mask(
+                        LinearGradient(
+                            stops: [
+                                .init(color: .white, location: 0.0),
+                                .init(color: .clear, location: 0.3)
+                            ],
+                            startPoint: portraitGradientStart,
+                            endPoint: portraitGradientEnd
+                        )
+                    )
+                    .blendMode(.screen)
+            }
+        }
+    }
+
+    // MARK: - Portrait Orientation Helpers
+
+    /// Gradient start/end points based on edge rotation
+    /// so the portrait zone is always at the "top" from the player's perspective
+    private var portraitGradientStart: UnitPoint {
+        switch edge {
+        case .bottom: return .top
+        case .top:    return .bottom
+        case .left:   return .trailing
+        case .right:  return .leading
+        }
+    }
+
+    private var portraitGradientEnd: UnitPoint {
+        switch edge {
+        case .bottom: return .bottom
+        case .top:    return .top
+        case .left:   return .leading
+        case .right:  return .trailing
+        }
+    }
+
+    @ViewBuilder
+    private func portraitFrameLine(in size: CGSize) -> some View {
+        let linePosition: CGFloat = 0.38
+
+        GeometryReader { _ in
+            Capsule()
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            .clear,
+                            frameColor.opacity(frameOpacity),
+                            frameColor.opacity(frameOpacity * 0.8),
+                            .clear
+                        ],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                )
+                .frame(
+                    width: isHorizontalEdge ? size.width * 0.7 : 2.5,
+                    height: isHorizontalEdge ? 2.5 : size.height * 0.7
+                )
+                .blur(radius: 2)
+                .position(
+                    x: isHorizontalEdge
+                        ? size.width / 2
+                        : (edge == .left ? size.width * (1 - linePosition) : size.width * linePosition),
+                    y: isHorizontalEdge
+                        ? (edge == .bottom ? size.height * linePosition : size.height * (1 - linePosition))
+                        : size.height / 2
+                )
+        }
+        .allowsHitTesting(false)
+    }
+
+    private var isHorizontalEdge: Bool {
+        edge == .top || edge == .bottom
     }
 }

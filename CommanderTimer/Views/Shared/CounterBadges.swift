@@ -35,18 +35,18 @@ struct SmallCounterBadge: View {
             Text(counter.name)
                 .lineLimit(1)
             Text("\(counter.value)")
-                .font(.caption.monospacedDigit().weight(.bold))
+                .font(.chrome(13, weight: .black).monospacedDigit())
                 .contentTransition(reduceMotion ? .identity : .numericText())
                 .animation(reduceMotion ? nil : .snappy(duration: 0.25), value: counter.value)
         }
-        .font(.caption2.weight(.black))
+        .font(.chrome(11, weight: .black))
         .foregroundStyle(textColor)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 5)
-        .background(tint.opacity(0.15), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(tint.opacity(0.2), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .stroke(tint.opacity(0.25), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .stroke(tint.opacity(0.35), lineWidth: 1)
         )
         .scaleEffect(popScale)
         .offset(y: counter.name.lowercased() == "poison" && counter.value > 0 && !reduceMotion ? poisonDrip : 0)
@@ -87,20 +87,20 @@ struct TokenBadge: View {
     let tint: Color
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 6) {
             Image(systemName: icon)
-                .font(.caption2.weight(.black))
+                .font(.chrome(12, weight: .black))
             Text(label)
-                .font(.caption2.weight(.black))
+                .font(.chrome(12, weight: .black))
                 .lineLimit(1)
         }
         .foregroundStyle(tint)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 5)
-        .background(tint.opacity(0.15), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(tint.opacity(0.2), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .stroke(tint.opacity(0.25), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .stroke(tint.opacity(0.35), lineWidth: 1)
         )
         .accessibilityElement(children: .combine)
         .accessibilityLabel(label)

@@ -10,6 +10,7 @@ struct RotatedLifeFace: View {
     @State private var showIncrementFlash = false
     @State private var didLongPressDecrement = false
     @State private var didLongPressIncrement = false
+    @State private var actionButtonBreath: CGFloat = 0
 
     let player: PlayerState
     let edge: TableEdge
@@ -76,8 +77,8 @@ struct RotatedLifeFace: View {
 
             HStack(alignment: .center) {
                 Text(player.name)
-                    .font(Font.displaySerif(14, bold: true))
-                    .foregroundStyle(Arcane.cream)
+                    .font(Font.displaySerif(20, bold: true))
+                    .foregroundStyle(Arcane.pureWhite)
                     .lineLimit(1)
                     .onLongPressGesture(minimumDuration: 0.45) {
                         onEdit()
@@ -89,10 +90,10 @@ struct RotatedLifeFace: View {
 
                 if isActive && !isGameStarted {
                     Text("FIRST")
-                        .font(.chrome(9, weight: .black))
+                        .font(.chrome(11, weight: .black))
                         .foregroundStyle(Arcane.relicGold)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 5)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
                         .background(
                             Arcane.relicGold.opacity(0.15),
                             in: RoundedRectangle(cornerRadius: 6, style: .continuous)
@@ -106,8 +107,8 @@ struct RotatedLifeFace: View {
 
             if isGameStarted && store.state.chessClock.isEnabled {
                 Text(clockString)
-                    .font(Font.instrument(38))
-                    .minimumScaleFactor(0.3)
+                    .font(Font.instrument(48))
+                    .minimumScaleFactor(0.5)
                     .lineLimit(1)
                     .monospacedDigit()
                     .foregroundStyle(
@@ -202,11 +203,24 @@ struct RotatedLifeFace: View {
                         BattlefieldActionLabel(
                             icon: "sparkles",
                             title: UXCopy.startGame,
-                            accent: Arcane.relicGold
+                            accent: Arcane.relicGold,
+                            emphasis: .strong
                         )
                     }
                     .buttonStyle(BattlefieldActionButtonStyle(accent: Arcane.relicGold, emphasis: .strong))
-                    .frame(minHeight: 44)
+                    .frame(minHeight: 48)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .stroke(Arcane.relicGold.opacity(0.15 + actionButtonBreath * 0.2), lineWidth: 2)
+                            .blur(radius: 6)
+                            .allowsHitTesting(false)
+                    )
+                    .onAppear {
+                        guard !reduceMotion else { return }
+                        withAnimation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true)) {
+                            actionButtonBreath = 1
+                        }
+                    }
                     .accessibilityLabel("Start game")
                     .accessibilityHint("Begins the match with \(player.name) taking the first turn.")
                     .accessibilityIdentifier("start-game-button-\(player.seat)")
@@ -221,6 +235,18 @@ struct RotatedLifeFace: View {
                     }
                     .buttonStyle(BattlefieldActionButtonStyle(accent: Arcane.violet, emphasis: .standard))
                     .frame(minHeight: 44)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .stroke(Arcane.violet.opacity(0.08 + actionButtonBreath * 0.12), lineWidth: 1.5)
+                            .blur(radius: 4)
+                            .allowsHitTesting(false)
+                    )
+                    .onAppear {
+                        guard !reduceMotion else { return }
+                        withAnimation(.easeInOut(duration: 2.2).repeatForever(autoreverses: true)) {
+                            actionButtonBreath = 1
+                        }
+                    }
                     .accessibilityLabel("Pass turn")
                     .accessibilityHint("Ends \(player.name)'s turn and advances to the next player.")
                     .accessibilityIdentifier("pass-turn-button-\(player.seat)")
@@ -261,7 +287,8 @@ struct RotatedLifeFace: View {
                         icon: "shield.lefthalf.filled.slash",
                         title: "Commander Damage",
                         accent: Arcane.bloodRose,
-                        caption: "Track"
+                        caption: "Track",
+                        emphasis: .subtle
                     )
                 }
                 .buttonStyle(BattlefieldActionButtonStyle(accent: Arcane.bloodRose, emphasis: .subtle))
@@ -280,36 +307,55 @@ private struct BattlefieldActionLabel: View {
     let title: String
     let accent: Color
     var caption: String? = nil
+    var emphasis: BattlefieldActionEmphasis = .standard
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             ZStack {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(accent.opacity(0.12))
-                    .frame(width: 28, height: 28)
+                // Icon container shape varies by emphasis
+                Group {
+                    switch emphasis {
+                    case .strong:
+                        Circle()
+                            .fill(accent.opacity(0.22))
+                            .frame(width: 38, height: 38)
+                            .overlay(
+                                Circle()
+                                    .stroke(accent.opacity(0.4), lineWidth: 1.5)
+                            )
+                    case .standard:
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(accent.opacity(0.16))
+                            .frame(width: 36, height: 36)
+                    case .subtle:
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(accent.opacity(0.1))
+                            .frame(width: 32, height: 32)
+                    }
+                }
 
                 Image(systemName: icon)
-                    .font(.system(size: 13, weight: .bold))
-                    .foregroundStyle(accent.opacity(0.96))
+                    .font(.system(size: emphasis == .strong ? 18 : 16, weight: .bold))
+                    .foregroundStyle(accent)
             }
 
             VStack(alignment: .leading, spacing: 2) {
                 if let caption {
                     Text(caption.uppercased())
-                        .font(.chrome(8, weight: .black))
+                        .font(.chrome(10, weight: .black))
                         .tracking(1.5)
-                        .foregroundStyle(accent.opacity(0.72))
+                        .foregroundStyle(accent.opacity(0.78))
                 }
 
                 Text(title.uppercased())
-                    .font(.chrome(12, weight: .black))
-                    .tracking(1.2)
-                    .foregroundStyle(Arcane.cream.opacity(0.96))
+                    .font(.chrome(emphasis == .strong ? 16 : 15, weight: .black))
+                    .tracking(emphasis == .strong ? 1.6 : 1.2)
+                    .foregroundStyle(Arcane.pureWhite.opacity(0.96))
             }
-            .frame(minWidth: 118, alignment: .leading)
+            .frame(minWidth: 130, alignment: .leading)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(.horizontal, emphasis == .strong ? 18 : 16)
+        .padding(.vertical, emphasis == .strong ? 14 : 12)
     }
 }
 
@@ -325,77 +371,126 @@ private struct BattlefieldActionButtonStyle: ButtonStyle {
 
     private var accentStrength: CGFloat {
         switch emphasis {
-        case .subtle:
-            return 0.12
-        case .standard:
-            return 0.18
-        case .strong:
-            return 0.28
+        case .subtle:   return 0.12
+        case .standard: return 0.2
+        case .strong:   return 0.34
+        }
+    }
+
+    private var cornerRadius: CGFloat {
+        switch emphasis {
+        case .subtle:   return 12
+        case .standard: return 16
+        case .strong:   return 20
+        }
+    }
+
+    private var borderWidth: CGFloat {
+        switch emphasis {
+        case .subtle:   return 1
+        case .standard: return 1
+        case .strong:   return 1.5
         }
     }
 
     func makeBody(configuration: Configuration) -> some View {
+        let pressed = configuration.isPressed
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+
         configuration.label
             .background(
                 ZStack {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    shape
                         .fill(
                             LinearGradient(
                                 colors: [
-                                    Arcane.obsidian.opacity(configuration.isPressed ? 0.98 : 0.94),
-                                    Arcane.void.opacity(configuration.isPressed ? 0.96 : 0.9)
+                                    Arcane.obsidian.opacity(pressed ? 0.98 : 0.94),
+                                    Arcane.void.opacity(pressed ? 0.96 : 0.88)
                                 ],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             )
                         )
 
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(accent.opacity((configuration.isPressed ? 0.1 : 0.05) + accentStrength * 0.45))
+                    // Accent fill — stronger for .strong emphasis
+                    shape
+                        .fill(accent.opacity((pressed ? 0.22 : 0.1) + accentStrength * 0.5))
 
+                    // Top accent bar
                     VStack {
                         Capsule()
-                            .fill(accent.opacity(configuration.isPressed ? 0.5 : 0.28 + accentStrength))
-                            .frame(width: 74, height: 2)
+                            .fill(accent.opacity(pressed ? 0.7 : 0.42 + accentStrength))
+                            .frame(width: emphasis == .strong ? 96 : 74, height: emphasis == .strong ? 2.5 : 2)
                             .blur(radius: 0.4)
                         Spacer(minLength: 0)
                         Capsule()
-                            .fill(accent.opacity(configuration.isPressed ? 0.24 : 0.12))
+                            .fill(accent.opacity(pressed ? 0.4 : 0.22))
                             .frame(width: 112, height: 3)
                             .blur(radius: 2.4)
                             .offset(y: 2)
                     }
                     .padding(.vertical, 8)
 
+                    // Brackets
                     HStack {
-                        BattlefieldActionBracket(accent: accent, mirrored: false, active: configuration.isPressed)
+                        BattlefieldActionBracket(accent: accent, mirrored: false, active: pressed)
                         Spacer(minLength: 0)
-                        BattlefieldActionBracket(accent: accent, mirrored: true, active: configuration.isPressed)
+                        BattlefieldActionBracket(accent: accent, mirrored: true, active: pressed)
                     }
                     .padding(.horizontal, 8)
+
+                    // Press flash — bright inner wash on tap
+                    if pressed {
+                        shape
+                            .fill(accent.opacity(0.18))
+                            .blendMode(.screen)
+                    }
+
+                    // Strong emphasis: inner glow orb at center
+                    if emphasis == .strong {
+                        RadialGradient(
+                            colors: [accent.opacity(pressed ? 0.2 : 0.1), .clear],
+                            center: .center,
+                            startRadius: 0,
+                            endRadius: 80
+                        )
+                        .clipShape(shape)
+                    }
                 }
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                shape
                     .stroke(
                         LinearGradient(
                             colors: [
-                                accent.opacity(configuration.isPressed ? 0.68 : 0.34 + accentStrength * 0.4),
-                                Arcane.cream.opacity(0.08),
-                                Arcane.void.opacity(0.9)
+                                accent.opacity(pressed ? 0.85 : 0.5 + accentStrength * 0.4),
+                                Arcane.cream.opacity(emphasis == .subtle ? 0.06 : 0.14),
+                                Arcane.void.opacity(0.8)
                             ],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         ),
-                        lineWidth: 1
+                        lineWidth: borderWidth
                     )
             )
-            .shadow(
-                color: accent.opacity(configuration.isPressed ? 0.2 : 0.08 + accentStrength * 0.22),
-                radius: configuration.isPressed ? 6 : 10
+            // Strong emphasis: double border glow
+            .overlay(
+                emphasis == .strong
+                    ? AnyView(
+                        shape
+                            .stroke(accent.opacity(pressed ? 0.5 : 0.25), lineWidth: 3)
+                            .blur(radius: 4)
+                    )
+                    : AnyView(EmptyView())
             )
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.easeOut(duration: 0.14), value: configuration.isPressed)
+            .shadow(
+                color: accent.opacity(pressed ? 0.35 : 0.16 + accentStrength * 0.3),
+                radius: pressed ? 6 : (emphasis == .strong ? 16 : 12)
+            )
+            // Press: slight inward movement instead of just scale
+            .scaleEffect(pressed ? 0.96 : 1)
+            .offset(y: pressed ? 1.5 : 0)
+            .animation(.easeOut(duration: 0.12), value: pressed)
     }
 }
 
@@ -407,16 +502,16 @@ private struct BattlefieldActionBracket: View {
     var body: some View {
         VStack(spacing: 8) {
             Capsule()
-                .fill(accent.opacity(active ? 0.42 : 0.22))
+                .fill(accent.opacity(active ? 0.58 : 0.32))
                 .frame(width: 12, height: 2)
                 .rotationEffect(.degrees(mirrored ? -28 : 28))
 
             Capsule()
-                .fill(Arcane.cream.opacity(0.1))
+                .fill(Arcane.cream.opacity(0.16))
                 .frame(width: 14, height: 1.5)
 
             Capsule()
-                .fill(accent.opacity(active ? 0.3 : 0.14))
+                .fill(accent.opacity(active ? 0.42 : 0.22))
                 .frame(width: 10, height: 2)
                 .rotationEffect(.degrees(mirrored ? 22 : -22))
         }
@@ -440,17 +535,17 @@ struct LifeRaceBadge: View {
 
     var body: some View {
         Text(text)
-            .font(.chrome(9, weight: .black))
-            .foregroundStyle(tint.opacity(0.96))
-            .padding(.horizontal, 8)
-            .padding(.vertical, 5)
+            .font(.chrome(12, weight: .black))
+            .foregroundStyle(tint)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
             .background(
-                tint.opacity(0.12),
+                tint.opacity(0.2),
                 in: Capsule()
             )
             .overlay(
                 Capsule()
-                    .stroke(tint.opacity(0.28), lineWidth: 1)
+                    .stroke(tint.opacity(0.42), lineWidth: 1)
             )
     }
 }
@@ -499,7 +594,7 @@ struct LifeTotalReadout: View {
             )
         }
 
-        return AnyShapeStyle(Arcane.cream)
+        return AnyShapeStyle(Arcane.pureWhite)
     }
 
     private var shadowColor: Color {
@@ -525,13 +620,13 @@ struct LifeTotalReadout: View {
             LifeTotalBackdrop(status: status)
 
             Text("\(life)")
-                .font(Font.georgia(80, bold: true))
-                .minimumScaleFactor(0.3)
+                .font(Font.georgia(92, bold: true))
+                .minimumScaleFactor(0.4)
                 .lineLimit(1)
                 .foregroundStyle(textStyle)
                 .shadow(
                     color: shadowColor.opacity(
-                        0.12 + max(status.aheadIntensity, max(status.behindIntensity, status.perilIntensity)) * 0.24
+                        0.2 + max(status.aheadIntensity, max(status.behindIntensity, status.perilIntensity)) * 0.4
                     ),
                     radius: shadowRadius
                 )
@@ -697,9 +792,9 @@ struct LifeAdjustButton: View {
             }
         } label: {
             Image(systemName: symbol)
-                .font(.system(size: 22, weight: .bold))
-                .foregroundStyle(Arcane.cream.opacity(0.84))
-                .frame(width: 56, height: 56)
+                .font(.system(size: 26, weight: .bold))
+                .foregroundStyle(Arcane.cream.opacity(0.88))
+                .frame(width: 64, height: 64)
         }
         .buttonStyle(LifeAdjustButtonStyle(accent: accent))
         .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -737,8 +832,8 @@ struct LifeAdjustButtonStyle: ButtonStyle {
                     .stroke(
                         LinearGradient(
                             colors: [
-                                accent.opacity(configuration.isPressed ? 0.55 : 0.18),
-                                Color.white.opacity(configuration.isPressed ? 0.12 : 0.05)
+                                accent.opacity(configuration.isPressed ? 0.65 : 0.28),
+                                Color.white.opacity(configuration.isPressed ? 0.18 : 0.08)
                             ],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
@@ -748,10 +843,10 @@ struct LifeAdjustButtonStyle: ButtonStyle {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(accent.opacity(configuration.isPressed ? 0.16 : 0.04))
+                    .fill(accent.opacity(configuration.isPressed ? 0.24 : 0.06))
             )
             .scaleEffect(configuration.isPressed ? 0.94 : 1)
-            .shadow(color: accent.opacity(configuration.isPressed ? 0.22 : 0.08), radius: configuration.isPressed ? 8 : 4)
+            .shadow(color: accent.opacity(configuration.isPressed ? 0.32 : 0.12), radius: configuration.isPressed ? 10 : 5)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }

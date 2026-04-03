@@ -95,6 +95,14 @@ struct BattlefieldTile: View {
         accessibilityReduceMotion || store.state.settings.prefersReducedAnimations
     }
 
+    private var tileLifeRaceStatus: LifeRaceStatus {
+        LifeRaceStatus.resolve(
+            for: player.id,
+            in: store.state.players,
+            startingLife: store.state.settings.startingLife
+        )
+    }
+
     private var currentPriority: VisualPriority {
         VisualPriority.resolve(
             isEliminated: player.isEliminated,
@@ -705,7 +713,10 @@ struct BattlefieldTile: View {
                     rippleOrigin: incomingRipple?.origin,
                     rippleStrength: incomingRipple?.strength ?? 0,
                     rippleTime: incomingRipple?.time ?? 0,
-                    isActive: isActive
+                    isActive: isActive,
+                    isEliminated: player.isEliminated,
+                    isLeading: tileLifeRaceStatus.isLeader && !tileLifeRaceStatus.sharesLead && tileLifeRaceStatus.aliveCount > 1,
+                    isInPeril: tileLifeRaceStatus.perilIntensity >= 0.5
                 )
 
                 if !reduceMotion {

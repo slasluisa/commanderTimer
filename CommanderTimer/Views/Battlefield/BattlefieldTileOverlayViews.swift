@@ -239,7 +239,7 @@ struct BattlefieldTileNormalModeOverlays: View {
     var body: some View {
         if showDelta {
             Text(lifeDelta > 0 ? "+\(lifeDelta)" : "\(lifeDelta)")
-                .font(.system(size: 14, weight: .black).monospacedDigit())
+                .font(.system(size: 18, weight: .black).monospacedDigit())
                 .foregroundStyle(lifeDelta > 0 ? Arcane.etherBlue : Arcane.bloodRose)
                 .shadow(color: (lifeDelta > 0 ? Arcane.etherBlue : Arcane.bloodRose).opacity(0.5), radius: 8)
                 .transition(

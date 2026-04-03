@@ -113,12 +113,36 @@ enum DamageRipple {
     }
 }
 
+// MARK: - Board Choreography Events
+
+struct TurnTransferEvent {
+    let fromSeat: Int
+    let toSeat: Int
+    let timestamp: Date
+}
+
+struct BoardFlashEvent {
+    enum Kind {
+        case gameStart
+        case elimination
+        case priorityGrab
+        case milestone
+    }
+    let kind: Kind
+    let timestamp: Date
+}
+
 // MARK: - BattlefieldEnvironment
 
 @MainActor
 final class BattlefieldEnvironment: ObservableObject {
     @Published var tension: Float = 0
     @Published var ripples: [DamageRippleEvent] = []
+
+    // Board-level choreography
+    @Published var turnTransfer: TurnTransferEvent?
+    @Published var boardFlash: BoardFlashEvent?
+    @Published var boardDesaturation: CGFloat = 0
 
     func update(players: [PlayerState], turnNumber: Int) {
         let alivePlayers = players.filter { !$0.isEliminated }
@@ -138,6 +162,44 @@ final class BattlefieldEnvironment: ObservableObject {
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(0.8))
             ripples.removeAll { $0.id == event.id }
+        }
+    }
+
+    func emitTurnTransfer(fromSeat: Int, toSeat: Int) {
+        turnTransfer = TurnTransferEvent(fromSeat: fromSeat, toSeat: toSeat, timestamp: Date())
+
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(0.7))
+            turnTransfer = nil
+        }
+    }
+
+    func emitBoardFlash(_ kind: BoardFlashEvent.Kind) {
+        boardFlash = BoardFlashEvent(kind: kind, timestamp: Date())
+
+        let duration: TimeInterval
+        switch kind {
+        case .elimination:
+            duration = 0.5
+        case .gameStart:
+            duration = 1.0
+        case .priorityGrab:
+            duration = 0.4
+        case .milestone:
+            duration = 0.6
+        }
+
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(duration))
+            boardFlash = nil
+        }
+    }
+
+    func flashDesaturation() {
+        boardDesaturation = 1
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(0.15))
+            boardDesaturation = 0
         }
     }
 

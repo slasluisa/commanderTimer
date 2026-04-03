@@ -19,6 +19,15 @@ struct BattlefieldScreen: View {
     @State private var matchEndVeilEnergized = false
     @State private var matchEndSequence = 0
 
+    // Board choreography state
+    @State private var boardFlashOpacity: CGFloat = 0
+    @State private var boardFlashColor: Color = .clear
+    @State private var gameStartPulseProgress: CGFloat = 0
+    @State private var gameStartPulseOpacity: CGFloat = 0
+    @State private var previousActivePlayerID: PlayerID?
+    @State private var previousAliveCount: Int?
+    @State private var previousIsGameStarted = false
+
     private var shouldDockCenterHub: Bool {
         store.state.players.count > 4
     }
@@ -110,6 +119,24 @@ struct BattlefieldScreen: View {
                         .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
                     }
                 }
+
+                // Ambient atmosphere — floating dust motes
+                if !reduceMotion {
+                    AmbientAtmosphereView(tension: battlefieldEnv.tension)
+                }
+
+                // Board edge frame — ornamental border
+                BoardEdgeFrame(tension: battlefieldEnv.tension)
+
+                // Board-level choreography overlays
+                BoardChoreographyOverlay(
+                    flashOpacity: boardFlashOpacity,
+                    flashColor: boardFlashColor,
+                    pulseProgress: gameStartPulseProgress,
+                    pulseOpacity: gameStartPulseOpacity,
+                    desaturation: battlefieldEnv.boardDesaturation,
+                    tension: battlefieldEnv.tension
+                )
             }
         }
         .sheet(item: $selectedPlayer) { player in
@@ -181,12 +208,76 @@ struct BattlefieldScreen: View {
                 players: store.state.players,
                 turnNumber: store.state.turnNumber
             )
+            previousActivePlayerID = store.state.activePlayerID
+            previousAliveCount = store.state.players.filter { !$0.isEliminated }.count
+            previousIsGameStarted = store.state.isGameStarted
         }
         .onReceive(NotificationCenter.default.publisher(for: .deviceDidShake)) { _ in
             store.rollDice(sides: 20, quantity: 1)
         }
         .onChange(of: showingCommandCenter) { _, isShowing in
             store.playFeedback(isShowing ? .commandOpen : .commandClose)
+        }
+        // Turn transfer choreography
+        .onChange(of: store.state.activePlayerID) { oldID, newID in
+            guard store.state.isGameStarted, let oldID, let newID, oldID != newID else {
+                previousActivePlayerID = newID
+                return
+            }
+            let fromSeat = store.state.players.first(where: { $0.id == oldID })?.seat ?? 0
+            let toSeat = store.state.players.first(where: { $0.id == newID })?.seat ?? 0
+            battlefieldEnv.emitTurnTransfer(fromSeat: fromSeat, toSeat: toSeat)
+
+            // Board flash for turn transfer
+            guard !reduceMotion else { return }
+            boardFlashColor = Arcane.violet
+            withAnimation(.easeOut(duration: 0.12)) { boardFlashOpacity = 0.06 }
+            withAnimation(.easeOut(duration: 0.5).delay(0.12)) { boardFlashOpacity = 0 }
+
+            previousActivePlayerID = newID
+        }
+        // Elimination choreography
+        .onChange(of: store.state.players.filter({ !$0.isEliminated }).count) { oldCount, newCount in
+            guard let oldCount = previousAliveCount, newCount < oldCount, store.state.isGameStarted else {
+                previousAliveCount = newCount
+                return
+            }
+            previousAliveCount = newCount
+
+            guard !reduceMotion else { return }
+            // Brief desaturation flash
+            battlefieldEnv.flashDesaturation()
+            // Red board flash
+            boardFlashColor = Arcane.bloodRose
+            withAnimation(.easeOut(duration: 0.08)) { boardFlashOpacity = 0.12 }
+            withAnimation(.easeOut(duration: 0.45).delay(0.08)) { boardFlashOpacity = 0 }
+        }
+        // Game start ceremony
+        .onChange(of: store.state.isGameStarted) { wasStarted, isStarted in
+            guard isStarted, !previousIsGameStarted else {
+                previousIsGameStarted = isStarted
+                return
+            }
+            previousIsGameStarted = isStarted
+
+            guard !reduceMotion else { return }
+            gameStartPulseProgress = 0
+            gameStartPulseOpacity = 0.5
+            withAnimation(.easeOut(duration: 0.9)) { gameStartPulseProgress = 1 }
+            withAnimation(.easeOut(duration: 0.5).delay(0.5)) { gameStartPulseOpacity = 0 }
+
+            // Gold board wash
+            boardFlashColor = Arcane.relicGold
+            withAnimation(.easeOut(duration: 0.15)) { boardFlashOpacity = 0.08 }
+            withAnimation(.easeOut(duration: 0.8).delay(0.15)) { boardFlashOpacity = 0 }
+        }
+        // Priority grab choreography
+        .onChange(of: store.state.priorityPlayerID) { oldVal, newVal in
+            guard newVal != nil, oldVal == nil else { return }
+            guard !reduceMotion else { return }
+            boardFlashColor = Arcane.etherBlue
+            withAnimation(.easeOut(duration: 0.08)) { boardFlashOpacity = 0.08 }
+            withAnimation(.easeOut(duration: 0.35).delay(0.08)) { boardFlashOpacity = 0 }
         }
         .onChange(of: currentWinnerID) { _, winnerID in
             guard let winnerID else {
@@ -357,5 +448,228 @@ private struct MatchEndVeilView: View {
         .animation(reduceMotion ? .easeOut(duration: 0.14) : .easeInOut(duration: 0.45), value: energized)
         .contentShape(Rectangle())
         .onTapGesture(perform: onDismiss)
+    }
+}
+
+// MARK: - Board Choreography Overlay
+
+private struct BoardChoreographyOverlay: View {
+    let flashOpacity: CGFloat
+    let flashColor: Color
+    let pulseProgress: CGFloat
+    let pulseOpacity: CGFloat
+    let desaturation: CGFloat
+    var tension: Float = 0
+
+    var body: some View {
+        ZStack {
+            // Board-wide color flash (turn transfer, elimination, priority, game start)
+            if flashOpacity > 0.001 {
+                flashColor
+                    .opacity(flashOpacity)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                    .blendMode(.screen)
+            }
+
+            // Game start radial pulse from center outward
+            if pulseOpacity > 0.001 {
+                GeometryReader { geo in
+                    let maxRadius = max(geo.size.width, geo.size.height) * 0.9
+                    Circle()
+                        .stroke(
+                            Arcane.relicGold.opacity(0.3 * pulseOpacity),
+                            lineWidth: 6 + pulseProgress * 12
+                        )
+                        .frame(
+                            width: pulseProgress * maxRadius * 2,
+                            height: pulseProgress * maxRadius * 2
+                        )
+                        .blur(radius: 8 + pulseProgress * 16)
+                        .position(x: geo.size.width / 2, y: geo.size.height / 2)
+                        .allowsHitTesting(false)
+                }
+                .ignoresSafeArea()
+            }
+
+            // Desaturation flash (elimination)
+            if desaturation > 0.001 {
+                Color.white
+                    .opacity(desaturation * 0.06)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                    .blendMode(.saturation)
+            }
+
+            // Atmospheric tension — warm tint at high tension
+            if tension > 0.3 {
+                LinearGradient(
+                    colors: [
+                        Arcane.bloodRose.opacity(Double(tension - 0.3) * 0.04),
+                        .clear,
+                        Arcane.bloodRose.opacity(Double(tension - 0.3) * 0.03)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
+                .blendMode(.overlay)
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+// MARK: - Board Edge Frame
+
+private struct BoardEdgeFrame: View {
+    let tension: Float
+
+    var body: some View {
+        GeometryReader { geo in
+            let cornerSize: CGFloat = 18
+            let strokeOpacity = 0.12 + Double(tension) * 0.1
+
+            ZStack {
+                // Outer border — dark metallic frame
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .stroke(
+                        LinearGradient(
+                            colors: [
+                                Arcane.relicGold.opacity(strokeOpacity * 0.6),
+                                Arcane.dusk.opacity(strokeOpacity),
+                                Arcane.relicGold.opacity(strokeOpacity * 0.4),
+                                Arcane.dusk.opacity(strokeOpacity)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 1.5
+                    )
+                    .padding(1)
+
+                // Inner edge shadow
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .stroke(Arcane.void.opacity(0.4), lineWidth: 3)
+                    .blur(radius: 2)
+                    .padding(2)
+
+                // Corner accents
+                ForEach(0..<4, id: \.self) { corner in
+                    BoardCornerAccent(tension: tension)
+                        .frame(width: cornerSize, height: cornerSize)
+                        .position(
+                            x: corner % 2 == 0 ? cornerSize / 2 + 4 : geo.size.width - cornerSize / 2 - 4,
+                            y: corner < 2 ? cornerSize / 2 + 4 : geo.size.height - cornerSize / 2 - 4
+                        )
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .ignoresSafeArea()
+    }
+}
+
+private struct BoardCornerAccent: View {
+    let tension: Float
+
+    var body: some View {
+        let opacity = 0.18 + Double(tension) * 0.14
+
+        ZStack {
+            // Horizontal bar
+            Capsule()
+                .fill(Arcane.relicGold.opacity(opacity))
+                .frame(width: 14, height: 1.5)
+                .offset(y: -3)
+
+            // Vertical bar
+            Capsule()
+                .fill(Arcane.relicGold.opacity(opacity))
+                .frame(width: 1.5, height: 14)
+                .offset(x: -3)
+
+            // Corner dot
+            Circle()
+                .fill(Arcane.relicGold.opacity(opacity * 0.8))
+                .frame(width: 3, height: 3)
+                .offset(x: -3, y: -3)
+        }
+    }
+}
+
+// MARK: - Ambient Atmosphere Particles
+
+struct AmbientAtmosphereView: View {
+    let tension: Float
+    @State private var particles: [AmbientMote] = []
+    @State private var initialized = false
+
+    struct AmbientMote: Identifiable {
+        let id = UUID()
+        var x: CGFloat
+        var y: CGFloat
+        let size: CGFloat
+        let opacity: CGFloat
+        let speed: CGFloat
+        let drift: CGFloat
+    }
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
+            Canvas { context, size in
+                let _ = timeline.date
+                for mote in particles {
+                    let rect = CGRect(
+                        x: mote.x * size.width - mote.size / 2,
+                        y: mote.y * size.height - mote.size / 2,
+                        width: mote.size,
+                        height: mote.size
+                    )
+                    context.opacity = mote.opacity * (0.5 + Double(tension) * 0.5)
+                    context.fill(
+                        Circle().path(in: rect),
+                        with: .color(Arcane.lavender.opacity(0.6))
+                    )
+                }
+            }
+        }
+        .onAppear {
+            guard !initialized else { return }
+            initialized = true
+            particles = (0..<20).map { _ in
+                AmbientMote(
+                    x: CGFloat.random(in: 0...1),
+                    y: CGFloat.random(in: 0...1),
+                    size: CGFloat.random(in: 1.5...3.5),
+                    opacity: CGFloat.random(in: 0.04...0.12),
+                    speed: CGFloat.random(in: 0.002...0.008),
+                    drift: CGFloat.random(in: -0.001...0.001)
+                )
+            }
+            startDrift()
+        }
+        .allowsHitTesting(false)
+        .ignoresSafeArea()
+    }
+
+    private func startDrift() {
+        Timer.scheduledTimer(withTimeInterval: 1.0 / 30.0, repeats: true) { _ in
+            DispatchQueue.main.async {
+                for i in particles.indices {
+                    particles[i].y -= particles[i].speed * (1.0 / 30.0)
+                    particles[i].x += particles[i].drift
+
+                    // Wrap around
+                    if particles[i].y < -0.02 {
+                        particles[i].y = 1.02
+                        particles[i].x = CGFloat.random(in: 0...1)
+                    }
+                    if particles[i].x < -0.02 { particles[i].x = 1.02 }
+                    if particles[i].x > 1.02 { particles[i].x = -0.02 }
+                }
+            }
+        }
     }
 }
