@@ -29,8 +29,9 @@ struct BattlefieldBoard: View {
     let onCommanderDamage: (PlayerState) -> Void
     let onDismissCommanderDamage: () -> Void
     var ghostSeatIndex: Int?
+    var tension: Float = 0
 
-    private let divider: CGFloat = 4
+    private let divider: CGFloat = DividerView.thickness
 
     var body: some View {
         GeometryReader { geometry in
@@ -39,26 +40,31 @@ struct BattlefieldBoard: View {
                 switch players.count {
                 case 2:
                     if size.width > size.height {
-                        HStack(spacing: divider) {
+                        HStack(spacing: 0) {
                             tile(for: 0, edge: .left, size: size)
+                            DividerView(axis: .vertical, tension: tension)
                             tile(for: 1, edge: .right, size: size)
                         }
                     } else {
-                        VStack(spacing: divider) {
+                        VStack(spacing: 0) {
                             tile(for: 0, edge: .top, size: size)
+                            DividerView(axis: .horizontal, tension: tension)
                             tile(for: 1, edge: .bottom, size: size)
                         }
                     }
                 case 3:
                     ghostAwareFourGrid(size: size)
                 case 4:
-                    VStack(spacing: divider) {
-                        HStack(spacing: divider) {
+                    VStack(spacing: 0) {
+                        HStack(spacing: 0) {
                             tile(for: 0, edge: .top, size: size)
+                            DividerView(axis: .vertical, tension: tension)
                             tile(for: 1, edge: .top, size: size)
                         }
-                        HStack(spacing: divider) {
+                        DividerView(axis: .horizontal, tension: tension)
+                        HStack(spacing: 0) {
                             tile(for: 3, edge: .bottom, size: size)
+                            DividerView(axis: .vertical, tension: tension)
                             tile(for: 2, edge: .bottom, size: size)
                         }
                     }
@@ -149,13 +155,16 @@ struct BattlefieldBoard: View {
         let ghost = ghostSeatIndex ?? 0
         let slots = ghostSlotMapping(ghostIndex: ghost)
 
-        VStack(spacing: divider) {
-            HStack(spacing: divider) {
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
                 slotView(slots[0], edge: .top, size: size)
+                DividerView(axis: .vertical, tension: tension)
                 slotView(slots[1], edge: .top, size: size)
             }
-            HStack(spacing: divider) {
+            DividerView(axis: .horizontal, tension: tension)
+            HStack(spacing: 0) {
                 slotView(slots[3], edge: .bottom, size: size)
+                DividerView(axis: .vertical, tension: tension)
                 slotView(slots[2], edge: .bottom, size: size)
             }
         }

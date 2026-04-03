@@ -88,6 +88,8 @@
 		A10000000000000000000053 /* BattlefieldEnvironmentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000053 /* BattlefieldEnvironmentTests.swift */; };
 		A10000000000000000000054 /* EnergyField.metal in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000054 /* EnergyField.metal */; };
 		A10000000000000000000055 /* ShaderBackgroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000055 /* ShaderBackgroundView.swift */; };
+		A10000000000000000000056 /* DividerEnergy.metal in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000056 /* DividerEnergy.metal */; };
+		A10000000000000000000057 /* DividerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000057 /* DividerView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -191,6 +193,8 @@
 		A20000000000000000000053 /* BattlefieldEnvironmentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BattlefieldEnvironmentTests.swift; sourceTree = "<group>"; };
 		A20000000000000000000054 /* EnergyField.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = EnergyField.metal; sourceTree = "<group>"; };
 		A20000000000000000000055 /* ShaderBackgroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShaderBackgroundView.swift; sourceTree = "<group>"; };
+		A20000000000000000000056 /* DividerEnergy.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = DividerEnergy.metal; sourceTree = "<group>"; };
+		A20000000000000000000057 /* DividerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DividerView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -249,6 +253,7 @@
 			isa = PBXGroup;
 			children = (
 				A20000000000000000000054 /* EnergyField.metal */,
+				A20000000000000000000056 /* DividerEnergy.metal */,
 			);
 			path = Shaders;
 			sourceTree = "<group>";
@@ -361,6 +366,7 @@
 				A2000000000000000000004B /* BattlefieldTileOverlayViews.swift */,
 				A2000000000000000000002B /* BattlefieldTileBackgroundView.swift */,
 				A20000000000000000000055 /* ShaderBackgroundView.swift */,
+				A20000000000000000000057 /* DividerView.swift */,
 				A20000000000000000000020 /* BattlefieldLifeFaceViews.swift */,
 				A2000000000000000000001D /* BattlefieldCenterHubViews.swift */,
 				A2000000000000000000001E /* PlayerDetailViews.swift */,
@@ -634,6 +640,8 @@
 				A1000000000000000000004E /* VisualPriority.swift in Sources */,
 				A10000000000000000000052 /* BattlefieldEnvironment.swift in Sources */,
 				A10000000000000000000054 /* EnergyField.metal in Sources */,
+				A10000000000000000000056 /* DividerEnergy.metal in Sources */,
+				A10000000000000000000057 /* DividerView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
