@@ -15,12 +15,8 @@ final class GameStore: ObservableObject {
     @Published var gameHistory: [CompletedGame] = []
     @Published var persistenceRecoveryMessages: [String] = []
 
-    struct UndoSnapshot {
-        let playerID: PlayerID
-        let player: PlayerState
-    }
-
-    var lastSnapshot: UndoSnapshot?
+    static let maxUndoDepth = 50
+    var undoStack: [AppState] = []
     let persistence: AppPersistence
     let soundPlayer: any SoundPlaying
     let haptics: any HapticsProviding

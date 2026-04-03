@@ -100,9 +100,11 @@ extension GameStore {
         }
     }
 
-    func snapshotPlayer(_ playerID: PlayerID) {
-        guard let player = state.players.first(where: { $0.id == playerID }) else { return }
-        lastSnapshot = UndoSnapshot(playerID: playerID, player: player)
+    func snapshotState() {
+        undoStack.append(state)
+        if undoStack.count > Self.maxUndoDepth {
+            undoStack.removeFirst(undoStack.count - Self.maxUndoDepth)
+        }
         canUndo = true
     }
 

@@ -259,8 +259,16 @@ struct LifeAdjustButton: View {
     let action: () -> Void
     let onLongPress: () -> Void
 
+    @State private var didLongPress = false
+
     var body: some View {
-        Button(action: action) {
+        Button {
+            if didLongPress {
+                didLongPress = false
+            } else {
+                action()
+            }
+        } label: {
             Image(systemName: symbol)
                 .font(.system(size: 22, weight: .bold))
                 .foregroundStyle(Color.white.opacity(0.78))
@@ -277,6 +285,7 @@ struct LifeAdjustButton: View {
         .accessibilityHint(accessibilityHint)
         .simultaneousGesture(
             LongPressGesture(minimumDuration: 0.4).onEnded { _ in
+                didLongPress = true
                 onLongPress()
             }
         )

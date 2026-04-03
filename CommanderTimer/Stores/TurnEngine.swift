@@ -44,7 +44,7 @@ final class TurnEngine {
             store.randomizer.element(from: players)?.id
         }
         store.validateStateSnapshot(context: "replace state")
-        store.lastSnapshot = nil
+        store.undoStack.removeAll()
         store.canUndo = false
         store.playFeedback(.impact)
         runRoulette()
@@ -71,15 +71,9 @@ final class TurnEngine {
     }
 
     func undo() {
-        guard let snapshot = store.lastSnapshot,
-            let index = store.state.players.firstIndex(where: { $0.id == snapshot.playerID })
-        else { return }
-
-        var players = store.state.players
-        players[index] = snapshot.player
-        store.state.players = players
-        store.lastSnapshot = nil
-        store.canUndo = false
+        guard let previous = store.undoStack.popLast() else { return }
+        store.state = previous
+        store.canUndo = !store.undoStack.isEmpty
         store.playFeedback(.tap)
     }
 
@@ -91,6 +85,7 @@ final class TurnEngine {
             !player.isEliminated
         else { return }
 
+        store.snapshotState()
         store.applyElapsedTurnTime()
         store.state.priorityPlayerID = playerID
         store.state.chessClock.activePlayerID = playerID
@@ -103,6 +98,7 @@ final class TurnEngine {
     func releasePriority() {
         guard store.state.priorityPlayerID != nil else { return }
 
+        store.snapshotState()
         store.applyElapsedTurnTime()
         store.state.priorityPlayerID = nil
         store.syncClockOwner(resetRunningSince: true)
@@ -112,6 +108,7 @@ final class TurnEngine {
 
     func advanceTurn() {
         guard store.state.isGameStarted else { return }
+        store.snapshotState()
         if store.state.priorityPlayerID != nil {
             releasePriority()
         }

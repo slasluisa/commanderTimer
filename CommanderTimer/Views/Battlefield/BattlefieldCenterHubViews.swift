@@ -16,6 +16,19 @@ struct CenterHub: View {
 
     var body: some View {
         VStack(spacing: 12) {
+            if store.state.isGameStarted {
+                Text("Turn \(store.state.turnNumber)")
+                    .font(.system(size: 11, weight: .bold).monospacedDigit())
+                    .foregroundStyle(Arcane.lavender)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(Arcane.obsidian.opacity(0.9), in: Capsule())
+                    .overlay(Capsule().stroke(Arcane.violet.opacity(0.3), lineWidth: 1))
+                    .transition(.scale.combined(with: .opacity))
+                    .accessibilityLabel("Turn \(store.state.turnNumber)")
+                    .accessibilityIdentifier("turn-counter")
+            }
+
             ZStack {
                 Circle()
                     .fill(Arcane.violet.opacity(breathing ? 0.12 : 0.06))
@@ -101,6 +114,8 @@ struct CenterHub: View {
             }
         }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: store.canUndo)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: store.state.isGameStarted)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: store.state.turnNumber)
     }
 }
 

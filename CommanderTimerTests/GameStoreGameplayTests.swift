@@ -168,6 +168,79 @@ final class GameStoreGameplayTests: GameStoreTestBase {
     }
 
     @MainActor
+    func testMultiStepUndoRestoresAllChanges() throws {
+        let store = try makeStore()
+        let playerID = store.state.players[0].id
+        let startingLife = store.state.players[0].life
+
+        store.adjustLife(for: playerID, by: -5)
+        store.adjustLife(for: playerID, by: -3)
+        store.adjustLife(for: playerID, by: -2)
+
+        XCTAssertEqual(store.state.players[0].life, startingLife - 10)
+        XCTAssertEqual(store.undoStack.count, 3)
+
+        store.undo()
+        XCTAssertEqual(store.state.players[0].life, startingLife - 8)
+        XCTAssertTrue(store.canUndo)
+
+        store.undo()
+        XCTAssertEqual(store.state.players[0].life, startingLife - 5)
+        XCTAssertTrue(store.canUndo)
+
+        store.undo()
+        XCTAssertEqual(store.state.players[0].life, startingLife)
+        XCTAssertFalse(store.canUndo)
+    }
+
+    @MainActor
+    func testUndoReversesTurnAdvance() throws {
+        let store = try makeStore()
+        let firstPlayerID = store.state.players[0].id
+        store.state.activePlayerID = firstPlayerID
+        store.state.isGameStarted = true
+        store.now = Date(timeIntervalSinceReferenceDate: 100)
+        store.state.turnStartedAt = store.now
+
+        store.advanceTurn()
+
+        XCTAssertEqual(store.state.turnNumber, 2)
+        XCTAssertNotEqual(store.state.activePlayerID, firstPlayerID)
+
+        store.undo()
+
+        XCTAssertEqual(store.state.turnNumber, 1)
+        XCTAssertEqual(store.state.activePlayerID, firstPlayerID)
+    }
+
+    @MainActor
+    func testUndoReversesElimination() throws {
+        let store = try makeStore()
+        let playerID = store.state.players[0].id
+
+        store.toggleElimination(for: playerID)
+        XCTAssertTrue(store.state.players[0].isEliminated)
+
+        store.undo()
+        XCTAssertFalse(store.state.players[0].isEliminated)
+    }
+
+    @MainActor
+    func testUndoStackClearedOnReset() throws {
+        let store = try makeStore()
+        let playerID = store.state.players[0].id
+
+        store.adjustLife(for: playerID, by: -5)
+        store.adjustLife(for: playerID, by: -3)
+        XCTAssertEqual(store.undoStack.count, 2)
+
+        store.resetGame()
+
+        XCTAssertTrue(store.undoStack.isEmpty)
+        XCTAssertFalse(store.canUndo)
+    }
+
+    @MainActor
     func testAdvanceTurnTracksMetricsAndMovesToNextPlayer() throws {
         let store = try makeStore()
         let firstPlayerID = store.state.players[0].id
@@ -458,6 +531,136 @@ final class GameStoreGameplayTests: GameStoreTestBase {
         store.validateStateSnapshot(context: "missing ancillary state")
 
         XCTAssertTrue(reportedIssues.isEmpty)
+    }
+
+    // MARK: - Turn Counter
+
+    @MainActor
+    func testTurnCounterStartsAtOne() throws {
+        let store = try makeStore()
+
+        XCTAssertEqual(store.state.turnNumber, 1)
+    }
+
+    @MainActor
+    func testTurnCounterIncrementsOnAdvance() throws {
+        let store = try makeStore()
+        store.state.activePlayerID = store.state.players[0].id
+        store.state.isGameStarted = true
+        store.now = Date(timeIntervalSinceReferenceDate: 100)
+        store.state.turnStartedAt = store.now
+
+        store.advanceTurn()
+        XCTAssertEqual(store.state.turnNumber, 2)
+
+        store.advanceTurn()
+        XCTAssertEqual(store.state.turnNumber, 3)
+    }
+
+    @MainActor
+    func testTurnCounterResetsOnNewGame() throws {
+        let store = try makeStore()
+        store.state.activePlayerID = store.state.players[0].id
+        store.state.isGameStarted = true
+        store.now = Date(timeIntervalSinceReferenceDate: 100)
+        store.state.turnStartedAt = store.now
+
+        store.advanceTurn()
+        store.advanceTurn()
+        XCTAssertEqual(store.state.turnNumber, 3)
+
+        store.resetGame()
+
+        XCTAssertEqual(store.state.turnNumber, 1)
+    }
+
+    @MainActor
+    func testTurnCounterDoesNotAdvanceBeforeGameStarts() throws {
+        let store = try makeStore()
+        XCTAssertFalse(store.state.isGameStarted)
+
+        store.advanceTurn()
+
+        XCTAssertEqual(store.state.turnNumber, 1)
+    }
+
+    @MainActor
+    func testTurnCounterSkipsEliminatedPlayers() throws {
+        let store = try makeStore()
+        store.state.activePlayerID = store.state.players[0].id
+        store.state.isGameStarted = true
+        store.now = Date(timeIntervalSinceReferenceDate: 100)
+        store.state.turnStartedAt = store.now
+
+        // Eliminate player 1 (index 1), so advancing from player 0 should go to player 2
+        store.state.players[1].isEliminated = true
+
+        store.advanceTurn()
+
+        XCTAssertEqual(store.state.turnNumber, 2)
+        XCTAssertEqual(store.state.activePlayerID, store.state.players[2].id)
+    }
+
+    @MainActor
+    func testTurnCounterAdvancesWhenAllButOneEliminated() throws {
+        let settings = AppSettings(
+            startingLife: 40,
+            defaultPlayerCount: 4,
+            defaultChessMinutes: 20,
+            prefersReducedAnimations: false,
+            soundEnabled: false,
+            orientationLock: .off,
+            poisonThreshold: 10,
+            commanderDamageThreshold: 21,
+            autoEliminateOnZeroLife: true
+        )
+        let loadResult = PersistenceLoadResult(
+            state: AppState.fresh(settings: settings) { $0.first?.id },
+            history: [],
+            recoveryMessages: []
+        )
+        let store = try makeStore(loadResult: loadResult)
+        store.state.activePlayerID = store.state.players[0].id
+        store.state.isGameStarted = true
+        store.now = Date(timeIntervalSinceReferenceDate: 100)
+        store.state.turnStartedAt = store.now
+
+        // Eliminate all but player 0 and player 3
+        store.state.players[1].isEliminated = true
+        store.state.players[2].isEliminated = true
+
+        store.advanceTurn()
+
+        XCTAssertEqual(store.state.turnNumber, 2)
+        XCTAssertEqual(store.state.activePlayerID, store.state.players[3].id)
+    }
+
+    @MainActor
+    func testTurnCounterDoesNotAdvanceWithNoActivePlayer() throws {
+        let store = try makeStore()
+        store.state.activePlayerID = nil
+        store.state.isGameStarted = true
+
+        store.advanceTurn()
+
+        XCTAssertEqual(store.state.turnNumber, 1)
+    }
+
+    @MainActor
+    func testTurnCounterDoesNotAdvanceWhenAllPlayersEliminated() throws {
+        let store = try makeStore()
+        store.state.activePlayerID = store.state.players[0].id
+        store.state.isGameStarted = true
+        store.now = Date(timeIntervalSinceReferenceDate: 100)
+        store.state.turnStartedAt = store.now
+
+        for index in store.state.players.indices {
+            store.state.players[index].isEliminated = true
+        }
+
+        store.advanceTurn()
+
+        XCTAssertEqual(store.state.turnNumber, 1)
     }
 
 }

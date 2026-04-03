@@ -51,7 +51,7 @@ final class PlayerStore {
     }
 
     func adjustLife(for playerID: PlayerID, by delta: Int) {
-        store.snapshotPlayer(playerID)
+        store.snapshotState()
         store.updatePlayer(playerID) { player in
             player.life += delta
         }
@@ -64,7 +64,7 @@ final class PlayerStore {
     }
 
     func setLife(for playerID: PlayerID, to value: Int) {
-        store.snapshotPlayer(playerID)
+        store.snapshotState()
         let oldLife = store.state.players.first(where: { $0.id == playerID })?.life ?? 0
         store.updatePlayer(playerID) { player in
             player.life = value
@@ -82,6 +82,7 @@ final class PlayerStore {
     }
 
     func toggleElimination(for playerID: PlayerID) {
+        store.snapshotState()
         let previousClockOwnerID = store.state.priorityPlayerID ?? store.state.activePlayerID
         store.updatePlayer(playerID) { player in
             player.isEliminated.toggle()
@@ -146,7 +147,7 @@ final class PlayerStore {
     }
 
     func setCounter(for playerID: PlayerID, counterID: UUID, value: Int) {
-        store.snapshotPlayer(playerID)
+        store.snapshotState()
         store.updatePlayer(playerID) { player in
             guard let index = player.counters.firstIndex(where: { $0.id == counterID }) else { return }
             player.counters[index].value = value
@@ -192,7 +193,7 @@ final class PlayerStore {
     func setCommanderDamage(targetID: PlayerID, sourceID: PlayerID, slot: CommanderSlot, amount: Int) {
         guard let source = store.state.players.first(where: { $0.id == sourceID }) else { return }
 
-        store.snapshotPlayer(targetID)
+        store.snapshotState()
         store.updatePlayer(targetID) { target in
             if let index = target.incomingCommanderDamage.firstIndex(where: {
                 $0.sourcePlayerID == sourceID && $0.slot == slot
@@ -223,7 +224,7 @@ final class PlayerStore {
     }
 
     func resetCommanderDamage(for targetID: PlayerID) {
-        store.snapshotPlayer(targetID)
+        store.snapshotState()
         store.updatePlayer(targetID) { target in
             let restoredLife = target.incomingCommanderDamage.reduce(0) { $0 + $1.amount }
             target.life += restoredLife
