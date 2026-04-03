@@ -54,7 +54,7 @@ struct RotatedLifeFace: View {
 
                 if isActive && !isGameStarted {
                     Text("FIRST")
-                        .font(.system(size: 9, weight: .black))
+                        .font(.chrome(9, weight: .black))
                         .foregroundStyle(Arcane.relicGold)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 5)
@@ -71,7 +71,7 @@ struct RotatedLifeFace: View {
 
             if isGameStarted && store.state.chessClock.isEnabled {
                 Text(clockString)
-                    .font(Font.georgia(42, bold: true))
+                    .font(Font.instrument(38))
                     .minimumScaleFactor(0.3)
                     .lineLimit(1)
                     .monospacedDigit()
@@ -134,7 +134,7 @@ struct RotatedLifeFace: View {
                 if !isGameStarted {
                     Button(action: onStartGame) {
                         Text(UXCopy.startGame)
-                            .font(.system(size: 13, weight: .black))
+                            .font(.chrome(13, weight: .black))
                             .foregroundStyle(Arcane.void)
                             .padding(.horizontal, 20)
                             .padding(.vertical, 10)
@@ -159,7 +159,7 @@ struct RotatedLifeFace: View {
                             Image(systemName: "arrow.right.circle.fill")
                                 .font(.system(size: 14, weight: .semibold))
                             Text(UXCopy.passTurn)
-                                .font(.system(size: 16, weight: .bold))
+                                .font(.chrome(15, weight: .bold))
                         }
                         .foregroundStyle(Arcane.lavender)
                         .padding(.horizontal, 24)
@@ -182,7 +182,7 @@ struct RotatedLifeFace: View {
                         Image(systemName: "hand.raised.slash.fill")
                             .font(.system(size: 14, weight: .semibold))
                         Text("Release Priority")
-                            .font(.system(size: 13, weight: .bold))
+                            .font(.chrome(13, weight: .bold))
                     }
                     .foregroundStyle(Arcane.cream)
                     .padding(.horizontal, 20)
@@ -204,7 +204,7 @@ struct RotatedLifeFace: View {
                         Image(systemName: "hand.raised.fill")
                             .font(.system(size: 14, weight: .semibold))
                         Text("Priority")
-                            .font(.system(size: 13, weight: .bold))
+                            .font(.chrome(13, weight: .bold))
                     }
                     .foregroundStyle(Arcane.etherBlue)
                     .padding(.horizontal, 20)
@@ -228,7 +228,7 @@ struct RotatedLifeFace: View {
                         Image(systemName: "shield.lefthalf.filled.slash")
                             .font(.system(size: 13, weight: .semibold))
                         Text("Commander Damage")
-                            .font(.system(size: 12, weight: .bold))
+                            .font(.chrome(12, weight: .bold))
                     }
                     .foregroundStyle(Arcane.bloodRose.opacity(0.85))
                     .padding(.horizontal, 16)

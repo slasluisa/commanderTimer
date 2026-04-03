@@ -37,6 +37,16 @@ extension Font {
     static func palatino(_ size: CGFloat, italic: Bool = false) -> Font {
         italic ? .custom("Palatino-Italic", size: size) : .custom("Palatino-Roman", size: size)
     }
+
+    /// Instrument font: monospaced, for clocks and timers.
+    static func instrument(_ size: CGFloat, weight: Font.Weight = .bold) -> Font {
+        .system(size: size, weight: weight, design: .monospaced)
+    }
+
+    /// Chrome font: condensed for UI labels, badges, and controls.
+    static func chrome(_ size: CGFloat, weight: Font.Weight = .bold) -> Font {
+        .system(size: size, weight: weight, design: .default).width(.condensed)
+    }
 }
 
 // MARK: - Button Styles
