@@ -140,44 +140,27 @@ struct RotatedLifeFace: View {
             if isActive {
                 if !isGameStarted {
                     Button(action: onStartGame) {
-                        Text(UXCopy.startGame)
-                            .font(.chrome(13, weight: .black))
-                            .foregroundStyle(Arcane.void)
-                            .padding(.horizontal, 20)
-                            .padding(.vertical, 10)
-                            .background(
-                                LinearGradient(
-                                    colors: [Arcane.relicGold, Arcane.relicGold.opacity(0.8)],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ),
-                                in: Capsule()
-                            )
-                            .shadow(color: Arcane.relicGold.opacity(0.3), radius: 8)
+                        BattlefieldActionLabel(
+                            icon: "sparkles",
+                            title: UXCopy.startGame,
+                            accent: Arcane.relicGold
+                        )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(BattlefieldActionButtonStyle(accent: Arcane.relicGold, emphasis: .strong))
                     .frame(minHeight: 44)
                     .accessibilityLabel("Start game")
                     .accessibilityHint("Begins the match with \(player.name) taking the first turn.")
                     .accessibilityIdentifier("start-game-button-\(player.seat)")
                 } else {
                     Button(action: onPassTurn) {
-                        HStack(spacing: 6) {
-                            Image(systemName: "arrow.right.circle.fill")
-                                .font(.system(size: 14, weight: .semibold))
-                            Text(UXCopy.passTurn)
-                                .font(.chrome(15, weight: .bold))
-                        }
-                        .foregroundStyle(Arcane.lavender)
-                        .padding(.horizontal, 24)
-                        .padding(.vertical, 12)
-                        .background(
-                            Arcane.violet.opacity(0.25),
-                            in: Capsule()
+                        BattlefieldActionLabel(
+                            icon: "arrow.right",
+                            title: UXCopy.passTurn,
+                            accent: Arcane.violet,
+                            caption: "Transfer"
                         )
-                        .overlay(Capsule().stroke(Arcane.violet.opacity(0.4), lineWidth: 1))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(BattlefieldActionButtonStyle(accent: Arcane.violet, emphasis: .standard))
                     .frame(minHeight: 44)
                     .accessibilityLabel("Pass turn")
                     .accessibilityHint("Ends \(player.name)'s turn and advances to the next player.")
@@ -185,44 +168,28 @@ struct RotatedLifeFace: View {
                 }
             } else if hasPriority {
                 Button(action: onReleasePriority) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "hand.raised.slash.fill")
-                            .font(.system(size: 14, weight: .semibold))
-                        Text("Release Priority")
-                            .font(.chrome(13, weight: .bold))
-                    }
-                    .foregroundStyle(Arcane.cream)
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 10)
-                    .background(
-                        Arcane.bloodRose.opacity(0.35),
-                        in: Capsule()
+                    BattlefieldActionLabel(
+                        icon: "hand.raised.slash",
+                        title: "Release Priority",
+                        accent: Arcane.bloodRose,
+                        caption: "Yield"
                     )
-                    .overlay(Capsule().stroke(Arcane.bloodRose.opacity(0.5), lineWidth: 1))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(BattlefieldActionButtonStyle(accent: Arcane.bloodRose, emphasis: .standard))
                 .frame(minHeight: 44)
                 .accessibilityLabel("Release priority")
                 .accessibilityHint("Stops \(player.name)'s priority and returns the clock to the active player.")
                 .accessibilityIdentifier("release-priority-button-\(player.seat)")
             } else if canTakePriority {
                 Button(action: onTakePriority) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "hand.raised.fill")
-                            .font(.system(size: 14, weight: .semibold))
-                        Text("Priority")
-                            .font(.chrome(13, weight: .bold))
-                    }
-                    .foregroundStyle(Arcane.etherBlue)
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 10)
-                    .background(
-                        Arcane.etherBlue.opacity(0.15),
-                        in: Capsule()
+                    BattlefieldActionLabel(
+                        icon: "hand.raised.fill",
+                        title: "Priority",
+                        accent: Arcane.etherBlue,
+                        caption: "Interrupt"
                     )
-                    .overlay(Capsule().stroke(Arcane.etherBlue.opacity(0.3), lineWidth: 1))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(BattlefieldActionButtonStyle(accent: Arcane.etherBlue, emphasis: .standard))
                 .frame(minHeight: 44)
                 .accessibilityLabel("Take priority")
                 .accessibilityHint("Starts \(player.name)'s clock while acting on another player's turn.")
@@ -231,22 +198,14 @@ struct RotatedLifeFace: View {
 
             if !player.isEliminated && isGameStarted {
                 Button(action: onCommanderDamage) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "shield.lefthalf.filled.slash")
-                            .font(.system(size: 13, weight: .semibold))
-                        Text("Commander Damage")
-                            .font(.chrome(12, weight: .bold))
-                    }
-                    .foregroundStyle(Arcane.bloodRose.opacity(0.85))
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
-                    .background(
-                        Arcane.bloodRose.opacity(0.12),
-                        in: Capsule()
+                    BattlefieldActionLabel(
+                        icon: "shield.lefthalf.filled.slash",
+                        title: "Commander Damage",
+                        accent: Arcane.bloodRose,
+                        caption: "Track"
                     )
-                    .overlay(Capsule().stroke(Arcane.bloodRose.opacity(0.3), lineWidth: 1))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(BattlefieldActionButtonStyle(accent: Arcane.bloodRose, emphasis: .subtle))
                 .accessibilityLabel("Track commander damage for \(player.name)")
                 .accessibilityIdentifier("commander-damage-button-\(player.seat)")
             }
@@ -254,6 +213,153 @@ struct RotatedLifeFace: View {
             Spacer()
         }
         .rotationEffect(.degrees(edge.rotation))
+    }
+}
+
+private struct BattlefieldActionLabel: View {
+    let icon: String
+    let title: String
+    let accent: Color
+    var caption: String? = nil
+
+    var body: some View {
+        HStack(spacing: 10) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(accent.opacity(0.12))
+                    .frame(width: 28, height: 28)
+
+                Image(systemName: icon)
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(accent.opacity(0.96))
+            }
+
+            VStack(alignment: .leading, spacing: 2) {
+                if let caption {
+                    Text(caption.uppercased())
+                        .font(.chrome(8, weight: .black))
+                        .tracking(1.5)
+                        .foregroundStyle(accent.opacity(0.72))
+                }
+
+                Text(title.uppercased())
+                    .font(.chrome(12, weight: .black))
+                    .tracking(1.2)
+                    .foregroundStyle(Arcane.cream.opacity(0.96))
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+    }
+}
+
+private enum BattlefieldActionEmphasis {
+    case subtle
+    case standard
+    case strong
+}
+
+private struct BattlefieldActionButtonStyle: ButtonStyle {
+    let accent: Color
+    let emphasis: BattlefieldActionEmphasis
+
+    private var accentStrength: CGFloat {
+        switch emphasis {
+        case .subtle:
+            return 0.12
+        case .standard:
+            return 0.18
+        case .strong:
+            return 0.28
+        }
+    }
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(
+                ZStack {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [
+                                    Arcane.obsidian.opacity(configuration.isPressed ? 0.98 : 0.94),
+                                    Arcane.void.opacity(configuration.isPressed ? 0.96 : 0.9)
+                                ],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(accent.opacity((configuration.isPressed ? 0.1 : 0.05) + accentStrength * 0.45))
+
+                    VStack {
+                        Capsule()
+                            .fill(accent.opacity(configuration.isPressed ? 0.5 : 0.28 + accentStrength))
+                            .frame(width: 74, height: 2)
+                            .blur(radius: 0.4)
+                        Spacer(minLength: 0)
+                        Capsule()
+                            .fill(accent.opacity(configuration.isPressed ? 0.24 : 0.12))
+                            .frame(width: 112, height: 3)
+                            .blur(radius: 2.4)
+                            .offset(y: 2)
+                    }
+                    .padding(.vertical, 8)
+
+                    HStack {
+                        BattlefieldActionBracket(accent: accent, mirrored: false, active: configuration.isPressed)
+                        Spacer(minLength: 0)
+                        BattlefieldActionBracket(accent: accent, mirrored: true, active: configuration.isPressed)
+                    }
+                    .padding(.horizontal, 8)
+                }
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(
+                        LinearGradient(
+                            colors: [
+                                accent.opacity(configuration.isPressed ? 0.68 : 0.34 + accentStrength * 0.4),
+                                Arcane.cream.opacity(0.08),
+                                Arcane.void.opacity(0.9)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 1
+                    )
+            )
+            .shadow(
+                color: accent.opacity(configuration.isPressed ? 0.2 : 0.08 + accentStrength * 0.22),
+                radius: configuration.isPressed ? 6 : 10
+            )
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.easeOut(duration: 0.14), value: configuration.isPressed)
+    }
+}
+
+private struct BattlefieldActionBracket: View {
+    let accent: Color
+    let mirrored: Bool
+    let active: Bool
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Capsule()
+                .fill(accent.opacity(active ? 0.42 : 0.22))
+                .frame(width: 12, height: 2)
+                .rotationEffect(.degrees(mirrored ? -28 : 28))
+
+            Capsule()
+                .fill(Arcane.cream.opacity(0.1))
+                .frame(width: 14, height: 1.5)
+
+            Capsule()
+                .fill(accent.opacity(active ? 0.3 : 0.14))
+                .frame(width: 10, height: 2)
+                .rotationEffect(.degrees(mirrored ? 22 : -22))
+        }
     }
 }
 
