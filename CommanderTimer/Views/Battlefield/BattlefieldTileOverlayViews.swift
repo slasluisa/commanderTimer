@@ -1,8 +1,8 @@
 import SwiftUI
 
 enum MilestoneType {
-    case golden    // crossed above 40
-    case danger    // crossed below 10
+    case surge
+    case exposed
     case critical  // exactly 1 life
 }
 
@@ -13,16 +13,90 @@ struct MilestoneOverlayView: View {
     var body: some View {
         ZStack {
             switch milestone {
-            case .golden:
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(Arcane.relicGold.opacity(0.25))
-                    .allowsHitTesting(false)
-                    .transition(.opacity)
-            case .danger:
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(Arcane.bloodRose.opacity(0.2))
-                    .allowsHitTesting(false)
-                    .transition(.opacity)
+            case .surge:
+                ZStack {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(
+                            RadialGradient(
+                                colors: [
+                                    Arcane.relicGold.opacity(0.14),
+                                    Arcane.violet.opacity(0.06),
+                                    .clear
+                                ],
+                                center: .center,
+                                startRadius: 8,
+                                endRadius: 220
+                            )
+                        )
+
+                    VStack {
+                        Spacer(minLength: 0)
+                        Capsule()
+                            .fill(Arcane.relicGold.opacity(0.22))
+                            .frame(width: 180, height: 6)
+                            .blur(radius: 3)
+                            .offset(y: 42)
+                    }
+
+                    HStack(spacing: 180) {
+                        Capsule()
+                            .fill(Arcane.relicGold.opacity(0.16))
+                            .frame(width: 38, height: 4)
+                            .rotationEffect(.degrees(28))
+                        Capsule()
+                            .fill(Arcane.relicGold.opacity(0.16))
+                            .frame(width: 38, height: 4)
+                            .rotationEffect(.degrees(-28))
+                    }
+                    .offset(y: -18)
+                }
+                .allowsHitTesting(false)
+                .transition(.opacity.combined(with: .scale(scale: 1.03)))
+            case .exposed:
+                ZStack {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(
+                            RadialGradient(
+                                colors: [
+                                    Arcane.bloodRose.opacity(0.1),
+                                    Arcane.void.opacity(0.18),
+                                    .clear
+                                ],
+                                center: .center,
+                                startRadius: 0,
+                                endRadius: 220
+                            )
+                        )
+
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [
+                                    Arcane.void.opacity(0.18),
+                                    .clear,
+                                    Arcane.void.opacity(0.18)
+                                ],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+
+                    HStack {
+                        Capsule()
+                            .fill(Arcane.bloodRose.opacity(0.16))
+                            .frame(width: 46, height: 5)
+                            .rotationEffect(.degrees(-34))
+                        Spacer()
+                        Capsule()
+                            .fill(Arcane.bloodRose.opacity(0.16))
+                            .frame(width: 46, height: 5)
+                            .rotationEffect(.degrees(34))
+                    }
+                    .padding(.horizontal, 28)
+                    .offset(y: 16)
+                }
+                .allowsHitTesting(false)
+                .transition(.opacity.combined(with: .scale(scale: 0.98)))
             case .critical:
                 Image(systemName: "exclamationmark.triangle.fill")
                     .font(.system(size: 48))

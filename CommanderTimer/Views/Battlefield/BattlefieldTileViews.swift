@@ -242,6 +242,57 @@ struct BattlefieldTile: View {
         }
     }
 
+    private func players(restoringLife life: Int) -> [PlayerState] {
+        var restoredPlayers = store.state.players
+        guard let index = restoredPlayers.firstIndex(where: { $0.id == player.id }) else {
+            return restoredPlayers
+        }
+
+        restoredPlayers[index].life = life
+        if life > 0 {
+            restoredPlayers[index].isEliminated = false
+        }
+        return restoredPlayers
+    }
+
+    private func milestoneAfterLifeChange(oldValue: Int, newValue: Int, delta: Int) -> MilestoneType? {
+        if newValue == 1 {
+            return .critical
+        }
+
+        let startingLife = store.state.settings.startingLife
+        let oldStatus = LifeRaceStatus.resolve(
+            for: player.id,
+            in: players(restoringLife: oldValue),
+            startingLife: startingLife
+        )
+        let newStatus = LifeRaceStatus.resolve(
+            for: player.id,
+            in: store.state.players,
+            startingLife: startingLife
+        )
+
+        guard newStatus.aliveCount > 1 else { return nil }
+
+        if delta > 0 {
+            let tookLead = newStatus.isLeader && !oldStatus.isLeader
+            let widenedLead = newStatus.isLeader && newStatus.leadMargin >= max(3, oldStatus.leadMargin + 2)
+            let brokeFromPack = newStatus.aheadIntensity >= 0.58 && oldStatus.aheadIntensity < 0.34
+            if tookLead || widenedLead || brokeFromPack {
+                return .surge
+            }
+        } else {
+            let enteredExposure = newStatus.perilIntensity >= 0.72 && oldStatus.perilIntensity < 0.72
+            let droppedToLast = newStatus.isTrailing && !oldStatus.isTrailing
+            let separationOpened = newStatus.isTrailing && newStatus.gapToNextAbove >= max(3, oldStatus.gapToNextAbove + 2)
+            if enteredExposure || droppedToLast || separationOpened {
+                return .exposed
+            }
+        }
+
+        return nil
+    }
+
     private func emitLifeGainParticles(magnitude: Int, at now: Date) {
         let palette = gainPalette()
 
@@ -954,19 +1005,18 @@ struct BattlefieldTile: View {
                 }
 
                 // Milestones
-                let newMilestone: MilestoneType? = {
-                    if newValue > 40 && oldValue <= 40 { return .golden }
-                    if newValue < 10 && oldValue >= 10 { return .danger }
-                    if newValue == 1 { return .critical }
-                    return nil
-                }()
+                let newMilestone = milestoneAfterLifeChange(
+                    oldValue: oldValue,
+                    newValue: newValue,
+                    delta: delta
+                )
                 if let milestone = newMilestone {
                     withAnimation(.spring(duration: 0.4, bounce: 0.3)) {
                         activeMilestone = milestone
                     }
                     switch milestone {
-                    case .golden: store.playFeedback(.success)
-                    case .danger: store.playFeedback(.warning)
+                    case .surge: store.playFeedback(.success)
+                    case .exposed: store.playFeedback(.warning)
                     case .critical: store.playFeedback(.error)
                     }
                     Task { @MainActor in
