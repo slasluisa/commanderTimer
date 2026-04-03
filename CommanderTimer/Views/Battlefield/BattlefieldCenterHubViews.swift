@@ -17,6 +17,8 @@ struct CenterHub: View {
     private let plateWidth: CGFloat = 152
     private let footerWidth: CGFloat = 160
     private let cradleWidth: CGFloat = 120
+    private let hubShape = RoundedRectangle(cornerRadius: 32, style: .continuous)
+    private let insetPlateShape = RoundedRectangle(cornerRadius: 18, style: .continuous)
 
     var body: some View {
         VStack(spacing: 0) {
@@ -40,7 +42,7 @@ struct CenterHub: View {
         .padding(.vertical, 14)
         .background(
             ZStack {
-                RoundedRectangle(cornerRadius: 32, style: .continuous)
+                hubShape
                     .fill(
                         LinearGradient(
                             colors: [Arcane.obsidian.opacity(0.97), Arcane.void.opacity(0.99)],
@@ -51,7 +53,7 @@ struct CenterHub: View {
 
                 // Active game aura — subtle glow when game is running
                 if store.state.isGameStarted {
-                    RoundedRectangle(cornerRadius: 32, style: .continuous)
+                    hubShape
                         .stroke(
                             Arcane.violet.opacity(0.06 + hubBreath * 0.08),
                             lineWidth: 4
@@ -60,8 +62,9 @@ struct CenterHub: View {
                 }
             }
         )
+        .clipShape(hubShape)
         .overlay(
-            RoundedRectangle(cornerRadius: 32, style: .continuous)
+            hubShape
                 .stroke(
                     LinearGradient(
                         colors: [
@@ -108,7 +111,7 @@ struct CenterHub: View {
                 }
                 .frame(width: plateWidth)
                 .padding(.vertical, 10)
-                .background(insetFill(opacity: 0.96))
+                .background(insetFill(opacity: 0.96), in: insetPlateShape)
                 .overlay(insetStroke)
                 .accessibilityLabel("Turn \(store.state.turnNumber)")
                 .accessibilityIdentifier("turn-counter")
@@ -120,7 +123,7 @@ struct CenterHub: View {
                     .foregroundStyle(Arcane.relicGold.opacity(0.82))
                     .frame(width: plateWidth)
                     .padding(.vertical, 12)
-                    .background(insetFill(opacity: 0.85))
+                    .background(insetFill(opacity: 0.85), in: insetPlateShape)
                     .overlay(insetStroke)
             }
         }
@@ -201,8 +204,8 @@ struct CenterHub: View {
                     }
                     .foregroundStyle(Arcane.lavender)
                     .frame(width: footerWidth, height: 44)
-                    .background(insetFill(opacity: 0.96))
-                    .background(Arcane.violet.opacity(0.08))
+                    .background(insetFill(opacity: 0.96), in: insetPlateShape)
+                    .background(Arcane.violet.opacity(0.08), in: insetPlateShape)
                     .overlay(insetStroke)
                 }
                 .buttonStyle(.plain)
@@ -220,7 +223,7 @@ struct CenterHub: View {
                 }
                 .foregroundStyle(Arcane.mist)
                 .frame(width: footerWidth, height: 44)
-                .background(insetFill(opacity: 0.78))
+                .background(insetFill(opacity: 0.78), in: insetPlateShape)
                 .overlay(insetStroke.opacity(0.7))
             }
         }
@@ -236,7 +239,7 @@ struct CenterHub: View {
     }
 
     private var insetStroke: some View {
-        RoundedRectangle(cornerRadius: 18, style: .continuous)
+        insetPlateShape
             .stroke(
                 LinearGradient(
                     colors: [Arcane.relicGold.opacity(0.24), Arcane.violet.opacity(0.16)],

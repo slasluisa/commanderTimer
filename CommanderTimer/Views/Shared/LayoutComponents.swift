@@ -8,6 +8,8 @@ struct SectionCard<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 10) {
@@ -54,7 +56,7 @@ struct SectionCard<Content: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             ZStack {
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                shape
                     .fill(
                         LinearGradient(
                             colors: [
@@ -75,11 +77,12 @@ struct SectionCard<Content: View>: View {
                     startRadius: 6,
                     endRadius: 180
                 )
-                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .clipShape(shape)
             }
         )
+        .clipShape(shape)
         .overlay(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
+            shape
                 .stroke(
                     LinearGradient(
                         colors: [
@@ -104,6 +107,8 @@ struct MetricPill: View {
     let value: String
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+
         VStack(alignment: .leading, spacing: 4) {
             Text(title.uppercased())
                 .font(.chrome(9, weight: .black))
@@ -120,7 +125,7 @@ struct MetricPill: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
         .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            shape
                 .fill(
                     LinearGradient(
                         colors: [
@@ -132,8 +137,9 @@ struct MetricPill: View {
                     )
                 )
         )
+        .clipShape(shape)
         .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            shape
                 .stroke(
                     LinearGradient(
                         colors: [
@@ -211,6 +217,8 @@ struct AsyncStateCard: View {
     var action: (() -> Void)?
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
+
         VStack(spacing: 12) {
             if showsProgress {
                 ProgressView()
@@ -242,7 +250,7 @@ struct AsyncStateCard: View {
         .frame(maxWidth: .infinity)
         .padding(18)
         .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
+            shape
                 .fill(
                     LinearGradient(
                         colors: [Arcane.dusk.opacity(0.92), Arcane.obsidian.opacity(0.96)],
@@ -251,8 +259,9 @@ struct AsyncStateCard: View {
                     )
                 )
         )
+        .clipShape(shape)
         .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
+            shape
                 .stroke(Arcane.relicGold.opacity(0.14), lineWidth: 1)
         )
     }

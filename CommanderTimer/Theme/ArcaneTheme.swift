@@ -60,14 +60,16 @@ extension Font {
 
 struct ArcaneButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+
+        return configuration.label
             .font(.chrome(13, weight: .black))
             .foregroundStyle(Arcane.cream)
             .padding(.horizontal, 18)
             .padding(.vertical, 12)
             .background(
                 ZStack {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    shape
                         .fill(
                             LinearGradient(
                                 colors: [
@@ -79,7 +81,7 @@ struct ArcaneButtonStyle: ButtonStyle {
                             )
                         )
 
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    shape
                         .fill(Arcane.violet.opacity(configuration.isPressed ? 0.26 : 0.16))
 
                     VStack {
@@ -95,8 +97,9 @@ struct ArcaneButtonStyle: ButtonStyle {
                     .padding(.vertical, 8)
                 }
             )
+            .clipShape(shape)
             .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                shape
                     .stroke(
                         LinearGradient(
                             colors: [
@@ -118,13 +121,15 @@ struct ArcaneButtonStyle: ButtonStyle {
 
 struct GhostButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+
+        return configuration.label
             .font(.chrome(13, weight: .black))
             .foregroundStyle(Arcane.cream.opacity(0.8))
             .padding(.horizontal, 18)
             .padding(.vertical, 12)
             .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                shape
                     .fill(
                         LinearGradient(
                             colors: [
@@ -136,8 +141,9 @@ struct GhostButtonStyle: ButtonStyle {
                         )
                     )
             )
+            .clipShape(shape)
             .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                shape
                     .stroke(
                         LinearGradient(
                             colors: [
@@ -157,14 +163,16 @@ struct GhostButtonStyle: ButtonStyle {
 
 struct DestructiveButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+
+        return configuration.label
             .font(.chrome(13, weight: .black))
             .foregroundStyle(Arcane.cream)
             .padding(.horizontal, 18)
             .padding(.vertical, 12)
             .background(
                 ZStack {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    shape
                         .fill(
                             LinearGradient(
                                 colors: [
@@ -176,12 +184,13 @@ struct DestructiveButtonStyle: ButtonStyle {
                             )
                         )
 
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    shape
                         .fill(Arcane.bloodRose.opacity(configuration.isPressed ? 0.26 : 0.15))
                 }
             )
+            .clipShape(shape)
             .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                shape
                     .stroke(
                         LinearGradient(
                             colors: [

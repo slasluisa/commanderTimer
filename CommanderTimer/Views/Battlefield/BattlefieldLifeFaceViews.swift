@@ -463,6 +463,7 @@ private struct BattlefieldActionButtonStyle: ButtonStyle {
                     }
                 }
             )
+            .clipShape(shape)
             .overlay(
                 shape
                     .stroke(

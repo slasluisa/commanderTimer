@@ -701,6 +701,7 @@ struct BattlefieldTile: View {
     var body: some View {
         GeometryReader { geometry in
             let _ = updateTileSize(geometry.size)
+            let tileShape = RoundedRectangle(cornerRadius: 16, style: .continuous)
             ZStack {
                 BattlefieldTileBackgroundView(
                     player: player,
@@ -928,21 +929,23 @@ struct BattlefieldTile: View {
                 ),
                 maxSampleOffset: CGSize(width: 8, height: 8)
             )
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .clipShape(tileShape)
             .overlay(
                 TileEdgeGlowView(
                     primaryColor: edgeColor,
                     intensity: effectiveShaderIntensity,
                     breathValue: breathValue
                 )
+                .clipShape(tileShape)
             )
             .shadow(
-                color: edgeColor.opacity(Double(currentPriority.shaderIntensity) * 0.4),
-                radius: CGFloat(8 + currentPriority.shaderIntensity * 12)
+                color: Arcane.void.opacity(0.22 + Double(currentPriority.shaderIntensity) * 0.1),
+                radius: CGFloat(8 + currentPriority.shaderIntensity * 6),
+                y: 2
             )
             .animation(reduceMotion ? nil : .easeOut(duration: 0.08), value: isRouletteHighlighted)
             .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: isRouletteWinner)
-            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .contentShape(tileShape)
             .simultaneousGesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { value in

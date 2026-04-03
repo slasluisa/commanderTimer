@@ -10,30 +10,34 @@ struct TileEdgeGlowView: View {
     }
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+
         ZStack {
             // Inner edge: crisp boundary
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            shape
                 .stroke(primaryColor.opacity(Double(0.35 + intensity * 0.35)), lineWidth: 1.5)
 
             // Mid edge: soft glow
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
+            shape
                 .stroke(primaryColor.opacity(glowOpacity), lineWidth: 5)
                 .blur(radius: 4)
 
             // Bloom for elevated intensity
             if intensity > 0.4 {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                shape
                     .stroke(primaryColor.opacity(Double(intensity - 0.3) * 0.45), lineWidth: 10)
                     .blur(radius: 10)
             }
 
             // Hot bloom for urgent/critical
             if intensity > 0.75 {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                shape
                     .stroke(primaryColor.opacity(Double(intensity - 0.7) * 0.35), lineWidth: 16)
                     .blur(radius: 16)
             }
         }
+        .compositingGroup()
+        .clipShape(shape)
         .allowsHitTesting(false)
     }
 }
