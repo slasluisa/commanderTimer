@@ -754,6 +754,7 @@ struct BattlefieldTile: View {
                         onManualLife: onManualLife,
                         onPassTurn: onPassTurn,
                         onStartGame: onStartGame,
+                        onEdit: onEdit,
                         onCommanderDamage: onCommanderDamage,
                         onTakePriority: onTakePriority,
                         onReleasePriority: onReleasePriority
@@ -812,7 +813,7 @@ struct BattlefieldTile: View {
                             .foregroundStyle(Arcane.bloodRose.opacity(0.6))
                             .shadow(color: Arcane.bloodRose.opacity(0.4), radius: 12)
                         Text("DEFEATED")
-                            .font(Font.georgia(22, bold: true))
+                            .font(Font.displaySerif(22, bold: true))
                             .tracking(3)
                             .foregroundStyle(Arcane.bloodRose)
                             .shadow(color: Arcane.bloodRose.opacity(0.6), radius: 12)
@@ -864,7 +865,7 @@ struct BattlefieldTile: View {
                             .foregroundStyle(Arcane.relicGold)
                             .shadow(color: Arcane.relicGold.opacity(0.8), radius: 16)
                         Text("VICTORY")
-                            .font(Font.georgia(22, bold: true))
+                            .font(Font.displaySerif(22, bold: true))
                             .tracking(3)
                             .foregroundStyle(Arcane.relicGold)
                             .shadow(color: Arcane.relicGold.opacity(0.8), radius: 16)

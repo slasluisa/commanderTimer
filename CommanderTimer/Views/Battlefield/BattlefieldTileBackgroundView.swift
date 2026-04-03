@@ -11,29 +11,45 @@ struct BattlefieldTileBackgroundView: View {
     var rippleStrength: Float = 0
     var rippleTime: Float = 0
 
+    @StateObject private var artManager: CommanderArtManager = .shared
+
+    private var customThemeImage: UIImage? {
+        ThemeImageStore.shared.uiImage(for: player.theme.imageAssetID)
+    }
+
+    private var commanderArt: UIImage? {
+        guard !player.primaryCommanderName.isEmpty else { return nil }
+        return artManager.art(for: player.primaryCommanderName)
+    }
+
+    /// The background image to show behind the shader, if any.
+    private var underlayImage: UIImage? {
+        customThemeImage ?? commanderArt
+    }
+
+    /// Shader opacity: lower when compositing over an image, full when shader-only.
+    private var shaderOpacity: Double {
+        if customThemeImage != nil { return 0.6 }
+        if commanderArt != nil { return 0.55 }
+        return 1.0
+    }
+
+    /// Underlay treatment: custom photos shown crisp, commander art blurred/desaturated.
+    private var shouldTreatAsCommanderArt: Bool {
+        customThemeImage == nil && commanderArt != nil
+    }
+
     var body: some View {
-        if let uiImage = ThemeImageStore.shared.uiImage(for: player.theme.imageAssetID) {
-            ZStack {
-                Image(uiImage: uiImage)
+        ZStack {
+            if let image = underlayImage {
+                Image(uiImage: image)
                     .resizable()
                     .scaledToFill()
-
-                ShaderBackgroundView(
-                    primaryHex: player.theme.primaryHex,
-                    secondaryHex: player.theme.secondaryHex,
-                    time: 0,
-                    intensity: intensity,
-                    tension: tension,
-                    gravity: gravity,
-                    breathPhase: breathPhase,
-                    touchPosition: touchPosition,
-                    rippleOrigin: rippleOrigin,
-                    rippleStrength: rippleStrength,
-                    rippleTime: rippleTime
-                )
-                .opacity(0.6)
+                    .blur(radius: shouldTreatAsCommanderArt ? 16 : 0)
+                    .saturation(shouldTreatAsCommanderArt ? 0.4 : 1.0)
+                    .opacity(shouldTreatAsCommanderArt ? 0.4 : 1.0)
             }
-        } else {
+
             ShaderBackgroundView(
                 primaryHex: player.theme.primaryHex,
                 secondaryHex: player.theme.secondaryHex,
@@ -47,6 +63,13 @@ struct BattlefieldTileBackgroundView: View {
                 rippleStrength: rippleStrength,
                 rippleTime: rippleTime
             )
+            .opacity(shaderOpacity)
+        }
+        .onAppear {
+            artManager.fetchArtIfNeeded(for: player.primaryCommanderName)
+        }
+        .onChange(of: player.primaryCommanderName) { _, newName in
+            artManager.fetchArtIfNeeded(for: newName)
         }
     }
 }

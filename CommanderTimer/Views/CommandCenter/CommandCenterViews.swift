@@ -99,7 +99,7 @@ struct CommandCenterSheet: View {
                                     isWide: centersContent
                                 )
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(CommandCenterTabButtonStyle())
                             .accessibilityIdentifier("command-center-tab-\(tab.automationID)")
                         }
                     }
@@ -325,6 +325,15 @@ private struct CommandCenterRail: View {
     }
 }
 
+private struct CommandCenterTabButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
+            .brightness(configuration.isPressed ? 0.06 : 0)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
 private struct CommandCenterTabLabel: View {
     let tab: CommandCenterTab
     let isSelected: Bool
@@ -334,24 +343,41 @@ private struct CommandCenterTabLabel: View {
         HStack(spacing: 10) {
             ZStack {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill((isSelected ? Arcane.relicGold : Arcane.violet).opacity(isSelected ? 0.16 : 0.06))
+                    .fill(
+                        RadialGradient(
+                            colors: isSelected
+                                ? [Arcane.relicGold.opacity(0.28), Arcane.violet.opacity(0.10)]
+                                : [Arcane.violet.opacity(0.06), Color.clear],
+                            center: .center,
+                            startRadius: 1,
+                            endRadius: 18
+                        )
+                    )
                     .frame(width: 28, height: 28)
 
                 Image(systemName: tab.icon)
                     .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(isSelected ? Arcane.relicGold : Arcane.faded)
+                    .shadow(
+                        color: isSelected ? Arcane.relicGold.opacity(0.6) : .clear,
+                        radius: isSelected ? 6 : 0
+                    )
+                    .shadow(
+                        color: isSelected ? Arcane.relicGold.opacity(0.3) : .clear,
+                        radius: isSelected ? 12 : 0
+                    )
             }
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(tab.label.uppercased())
                     .font(.chrome(11, weight: .black))
                     .tracking(1.2)
-                    .foregroundStyle(isSelected ? Arcane.cream : Arcane.faded)
+                    .foregroundStyle(isSelected ? Arcane.cream : Arcane.faded.opacity(0.7))
 
                 Text(isSelected ? "ACTIVE" : "OPEN")
                     .font(.chrome(8, weight: .black))
                     .tracking(1.4)
-                    .foregroundStyle(isSelected ? Arcane.relicGold.opacity(0.8) : Arcane.faded.opacity(0.6))
+                    .foregroundStyle(isSelected ? Arcane.relicGold.opacity(0.8) : Arcane.faded.opacity(0.4))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -359,25 +385,99 @@ private struct CommandCenterTabLabel: View {
         .padding(.vertical, 10)
         .frame(width: isWide ? 142 : 116)
         .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            Arcane.dusk.opacity(isSelected ? 0.9 : 0.5),
-                            Arcane.obsidian.opacity(isSelected ? 0.94 : 0.82)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
+            ZStack {
+                // Base fill
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                Arcane.dusk.opacity(isSelected ? 0.95 : 0.32),
+                                Arcane.obsidian.opacity(isSelected ? 0.98 : 0.6)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
                     )
-                )
+
+                // Violet wash on selected
+                if isSelected {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(Arcane.violet.opacity(0.10))
+                }
+
+                // Gold accent stripe at top (like ArcaneButtonStyle)
+                if isSelected {
+                    VStack {
+                        Capsule()
+                            .fill(Arcane.relicGold.opacity(0.30))
+                            .frame(width: 48, height: 2)
+                            .blur(radius: 0.5)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.top, 6)
+                }
+
+                // Glowing bottom bar
+                if isSelected {
+                    VStack {
+                        Spacer(minLength: 0)
+                        Capsule()
+                            .fill(
+                                LinearGradient(
+                                    colors: [
+                                        Arcane.relicGold.opacity(0.5),
+                                        Arcane.relicGold.opacity(0.8),
+                                        Arcane.relicGold.opacity(0.5)
+                                    ],
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                )
+                            )
+                            .frame(width: 56, height: 2.5)
+                            .shadow(color: Arcane.relicGold.opacity(0.5), radius: 4, y: 1)
+                            .shadow(color: Arcane.relicGold.opacity(0.25), radius: 8, y: 2)
+                    }
+                    .padding(.bottom, 5)
+                }
+            }
         )
         .overlay(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .stroke(
-                    isSelected ? Arcane.relicGold.opacity(0.28) : Color.white.opacity(0.06),
-                    lineWidth: 1
+                    isSelected
+                        ? LinearGradient(
+                            colors: [
+                                Arcane.relicGold.opacity(0.38),
+                                Arcane.violet.opacity(0.24),
+                                Arcane.relicGold.opacity(0.14)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                        : LinearGradient(
+                            colors: [
+                                Color.white.opacity(0.05),
+                                Color.white.opacity(0.02)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                    lineWidth: isSelected ? 1.2 : 0.8
                 )
         )
-        .shadow(color: isSelected ? Arcane.relicGold.opacity(0.12) : .clear, radius: 10)
+        // Inner glow on selected
+        .overlay(
+            isSelected
+                ? RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(Arcane.relicGold.opacity(0.08), lineWidth: 3)
+                    .blur(radius: 3)
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                : nil
+        )
+        .shadow(color: isSelected ? Arcane.relicGold.opacity(0.18) : .clear, radius: 12, y: 2)
+        .shadow(color: isSelected ? Arcane.violet.opacity(0.12) : .clear, radius: 18, y: 4)
+        .scaleEffect(isSelected ? 1.0 : 0.97)
+        .opacity(isSelected ? 1.0 : 0.72)
+        .animation(.easeOut(duration: 0.22), value: isSelected)
     }
 }

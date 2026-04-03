@@ -97,7 +97,7 @@ struct CenterHub: View {
                         .tracking(1.8)
                         .foregroundStyle(Arcane.relicGold.opacity(0.82))
                     Text("\(store.state.turnNumber)")
-                        .font(.georgia(24, bold: true))
+                        .font(.displaySerif(24, bold: true))
                         .monospacedDigit()
                         .foregroundStyle(Arcane.cream)
                 }
@@ -182,10 +182,11 @@ struct CenterHub: View {
                     )
                     .shadow(color: Arcane.violet.opacity(0.28), radius: 12)
 
-                Image(systemName: "line.3.horizontal")
-                    .font(.system(size: 18, weight: .black))
+                Image(systemName: "pentagon.fill")
+                    .font(.system(size: 20, weight: .bold))
                     .foregroundStyle(Arcane.relicGold.opacity(0.86))
                     .shadow(color: Arcane.relicGold.opacity(0.3), radius: 4)
+                    .rotationEffect(.degrees(breathing ? 0.5 : -0.5))
             }
             .contentShape(Circle())
             .accessibilityElement(children: .ignore)

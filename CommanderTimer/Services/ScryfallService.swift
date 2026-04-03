@@ -43,6 +43,25 @@ actor ScryfallService {
         return response.data
     }
 
+    func autocomplete(query: String) async throws -> [String] {
+        try Task.checkCancellation()
+        guard query.count >= 2 else { return [] }
+
+        if useStubResponses {
+            try await applyStubBehavior()
+            return stubMode == .empty ? [] : stubCards(matching: query).map(\.name)
+        }
+
+        var components = URLComponents()
+        components.scheme = "https"
+        components.host = "api.scryfall.com"
+        components.path = "/cards/autocomplete"
+        components.queryItems = [URLQueryItem(name: "q", value: query)]
+        let url = try validatedURL(from: components)
+        let response: ScryfallAutocompleteResponse = try await fetch(url: url)
+        return response.data
+    }
+
     func namedCard(exact: String) async throws -> ScryfallCard {
         try Task.checkCancellation()
         if useStubResponses {

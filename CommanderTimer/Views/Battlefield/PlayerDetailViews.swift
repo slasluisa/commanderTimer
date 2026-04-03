@@ -148,8 +148,16 @@ struct PlayerDetailSheet: View {
     private func profileSection(for player: PlayerState) -> some View {
         VStack(spacing: 12) {
             PlayerDetailTextField("Player name", text: $name)
-            PlayerDetailTextField("Commander", text: $primaryCommander)
-            PlayerDetailTextField("Partner commander", text: $partnerCommander)
+            CommanderTextField(
+                placeholder: "Commander",
+                text: $primaryCommander,
+                accessibilityID: "player-commander-field"
+            )
+            CommanderTextField(
+                placeholder: "Partner commander",
+                text: $partnerCommander,
+                accessibilityID: "player-partner-field"
+            )
             commanderTaxButton(for: player)
             PlayerDetailTextField("Victory message", text: $victoryMessage)
             PlayerDetailTextField("Defeat message", text: $defeatMessage)

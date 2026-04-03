@@ -35,6 +35,10 @@ struct ScryfallCard: Decodable, Identifiable, Hashable {
         imageUris?.large ?? cardFaces?.first?.imageUris?.large
     }
 
+    var artCropImageURL: URL? {
+        imageUris?.artCrop ?? cardFaces?.first?.imageUris?.artCrop
+    }
+
     var displayPrice: String {
         if let usd = prices.usd, !usd.isEmpty {
             return "$\(usd)"
@@ -62,6 +66,12 @@ struct ScryfallImageUris: Decodable, Hashable {
     let small: URL?
     let normal: URL?
     let large: URL?
+    let artCrop: URL?
+
+    enum CodingKeys: String, CodingKey {
+        case small, normal, large
+        case artCrop = "art_crop"
+    }
 }
 
 struct ScryfallCardFace: Decodable, Hashable {
@@ -126,4 +136,8 @@ protocol CardSearching: Sendable {
 
 struct ScryfallListResponse: Decodable {
     let data: [ScryfallCard]
+}
+
+struct ScryfallAutocompleteResponse: Decodable {
+    let data: [String]
 }

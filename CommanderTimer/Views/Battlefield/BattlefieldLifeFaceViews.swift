@@ -6,6 +6,11 @@ struct RotatedLifeFace: View {
     @EnvironmentObject private var store: GameStore
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
 
+    @State private var showDecrementFlash = false
+    @State private var showIncrementFlash = false
+    @State private var didLongPressDecrement = false
+    @State private var didLongPressIncrement = false
+
     let player: PlayerState
     let edge: TableEdge
     let isActive: Bool
@@ -14,6 +19,7 @@ struct RotatedLifeFace: View {
     let onManualLife: () -> Void
     let onPassTurn: () -> Void
     let onStartGame: () -> Void
+    let onEdit: () -> Void
     let onCommanderDamage: () -> Void
     let onTakePriority: () -> Void
     let onReleasePriority: () -> Void
@@ -50,15 +56,32 @@ struct RotatedLifeFace: View {
         )
     }
 
+    private func flashDecrement() {
+        showDecrementFlash = true
+        withAnimation(.easeOut(duration: 0.15)) {
+            showDecrementFlash = false
+        }
+    }
+
+    private func flashIncrement() {
+        showIncrementFlash = true
+        withAnimation(.easeOut(duration: 0.15)) {
+            showIncrementFlash = false
+        }
+    }
+
     var body: some View {
         VStack(spacing: 4) {
             Spacer()
 
             HStack(alignment: .center) {
                 Text(player.name)
-                    .font(Font.georgia(14, bold: true))
+                    .font(Font.displaySerif(14, bold: true))
                     .foregroundStyle(Arcane.cream)
                     .lineLimit(1)
+                    .onLongPressGesture(minimumDuration: 0.45) {
+                        onEdit()
+                    }
 
                 if isGameStarted, !player.isEliminated, let badgeText = lifeRaceStatus.badgeText {
                     LifeRaceBadge(text: badgeText, tone: lifeRaceStatus.badgeTone)
@@ -101,17 +124,62 @@ struct RotatedLifeFace: View {
                     .accessibilityValue(Text(clockString))
             }
 
-            HStack(spacing: 16) {
-                LifeAdjustButton(
-                    symbol: "minus",
-                    accessibilityLabel: "Decrease \(player.name) life",
-                    accessibilityHint: "Double tap to lose 1 life. Long press to lose 10."
-                ) {
-                    store.adjustLife(for: player.id, by: -1)
-                } onLongPress: {
-                    store.adjustLife(for: player.id, by: -10)
+            ZStack {
+                // Invisible decrement zone (left half)
+                HStack(spacing: 0) {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            if didLongPressDecrement {
+                                didLongPressDecrement = false
+                            } else {
+                                store.adjustLife(for: player.id, by: -1)
+                                flashDecrement()
+                            }
+                        }
+                        .simultaneousGesture(
+                            LongPressGesture(minimumDuration: 0.4).onEnded { _ in
+                                didLongPressDecrement = true
+                                store.adjustLife(for: player.id, by: -10)
+                                flashDecrement()
+                            }
+                        )
+                        .accessibilityLabel("Decrease \(player.name) life")
+                        .accessibilityHint("Double tap to lose 1 life. Long press to lose 10.")
+
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            if didLongPressIncrement {
+                                didLongPressIncrement = false
+                            } else {
+                                store.adjustLife(for: player.id, by: 1)
+                                flashIncrement()
+                            }
+                        }
+                        .simultaneousGesture(
+                            LongPressGesture(minimumDuration: 0.4).onEnded { _ in
+                                didLongPressIncrement = true
+                                store.adjustLife(for: player.id, by: 10)
+                                flashIncrement()
+                            }
+                        )
+                        .accessibilityLabel("Increase \(player.name) life")
+                        .accessibilityHint("Double tap to gain 1 life. Long press to gain 10.")
                 }
 
+                // Tap flash overlays
+                HStack(spacing: 0) {
+                    Arcane.bloodRose
+                        .opacity(showDecrementFlash ? 0.1 : 0)
+                        .allowsHitTesting(false)
+
+                    Arcane.etherBlue
+                        .opacity(showIncrementFlash ? 0.1 : 0)
+                        .allowsHitTesting(false)
+                }
+
+                // Centered life total (tappable for manual entry)
                 Button(action: onManualLife) {
                     LifeTotalReadout(
                         life: player.life,
@@ -125,17 +193,8 @@ struct RotatedLifeFace: View {
                 .accessibilityLabel("\(player.name) life total")
                 .accessibilityValue(Text("\(player.life)"))
                 .accessibilityHint("Opens manual life entry.")
-
-                LifeAdjustButton(
-                    symbol: "plus",
-                    accessibilityLabel: "Increase \(player.name) life",
-                    accessibilityHint: "Double tap to gain 1 life. Long press to gain 10."
-                ) {
-                    store.adjustLife(for: player.id, by: 1)
-                } onLongPress: {
-                    store.adjustLife(for: player.id, by: 10)
-                }
             }
+            .frame(minHeight: 88)
 
             if isActive {
                 if !isGameStarted {

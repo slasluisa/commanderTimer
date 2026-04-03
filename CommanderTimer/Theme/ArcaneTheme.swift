@@ -34,6 +34,11 @@ extension Font {
         bold ? .custom("Georgia-Bold", size: size) : .custom("Georgia", size: size)
     }
 
+    /// Display serif for dramatic headings — fantasy/engraved feel.
+    static func displaySerif(_ size: CGFloat, bold: Bool = false) -> Font {
+        bold ? .custom("Copperplate-Bold", size: size) : .custom("Copperplate", size: size)
+    }
+
     static func palatino(_ size: CGFloat, italic: Bool = false) -> Font {
         italic ? .custom("Palatino-Italic", size: size) : .custom("Palatino-Roman", size: size)
     }

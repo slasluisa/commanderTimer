@@ -92,6 +92,7 @@
 		A10000000000000000000056 /* DividerEnergy.metal in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000056 /* DividerEnergy.metal */; };
 		A10000000000000000000057 /* DividerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000057 /* DividerView.swift */; };
 		A10000000000000000000058 /* ChromaticAberration.metal in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000058 /* ChromaticAberration.metal */; };
+		A10000000000000000000059 /* CommanderArtManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000059 /* CommanderArtManager.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -199,6 +200,7 @@
 		A20000000000000000000056 /* DividerEnergy.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = DividerEnergy.metal; sourceTree = "<group>"; };
 		A20000000000000000000057 /* DividerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DividerView.swift; sourceTree = "<group>"; };
 		A20000000000000000000058 /* ChromaticAberration.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = ChromaticAberration.metal; sourceTree = "<group>"; };
+		A20000000000000000000059 /* CommanderArtManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderArtManager.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -320,6 +322,7 @@
 				A2000000000000000000003F /* ScryfallService+Networking.swift */,
 				A20000000000000000000040 /* ScryfallService+Stubs.swift */,
 				A2000000000000000000000D /* AppPersistence.swift */,
+				A20000000000000000000059 /* CommanderArtManager.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -650,6 +653,7 @@
 				A10000000000000000000056 /* DividerEnergy.metal in Sources */,
 				A10000000000000000000058 /* ChromaticAberration.metal in Sources */,
 				A10000000000000000000057 /* DividerView.swift in Sources */,
+				A10000000000000000000059 /* CommanderArtManager.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

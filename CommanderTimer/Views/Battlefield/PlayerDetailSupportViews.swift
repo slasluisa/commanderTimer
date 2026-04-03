@@ -104,6 +104,105 @@ struct CommanderDamageEditor: View {
     }
 }
 
+// MARK: - CommanderTextField
+
+struct CommanderTextField: View {
+    let placeholder: String
+    @Binding var text: String
+    let accessibilityID: String
+
+    @State private var suggestions: [String] = []
+    @State private var showSuggestions = false
+    @State private var searchTask: Task<Void, Never>?
+    @FocusState private var isFocused: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            TextField(placeholder, text: $text)
+                .font(.georgia(15))
+                .foregroundStyle(Arcane.cream)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .background(Arcane.dusk, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .stroke(Color.white.opacity(0.1), lineWidth: 1)
+                )
+                .accessibilityIdentifier(accessibilityID)
+                .focused($isFocused)
+                .onChange(of: text) { _, newValue in
+                    searchTask?.cancel()
+                    let query = newValue.trimmingCharacters(in: .whitespaces)
+                    guard query.count >= 2 else {
+                        suggestions = []
+                        showSuggestions = false
+                        return
+                    }
+                    searchTask = Task {
+                        try? await Task.sleep(nanoseconds: 250_000_000)
+                        guard !Task.isCancelled else { return }
+                        do {
+                            let results = try await ScryfallService.shared.autocomplete(query: query)
+                            guard !Task.isCancelled else { return }
+                            await MainActor.run {
+                                suggestions = Array(results.prefix(6))
+                                showSuggestions = !suggestions.isEmpty
+                            }
+                        } catch {
+                            // Silently fail — user can still type manually
+                        }
+                    }
+                }
+                .onChange(of: isFocused) { _, focused in
+                    if !focused {
+                        // Delay hiding so tap on suggestion registers
+                        Task {
+                            try? await Task.sleep(nanoseconds: 200_000_000)
+                            showSuggestions = false
+                        }
+                    }
+                }
+
+            if showSuggestions {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(suggestions, id: \.self) { name in
+                        Button {
+                            text = name
+                            suggestions = []
+                            showSuggestions = false
+                            isFocused = false
+                        } label: {
+                            Text(name)
+                                .font(.georgia(14))
+                                .foregroundStyle(Arcane.cream)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 9)
+                        }
+                        .buttonStyle(.plain)
+
+                        if name != suggestions.last {
+                            Divider()
+                                .background(Color.white.opacity(0.06))
+                        }
+                    }
+                }
+                .background(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(Arcane.obsidian)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .stroke(Arcane.violet.opacity(0.25), lineWidth: 1)
+                )
+                .padding(.top, 4)
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+        .animation(.easeOut(duration: 0.15), value: showSuggestions)
+    }
+}
+
 struct ThemePresetSwatch: View {
     let theme: PlayerTheme
     let isSelected: Bool
