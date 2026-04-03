@@ -527,8 +527,7 @@ private struct BoardEdgeFrame: View {
     let tension: Float
 
     var body: some View {
-        GeometryReader { geo in
-            let cornerSize: CGFloat = 18
+        GeometryReader { _ in
             let strokeOpacity = 0.12 + Double(tension) * 0.1
 
             ZStack {
@@ -554,48 +553,10 @@ private struct BoardEdgeFrame: View {
                     .stroke(Arcane.void.opacity(0.4), lineWidth: 3)
                     .blur(radius: 2)
                     .padding(2)
-
-                // Corner accents
-                ForEach(0..<4, id: \.self) { corner in
-                    BoardCornerAccent(tension: tension)
-                        .frame(width: cornerSize, height: cornerSize)
-                        .position(
-                            x: corner % 2 == 0 ? cornerSize / 2 + 4 : geo.size.width - cornerSize / 2 - 4,
-                            y: corner < 2 ? cornerSize / 2 + 4 : geo.size.height - cornerSize / 2 - 4
-                        )
-                }
             }
         }
         .allowsHitTesting(false)
         .ignoresSafeArea()
-    }
-}
-
-private struct BoardCornerAccent: View {
-    let tension: Float
-
-    var body: some View {
-        let opacity = 0.18 + Double(tension) * 0.14
-
-        ZStack {
-            // Horizontal bar
-            Capsule()
-                .fill(Arcane.relicGold.opacity(opacity))
-                .frame(width: 14, height: 1.5)
-                .offset(y: -3)
-
-            // Vertical bar
-            Capsule()
-                .fill(Arcane.relicGold.opacity(opacity))
-                .frame(width: 1.5, height: 14)
-                .offset(x: -3)
-
-            // Corner dot
-            Circle()
-                .fill(Arcane.relicGold.opacity(opacity * 0.8))
-                .frame(width: 3, height: 3)
-                .offset(x: -3, y: -3)
-        }
     }
 }
 
