@@ -21,6 +21,8 @@ struct BattlefieldTile: View {
     @State private var breathPhase: Float = Float.random(in: 0...(2 * .pi))
     @State private var breathValue: CGFloat = 0
     @State private var victoryBurst = false
+    @State private var touchPosition: CGPoint? = nil
+    @State private var tileSizeForTouch: CGSize? = nil
 
     let player: PlayerState
     let edge: TableEdge
@@ -121,15 +123,25 @@ struct BattlefieldTile: View {
         return battlefieldEnv.gravity(for: player.life, allLives: allLives)
     }
 
+    private func updateTileSize(_ size: CGSize) {
+        if tileSizeForTouch != size {
+            DispatchQueue.main.async {
+                tileSizeForTouch = size
+            }
+        }
+    }
+
     var body: some View {
         GeometryReader { geometry in
+            let _ = updateTileSize(geometry.size)
             ZStack {
                 BattlefieldTileBackgroundView(
                     player: player,
                     intensity: currentPriority.shaderIntensity,
                     tension: battlefieldEnv.tension,
                     gravity: gravity,
-                    breathPhase: breathPhase
+                    breathPhase: breathPhase,
+                    touchPosition: touchPosition
                 )
 
                 RadialGradient(
@@ -339,6 +351,21 @@ struct BattlefieldTile: View {
             .animation(reduceMotion ? nil : .easeOut(duration: 0.08), value: isRouletteHighlighted)
             .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: isRouletteWinner)
             .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 0)
+                    .onChanged { value in
+                        guard let size = tileSizeForTouch else { return }
+                        touchPosition = CGPoint(
+                            x: value.location.x / size.width,
+                            y: value.location.y / size.height
+                        )
+                    }
+                    .onEnded { _ in
+                        withAnimation(.easeOut(duration: 0.5)) {
+                            touchPosition = nil
+                        }
+                    }
+            )
             .onLongPressGesture(minimumDuration: 0.45, perform: onEdit)
             .accessibilityAction(named: "Edit Player") {
                 onEdit()
