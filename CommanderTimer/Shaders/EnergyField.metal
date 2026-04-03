@@ -102,6 +102,11 @@ float stoneGrain(float2 uv, float time) {
     return grain;
 }
 
+float softOrb(float2 uv, float2 center, float2 scale, float softness) {
+    float2 delta = (uv - center) * scale;
+    return exp(-dot(delta, delta) * softness);
+}
+
 // MARK: - Main Shader
 
 [[ stitchable ]]
@@ -154,55 +159,65 @@ half4 energyField(
         uv += rippleDir * rWave * 0.03;
     }
 
-    // Scale UV for noise sampling — center-weighted frequency
-    float centerDist = distance(uv, float2(0.5, 0.5));
-    float freqMult = 1.0 + centerDist * 0.8; // denser detail at center
-    float2 noiseUV = uv * 3.0 * freqMult;
+    float2 centered = uv - center;
+    float centerDist = length(centered * float2(1.0, 1.15));
+    float vignette = 1.0 - smoothstep(0.24, 0.82, centerDist);
 
-    // Nebula layer — reduced contribution for stone base
-    float nebula = fbm(noiseUV, animTime) * 0.5 + 0.5;
+    // Broad material movement: large, slow color masses under the stone.
+    float2 drift = float2(
+        fbm(uv * 0.85 + float2(animTime * 0.018, -animTime * 0.012), animTime * 0.12),
+        fbm(uv * 0.95 + float2(-animTime * 0.014, animTime * 0.016), animTime * 0.11)
+    );
+    drift = drift * 0.5 + 0.5;
 
-    // Vein layer — sharper edges for "cracks in stone"
-    float veinScale = 4.0 + temperament * 2.0;
-    float edge = voronoiEdge(uv * veinScale * freqMult, animTime);
-    float vein = smoothstep(0.0, 0.05 + (1.0 - intensity) * 0.06, edge); // tighter threshold
-    vein = 1.0 - vein;
+    float2 bodyUV = uv * (1.05 + temperament * 0.18) + (drift - 0.5) * 0.22;
+    float bodyMassA = fbm(bodyUV * 1.4 + float2(0.0, animTime * 0.03), animTime * 0.22) * 0.5 + 0.5;
+    float bodyMassB = fbm(bodyUV * 2.1 - float2(animTime * 0.025, 0.0), animTime * 0.18) * 0.5 + 0.5;
+    float bodyMass = mix(bodyMassA, bodyMassB, 0.38 + temperament * 0.18);
+
+    float coreGlow = softOrb(uv, float2(0.5, 0.56), float2(1.1, 1.6), 8.5);
+    float shoulderGlow = softOrb(uv, float2(0.38, 0.42), float2(1.7, 2.0), 11.0) * 0.35;
+    float bodyPresence = clamp(vignette * 0.45 + coreGlow * 0.95 + shoulderGlow * bodyMass, 0.0, 1.0);
 
     // Stone grain layer
     float grain = stoneGrain(uv, animTime);
 
+    // Veins are now subordinate detail riding on top of the heavier material.
+    float2 veinUV = uv * (2.3 + temperament * 0.8) + (drift - 0.5) * 0.12;
+    float edge = voronoiEdge(veinUV, animTime * (0.45 + tension * 0.2));
+    float veinLine = 1.0 - smoothstep(0.028, 0.11 + (1.0 - intensity) * 0.05, edge);
+    float veinMask = smoothstep(0.42, 0.82, bodyMass) * (0.45 + 0.55 * vignette);
+    float veinBrightness = veinLine * veinMask * (0.05 + intensity * 0.16) * breathIntensity;
+
+    float seamGlow = 1.0 - smoothstep(0.015, 0.19, edge);
+    float seamBloom = seamGlow * veinMask * (0.015 + intensity * 0.05) * breathIntensity;
+
     // Color mixing
-    half4 baseColor = mix(color1, color2, half(nebula));
+    half4 baseColor = mix(color1, color2, half(bodyMass));
 
-    // Vein brightness — energy glowing through cracks
-    float veinBrightness = vein * (0.2 + intensity * 0.6) * breathIntensity;
+    // Dark stone base with subtle variation and a cooler obsidian tint.
+    half stoneBase = half(0.022 + grain * 0.018 + vignette * 0.012);
+    half4 darkBase = half4(stoneBase * 0.9h, stoneBase * 0.92h, stoneBase + 0.012h, 1.0h);
 
-    // Dark stone base with subtle grain texture
-    half grainTint = half(0.03 + grain * 0.025); // very subtle surface variation
-    half4 darkBase = half4(grainTint, grainTint, grainTint + 0.01h, 1.0h);
+    // Subsurface energy pool. This is now the main read, not the veins.
+    float bodyLight = bodyPresence * (0.14 + intensity * 0.18) * breathIntensity;
+    float edgeQuiet = 1.0 - smoothstep(0.28, 0.82, centerDist);
+    float colorWash = (0.035 + intensity * 0.05) * (0.35 + bodyMass * 0.65) * (0.6 + edgeQuiet * 0.4);
 
-    // Compose: stone base with reduced nebula (just a color tint, not a glow)
-    half nebulaStrength = half(0.08 + intensity * 0.15) * half(breathIntensity); // much lower than before
-    half4 result = mix(darkBase, baseColor * 0.5h, nebulaStrength);
-
-    // Add energy veins — the primary visual element
+    half4 result = darkBase;
+    result += baseColor * half(colorWash);
+    result += baseColor * half(bodyLight * (0.55 + bodyMass * 0.45));
     result += baseColor * half(veinBrightness);
-
-    // Vein glow bleed (soft light around cracks)
-    float veinGlow = smoothstep(0.0, 0.2, edge);
-    veinGlow = 1.0 - veinGlow;
-    float glowBrightness = veinGlow * (0.03 + intensity * 0.08) * breathIntensity;
-    result += baseColor * half(glowBrightness) * 0.5h;
-
-    // Inner glow — more subtle, larger radius
-    float innerGlow = exp(-centerDist * 2.0) * (0.02 + intensity * 0.1) * breathIntensity;
-    result += half4(half3(baseColor.rgb * half(innerGlow)), 0.0h);
+    result += baseColor * half(seamBloom);
 
     // Ripple flash overlay
     if (rippleOrigin.x >= 0.0 && rippleStrength > 0.0) {
         float rFlash = rippleWave(uv, rippleOrigin, rippleTime, rippleStrength);
-        result += half4(half3(baseColor.rgb), 0.0h) * half(rFlash * 0.4); // colored flash, not white
+        result += half4(half3(baseColor.rgb), 0.0h) * half(rFlash * 0.22);
     }
+
+    // Hold the perimeter down so the tile reads as a slab with energy collected inside it.
+    result *= half(0.82 + vignette * 0.18);
 
     result.a = 1.0h;
     return result;

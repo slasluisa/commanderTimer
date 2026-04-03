@@ -164,6 +164,359 @@ struct BattlefieldTile: View {
         }
     }
 
+    private var playerUpVector: CGVector {
+        switch edge {
+        case .bottom:
+            return CGVector(dx: 0, dy: -1)
+        case .top:
+            return CGVector(dx: 0, dy: 1)
+        case .left:
+            return CGVector(dx: 1, dy: 0)
+        case .right:
+            return CGVector(dx: -1, dy: 0)
+        }
+    }
+
+    private var playerRightVector: CGVector {
+        switch edge {
+        case .bottom:
+            return CGVector(dx: 1, dy: 0)
+        case .top:
+            return CGVector(dx: -1, dy: 0)
+        case .left:
+            return CGVector(dx: 0, dy: 1)
+        case .right:
+            return CGVector(dx: 0, dy: -1)
+        }
+    }
+
+    private func orientedPoint(forward: CGFloat, lateral: CGFloat, base: CGPoint = CGPoint(x: 0.5, y: 0.55)) -> CGPoint {
+        CGPoint(
+            x: base.x + playerUpVector.dx * forward + playerRightVector.dx * lateral,
+            y: base.y + playerUpVector.dy * forward + playerRightVector.dy * lateral
+        )
+    }
+
+    private func orientedVelocity(forward: CGFloat, lateral: CGFloat) -> (vx: CGFloat, vy: CGFloat) {
+        (
+            vx: playerUpVector.dx * forward + playerRightVector.dx * lateral,
+            vy: playerUpVector.dy * forward + playerRightVector.dy * lateral
+        )
+    }
+
+    private func gainPalette() -> [Color] {
+        [
+            Arcane.etherBlue,
+            Arcane.lavender,
+            Arcane.cream.opacity(0.9)
+        ]
+    }
+
+    private func damagePalette() -> [Color] {
+        [
+            Arcane.bloodRose,
+            Color(hex: "#FF8A7A"),
+            Color(hex: "#5C101C"),
+            Arcane.void.opacity(0.9)
+        ]
+    }
+
+    private func randomColor(from palette: [Color]) -> Color {
+        palette.randomElement() ?? palette[0]
+    }
+
+    private func emitLifeChangeParticles(delta: Int, magnitude: Int, at now: Date) {
+        if delta > 0 {
+            emitLifeGainParticles(magnitude: magnitude, at: now)
+        } else {
+            emitLifeLossParticles(magnitude: magnitude, at: now)
+        }
+    }
+
+    private func emitLifeGainParticles(magnitude: Int, at now: Date) {
+        let palette = gainPalette()
+
+        if magnitude <= 2 {
+            for _ in 0..<5 {
+                let origin = orientedPoint(
+                    forward: CGFloat.random(in: -0.02...0.02),
+                    lateral: CGFloat.random(in: -0.03...0.03),
+                    base: CGPoint(x: 0.5, y: 0.58)
+                )
+                let velocity = orientedVelocity(
+                    forward: CGFloat.random(in: 0.08...0.18),
+                    lateral: CGFloat.random(in: -0.04...0.04)
+                )
+                let accel = orientedVelocity(
+                    forward: 0.02,
+                    lateral: CGFloat.random(in: -0.015...0.015)
+                )
+                particles.append(Particle(
+                    x: origin.x,
+                    y: origin.y,
+                    vx: velocity.vx,
+                    vy: velocity.vy,
+                    ax: accel.vx,
+                    ay: accel.vy,
+                    drag: 0.95,
+                    birth: now,
+                    lifetime: Double.random(in: 0.7...1.0),
+                    size: CGFloat.random(in: 2...4),
+                    color: randomColor(from: palette),
+                    startOpacity: CGFloat.random(in: 0.45...0.7),
+                    stretch: 1.8,
+                    growDuration: 0.08
+                ))
+            }
+            return
+        }
+
+        let plumeCount = magnitude <= 9 ? min(magnitude, 8) + 5 : min(magnitude, 14) + 8
+        for _ in 0..<plumeCount {
+            let origin = orientedPoint(
+                forward: CGFloat.random(in: -0.03...0.03),
+                lateral: CGFloat.random(in: -0.05...0.05),
+                base: CGPoint(x: 0.5, y: 0.57)
+            )
+            let velocity = orientedVelocity(
+                forward: CGFloat.random(in: 0.12...0.34),
+                lateral: CGFloat.random(in: -0.08...0.08)
+            )
+            let accel = orientedVelocity(
+                forward: 0.015,
+                lateral: CGFloat.random(in: -0.02...0.02)
+            )
+            particles.append(Particle(
+                x: origin.x,
+                y: origin.y,
+                vx: velocity.vx,
+                vy: velocity.vy,
+                ax: accel.vx,
+                ay: accel.vy,
+                drag: magnitude <= 9 ? 0.92 : 0.89,
+                birth: now,
+                lifetime: Double.random(in: magnitude <= 9 ? 0.9...1.4 : 1.1...1.8),
+                size: CGFloat.random(in: magnitude <= 9 ? 2.5...6 : 3...8),
+                color: randomColor(from: palette),
+                startOpacity: CGFloat.random(in: 0.55...0.85),
+                stretch: magnitude <= 9 ? 2.2 : 2.8,
+                growDuration: 0.05
+            ))
+        }
+
+        let moteCount = max(4, plumeCount / 2)
+        for _ in 0..<moteCount {
+            let origin = orientedPoint(
+                forward: CGFloat.random(in: -0.06...0.06),
+                lateral: CGFloat.random(in: -0.12...0.12),
+                base: CGPoint(x: 0.5, y: 0.54)
+            )
+            let velocity = orientedVelocity(
+                forward: CGFloat.random(in: 0.03...0.12),
+                lateral: CGFloat.random(in: -0.03...0.03)
+            )
+            let accel = orientedVelocity(
+                forward: 0.005,
+                lateral: CGFloat.random(in: -0.01...0.01)
+            )
+            particles.append(Particle(
+                x: origin.x,
+                y: origin.y,
+                vx: velocity.vx,
+                vy: velocity.vy,
+                ax: accel.vx,
+                ay: accel.vy,
+                drag: 0.97,
+                birth: now,
+                lifetime: Double.random(in: 1.2...2.4),
+                size: CGFloat.random(in: 1.5...3.5),
+                color: randomColor(from: palette),
+                startOpacity: CGFloat.random(in: 0.25...0.45),
+                stretch: 1.1,
+                growDuration: 0.18
+            ))
+        }
+    }
+
+    private func emitLifeLossParticles(magnitude: Int, at now: Date) {
+        let palette = damagePalette()
+
+        if magnitude <= 2 {
+            for _ in 0..<6 {
+                let origin = orientedPoint(
+                    forward: CGFloat.random(in: -0.02...0.02),
+                    lateral: CGFloat.random(in: -0.03...0.03),
+                    base: CGPoint(x: 0.5, y: 0.55)
+                )
+                let velocity = orientedVelocity(
+                    forward: CGFloat.random(in: -0.18 ... -0.08),
+                    lateral: CGFloat.random(in: -0.1...0.1)
+                )
+                let accel = orientedVelocity(
+                    forward: -0.12,
+                    lateral: CGFloat.random(in: -0.01...0.01)
+                )
+                particles.append(Particle(
+                    x: origin.x,
+                    y: origin.y,
+                    vx: velocity.vx,
+                    vy: velocity.vy,
+                    ax: accel.vx,
+                    ay: accel.vy,
+                    drag: 0.92,
+                    birth: now,
+                    lifetime: Double.random(in: 0.55...0.85),
+                    size: CGFloat.random(in: 2...4),
+                    color: randomColor(from: palette),
+                    startOpacity: CGFloat.random(in: 0.45...0.75),
+                    stretch: 2.2,
+                    growDuration: 0.05
+                ))
+            }
+            return
+        }
+
+        let shardCount = magnitude <= 9 ? min(magnitude, 9) + 6 : min(magnitude, 16) + 10
+        for _ in 0..<shardCount {
+            let origin = orientedPoint(
+                forward: CGFloat.random(in: -0.03...0.03),
+                lateral: CGFloat.random(in: -0.06...0.06),
+                base: CGPoint(x: 0.5, y: 0.54)
+            )
+            let forward = CGFloat.random(in: magnitude <= 9 ? -0.42 ... -0.18 : -0.58 ... -0.24)
+            let lateral = CGFloat.random(in: magnitude <= 9 ? -0.16...0.16 : -0.22...0.22)
+            let velocity = orientedVelocity(forward: forward, lateral: lateral)
+            let accel = orientedVelocity(
+                forward: magnitude <= 9 ? -0.18 : -0.24,
+                lateral: CGFloat.random(in: -0.015...0.015)
+            )
+            particles.append(Particle(
+                x: origin.x,
+                y: origin.y,
+                vx: velocity.vx,
+                vy: velocity.vy,
+                ax: accel.vx,
+                ay: accel.vy,
+                drag: magnitude <= 9 ? 0.89 : 0.85,
+                birth: now,
+                lifetime: Double.random(in: magnitude <= 9 ? 0.7...1.2 : 0.9...1.5),
+                size: CGFloat.random(in: magnitude <= 9 ? 3...7 : 3...10),
+                color: randomColor(from: palette),
+                startOpacity: CGFloat.random(in: 0.6...0.95),
+                stretch: magnitude <= 9 ? 2.8 : 3.2,
+                growDuration: 0.04
+            ))
+        }
+
+        let ashCount = max(4, shardCount / 2)
+        for _ in 0..<ashCount {
+            let origin = orientedPoint(
+                forward: CGFloat.random(in: -0.06...0.06),
+                lateral: CGFloat.random(in: -0.14...0.14),
+                base: CGPoint(x: 0.5, y: 0.56)
+            )
+            let velocity = orientedVelocity(
+                forward: CGFloat.random(in: -0.16 ... -0.05),
+                lateral: CGFloat.random(in: -0.05...0.05)
+            )
+            let accel = orientedVelocity(
+                forward: -0.09,
+                lateral: CGFloat.random(in: -0.01...0.01)
+            )
+            particles.append(Particle(
+                x: origin.x,
+                y: origin.y,
+                vx: velocity.vx,
+                vy: velocity.vy,
+                ax: accel.vx,
+                ay: accel.vy,
+                drag: 0.96,
+                birth: now,
+                lifetime: Double.random(in: 1.3...2.4),
+                size: CGFloat.random(in: 1.5...3.5),
+                color: randomColor(from: palette),
+                startOpacity: CGFloat.random(in: 0.2...0.45),
+                stretch: 1.1,
+                growDuration: 0.16
+            ))
+        }
+    }
+
+    private func applyDamageImpact(for magnitude: Int) {
+        if magnitude >= 5 {
+            let shakeIntensity = CGFloat(min(magnitude, 25)) / 25.0 * (magnitude <= 9 ? 8.0 : 12.0)
+            let angle = CGFloat.random(in: 0...(2 * .pi))
+            shakeOffset = CGSize(
+                width: cos(angle) * shakeIntensity,
+                height: sin(angle) * shakeIntensity
+            )
+            withAnimation(.spring(duration: magnitude <= 9 ? 0.4 : 0.5, bounce: magnitude <= 9 ? 0.3 : 0.35)) {
+                shakeOffset = .zero
+            }
+        }
+
+        guard !reduceMotion, magnitude >= 3 else { return }
+        aberrationStrength = magnitude <= 9 ? min(CGFloat(magnitude) / 15.0, 1.0) : 1.0
+        withAnimation(.easeOut(duration: magnitude <= 9 ? 0.3 : 0.4)) {
+            aberrationStrength = 0
+        }
+    }
+
+    private func emitDefeatParticles(at now: Date) {
+        let collapsePalette = [
+            Arcane.bloodRose,
+            Color(hex: "#4A0D1B"),
+            Color(hex: "#261019"),
+            Arcane.void.opacity(0.95)
+        ]
+
+        for _ in 0..<14 {
+            particles.append(Particle(
+                x: 0.5 + CGFloat.random(in: -0.08...0.08),
+                y: 0.46 + CGFloat.random(in: -0.06...0.06),
+                vx: CGFloat.random(in: -0.08...0.08),
+                vy: CGFloat.random(in: 0.18...0.34),
+                ax: CGFloat.random(in: -0.015...0.015), ay: 0.18,
+                drag: 0.9,
+                birth: now,
+                lifetime: Double.random(in: 0.8...1.3),
+                size: CGFloat.random(in: 3...8),
+                color: randomColor(from: collapsePalette),
+                startOpacity: CGFloat.random(in: 0.55...0.85),
+                stretch: 2.9,
+                growDuration: 0.04
+            ))
+        }
+
+        for _ in 0..<20 {
+            particles.append(Particle(
+                x: CGFloat.random(in: 0.14...0.86),
+                y: CGFloat.random(in: 0.24...0.64),
+                vx: CGFloat.random(in: -0.03...0.03),
+                vy: CGFloat.random(in: 0.05...0.18),
+                ax: CGFloat.random(in: -0.01...0.01), ay: 0.12,
+                drag: 0.97,
+                birth: now,
+                lifetime: Double.random(in: 1.8...3.2),
+                size: CGFloat.random(in: 1.5...4.5),
+                color: randomColor(from: collapsePalette),
+                startOpacity: CGFloat.random(in: 0.25...0.55),
+                stretch: 1.2,
+                growDuration: 0.12
+            ))
+        }
+
+        shakeOffset = CGSize(width: 0, height: 10)
+        withAnimation(.spring(duration: 0.55, bounce: 0.28)) {
+            shakeOffset = .zero
+        }
+
+        aberrationStrength = 0.9
+        withAnimation(.easeOut(duration: 0.5)) {
+            aberrationStrength = 0
+        }
+    }
+
     var body: some View {
         GeometryReader { geometry in
             let _ = updateTileSize(geometry.size)
@@ -257,18 +610,30 @@ struct BattlefieldTile: View {
                 }
 
                 if player.isEliminated {
-                    // Fracture lines expanding from center
                     EliminationFractureView(
                         progress: defeatedAppear ? 1.0 : 0.0,
                         playerColor: Arcane.bloodRose
                     )
 
-                    Arcane.void.opacity(defeatedAppear ? 0.8 : 0)
+                    Arcane.void.opacity(defeatedAppear ? 0.78 : 0)
+                    LinearGradient(
+                        colors: [
+                            Color.black.opacity(defeatedAppear ? 0.18 : 0),
+                            .clear,
+                            Color.black.opacity(defeatedAppear ? 0.36 : 0)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
                     RadialGradient(
-                        colors: [Arcane.bloodRose.opacity(defeatedAppear ? 0.12 : 0), .clear],
-                        center: .center,
+                        colors: [
+                            Arcane.bloodRose.opacity(defeatedAppear ? 0.08 : 0),
+                            Arcane.void.opacity(defeatedAppear ? 0.32 : 0),
+                            .clear
+                        ],
+                        center: UnitPoint(x: 0.5, y: 0.42),
                         startRadius: 0,
-                        endRadius: 150
+                        endRadius: 220
                     )
                     VStack(spacing: 6) {
                         Image(systemName: "xmark.seal.fill")
@@ -286,18 +651,19 @@ struct BattlefieldTile: View {
                     }
                     .padding(20)
                     .multilineTextAlignment(.center)
-                    .scaleEffect(defeatedAppear ? 1 : 0.5)
+                    .scaleEffect(defeatedAppear ? 1 : 0.88)
                     .opacity(defeatedAppear ? 1 : 0)
+                    .offset(y: defeatedAppear ? 0 : -18)
                     .blur(radius: defeatedBlur)
                     .onAppear {
                         if reduceMotion {
                             defeatedAppear = true
                             defeatedBlur = 0
                         } else {
-                            withAnimation(.spring(duration: 0.6, bounce: 0.2)) {
+                            withAnimation(.spring(duration: 0.72, bounce: 0.16)) {
                                 defeatedAppear = true
                             }
-                            withAnimation(.easeOut(duration: 0.5)) {
+                            withAnimation(.easeOut(duration: 0.65)) {
                                 defeatedBlur = 0
                             }
                         }
@@ -505,125 +871,9 @@ struct BattlefieldTile: View {
 
                 let isGain = delta > 0
                 let now = Date()
-
-                if magnitude <= 2 {
-                    // MINOR: small particle puff
-                    for _ in 0..<5 {
-                        let angle = CGFloat.random(in: 0...(2 * .pi))
-                        particles.append(Particle(
-                            x: 0.5 + CGFloat.random(in: -0.03...0.03),
-                            y: 0.5 + CGFloat.random(in: -0.03...0.03),
-                            vx: cos(angle) * 0.12,
-                            vy: sin(angle) * 0.12 + (isGain ? -0.08 : 0.08),
-                            ax: 0, ay: isGain ? -0.05 : 0.12,
-                            drag: 0.91,
-                            birth: now, lifetime: 0.6,
-                            size: CGFloat.random(in: 2...4),
-                            color: isGain ? Arcane.etherBlue : Arcane.bloodRose,
-                            startOpacity: CGFloat.random(in: 0.4...0.7),
-                            stretch: isGain ? 1.5 : 2.0
-                        ))
-                    }
-                } else if magnitude <= 9 {
-                    // MODERATE: directional burst
-                    let count = min(magnitude, 10) + 5
-                    for _ in 0..<count {
-                        let angle = CGFloat.random(in: 0...(2 * .pi))
-                        let speed = CGFloat.random(in: 0.15...0.4)
-                        particles.append(Particle(
-                            x: 0.5 + CGFloat.random(in: -0.05...0.05),
-                            y: 0.5 + CGFloat.random(in: -0.05...0.05),
-                            vx: cos(angle) * speed * 1.3,
-                            vy: sin(angle) * speed * 1.3 + (isGain ? -0.15 : 0.15),
-                            ax: 0, ay: isGain ? -0.04 : 0.18,
-                            drag: 0.89,
-                            birth: now,
-                            lifetime: Double.random(in: 0.7...1.2),
-                            size: CGFloat.random(in: 3...7),
-                            color: isGain ? Arcane.etherBlue : Arcane.bloodRose,
-                            startOpacity: CGFloat.random(in: 0.6...0.9),
-                            stretch: 2.5,
-                            growDuration: 0.05
-                        ))
-                    }
-                    // Moderate shake for damage
-                    if !isGain && magnitude >= 5 {
-                        let intensity = CGFloat(magnitude) / 20.0 * 8.0
-                        let angle = CGFloat.random(in: 0...(2 * .pi))
-                        shakeOffset = CGSize(
-                            width: cos(angle) * intensity,
-                            height: sin(angle) * intensity
-                        )
-                        withAnimation(.spring(duration: 0.4, bounce: 0.3)) {
-                            shakeOffset = .zero
-                        }
-                    }
-                    // Chromatic aberration flash
-                    if !reduceMotion {
-                        aberrationStrength = min(CGFloat(magnitude) / 15.0, 1.0)
-                        withAnimation(.easeOut(duration: 0.3)) {
-                            aberrationStrength = 0
-                        }
-                    }
-                } else {
-                    // MASSIVE (10+): explosion, heavy shake
-                    let count = min(magnitude, 20) + 10
-                    for _ in 0..<count {
-                        let angle = CGFloat.random(in: 0...(2 * .pi))
-                        let speed = CGFloat.random(in: 0.2...0.6)
-                        particles.append(Particle(
-                            x: 0.5 + CGFloat.random(in: -0.08...0.08),
-                            y: 0.5 + CGFloat.random(in: -0.08...0.08),
-                            vx: cos(angle) * speed * 1.5,
-                            vy: sin(angle) * speed * 1.5 + (isGain ? -0.2 : 0.2),
-                            ax: 0, ay: isGain ? -0.05 : 0.22,
-                            drag: 0.86,
-                            birth: now,
-                            lifetime: Double.random(in: 0.8...1.5),
-                            size: CGFloat.random(in: 3...10),
-                            color: isGain ? Arcane.etherBlue : Arcane.bloodRose,
-                            startOpacity: CGFloat.random(in: 0.7...1.0),
-                            stretch: 3.0,
-                            growDuration: 0.03
-                        ))
-                    }
-                    // Residual embers — slower, smaller, longer lived
-                    for _ in 0..<(count / 2) {
-                        let angle = CGFloat.random(in: 0...(2 * .pi))
-                        particles.append(Particle(
-                            x: 0.5 + CGFloat.random(in: -0.12...0.12),
-                            y: 0.5 + CGFloat.random(in: -0.08...0.08),
-                            vx: cos(angle) * CGFloat.random(in: 0.02...0.08),
-                            vy: sin(angle) * CGFloat.random(in: 0.02...0.08) + (isGain ? -0.03 : 0.06),
-                            ax: 0, ay: isGain ? 0 : 0.08,
-                            drag: 0.95,
-                            birth: now,
-                            lifetime: Double.random(in: 1.5...2.5),
-                            size: CGFloat.random(in: 1.5...3),
-                            color: isGain ? Arcane.etherBlue : Arcane.bloodRose,
-                            startOpacity: CGFloat.random(in: 0.3...0.5),
-                            stretch: 1.2,
-                            growDuration: 0.2
-                        ))
-                    }
-                    if !isGain {
-                        let shakeIntensity = CGFloat(min(magnitude, 25)) / 25.0 * 12.0
-                        let angle = CGFloat.random(in: 0...(2 * .pi))
-                        shakeOffset = CGSize(
-                            width: cos(angle) * shakeIntensity,
-                            height: sin(angle) * shakeIntensity
-                        )
-                        withAnimation(.spring(duration: 0.5, bounce: 0.35)) {
-                            shakeOffset = .zero
-                        }
-                    }
-                    // Strong chromatic aberration
-                    if !reduceMotion {
-                        aberrationStrength = 1.0
-                        withAnimation(.easeOut(duration: 0.4)) {
-                            aberrationStrength = 0
-                        }
-                    }
+                emitLifeChangeParticles(delta: delta, magnitude: magnitude, at: now)
+                if !isGain {
+                    applyDamageImpact(for: magnitude)
                 }
 
                 // Milestones
@@ -701,23 +951,7 @@ struct BattlefieldTile: View {
                 battlefieldEnv.emitRipple(fromSeat: player.seat, damage: 21)
                 guard !reduceMotion else { return }
                 let now = Date()
-                for _ in 0..<30 {
-                    particles.append(Particle(
-                        x: CGFloat.random(in: 0.1...0.9),
-                        y: CGFloat.random(in: 0.2...0.6),
-                        vx: CGFloat.random(in: -0.05...0.05),
-                        vy: CGFloat.random(in: 0.05...0.15),
-                        ax: 0, ay: 0.12,
-                        drag: 0.96,
-                        birth: now,
-                        lifetime: Double.random(in: 1.5...3.0),
-                        size: CGFloat.random(in: 2...7),
-                        color: [Arcane.bloodRose, Arcane.void, Color(hex: "#3A0A18")].randomElement()!,
-                        startOpacity: CGFloat.random(in: 0.4...0.8),
-                        stretch: 2.0,
-                        growDuration: 0.1
-                    ))
-                }
+                emitDefeatParticles(at: now)
             }
             .task {
                 await spawnAmbientParticles()

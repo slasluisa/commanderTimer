@@ -34,17 +34,17 @@ half4 dividerEnergy(
     float2 uv = position / size;
 
     float lineNoise = noise2d(float2(uv.x * 8.0 + time * 0.3, uv.y * 8.0 + time * 0.2));
-    float baseBrightness = 0.03 + tension * 0.12;
-    float noisyLine = baseBrightness * (0.7 + lineNoise * 0.6);
+    float baseBrightness = 0.012 + tension * 0.045;
+    float noisyLine = baseBrightness * (0.72 + lineNoise * 0.35);
 
     half4 result = half4(0.0h, 0.0h, 0.0h, 1.0h);
     result += baseColor * half(noisyLine);
 
     if (tension > 0.6) {
         float sparkNoise = noise2d(float2(uv.x * 20.0 + time * 2.0, uv.y * 20.0));
-        float sparkThreshold = 1.0 - (tension - 0.6) * 0.5;
+        float sparkThreshold = 1.0 - (tension - 0.6) * 0.28;
         if (sparkNoise > sparkThreshold) {
-            result += baseColor * half((sparkNoise - sparkThreshold) * 3.0);
+            result += baseColor * half((sparkNoise - sparkThreshold) * 1.4);
         }
     }
 
@@ -53,11 +53,11 @@ half4 dividerEnergy(
         float flowWidth = 0.2;
         float flowEdge = smoothstep(flowProgress - flowWidth, flowProgress, flowAxis)
                        * smoothstep(flowProgress + flowWidth, flowProgress, flowAxis);
-        result += flowColor * half(flowEdge * 0.6);
+        result += flowColor * half(flowEdge * 0.34);
     }
 
     if (pulseStrength > 0.0) {
-        result += flowColor * half(pulseStrength * 0.4);
+        result += flowColor * half(pulseStrength * 0.24);
     }
 
     return result;
