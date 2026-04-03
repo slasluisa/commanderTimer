@@ -19,6 +19,7 @@ struct BattlefieldTile: View {
     @State private var sweepProgress: CGFloat = -0.3
     @State private var activeMilestone: MilestoneType? = nil
     @State private var breathPhase: Float = Float.random(in: 0...(2 * .pi))
+    @State private var breathValue: CGFloat = 0
 
     let player: PlayerState
     let edge: TableEdge
@@ -208,7 +209,8 @@ struct BattlefieldTile: View {
                         clockPulse: clockPulse,
                         isRouletteHighlighted: isRouletteHighlighted,
                         isRouletteWinner: isRouletteWinner,
-                        milestone: activeMilestone
+                        milestone: activeMilestone,
+                        priority: currentPriority
                     )
                 }
 
@@ -290,7 +292,7 @@ struct BattlefieldTile: View {
                 TileEdgeGlowView(
                     primaryColor: edgeColor,
                     intensity: currentPriority.shaderIntensity,
-                    breathValue: activePulse ? 1.0 : 0.0
+                    breathValue: breathValue
                 )
             )
             .shadow(
@@ -304,24 +306,62 @@ struct BattlefieldTile: View {
             .accessibilityAction(named: "Edit Player") {
                 onEdit()
             }
-            .onChange(of: isActive) { _, active in
-                if active {
-                    if !reduceMotion {
+            .onChange(of: isActive) { wasActive, nowActive in
+                if nowActive {
+                    // Incoming: energy wave arrival
+                    store.playFeedback(.tick)
+
+                    if reduceMotion {
+                        activePulse = true
+                    } else {
+                        // Sweep shader intensity up
                         sweepProgress = -0.3
                         withAnimation(.easeInOut(duration: 0.5)) {
                             sweepProgress = 1.3
                         }
-                    }
-                    store.playFeedback(.tick)
-                    if reduceMotion {
-                        activePulse = true
-                    } else {
+                        // Stir ambient particles briefly
+                        let now = Date()
+                        for _ in 0..<8 {
+                            particles.append(Particle(
+                                x: CGFloat.random(in: 0.1...0.9),
+                                y: CGFloat.random(in: 0.3...0.7),
+                                vx: CGFloat.random(in: -0.15...0.15),
+                                vy: CGFloat.random(in: -0.2...0.0),
+                                birth: now,
+                                lifetime: Double.random(in: 0.5...0.8),
+                                size: CGFloat.random(in: 2...4),
+                                color: Color(hex: player.theme.primaryHex),
+                                startOpacity: CGFloat.random(in: 0.3...0.6)
+                            ))
+                        }
                         withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
                             activePulse = true
                         }
+                        withAnimation(.easeInOut(duration: 4.5).repeatForever(autoreverses: true)) {
+                            breathValue = 1.0
+                        }
                     }
-                } else {
-                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) {
+                } else if wasActive {
+                    // Outgoing: energy exhale
+                    if !reduceMotion {
+                        let now = Date()
+                        for _ in 0..<6 {
+                            let angle = CGFloat.random(in: 0...(2 * .pi))
+                            particles.append(Particle(
+                                x: 0.5 + cos(angle) * 0.2,
+                                y: 0.5 + sin(angle) * 0.2,
+                                vx: cos(angle) * 0.1,
+                                vy: sin(angle) * 0.1,
+                                birth: now,
+                                lifetime: Double.random(in: 0.6...1.0),
+                                size: CGFloat.random(in: 2...4),
+                                color: Color(hex: player.theme.primaryHex),
+                                startOpacity: CGFloat.random(in: 0.2...0.4)
+                            ))
+                        }
+                    }
+
+                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.4)) {
                         activePulse = false
                     }
                 }
@@ -329,10 +369,16 @@ struct BattlefieldTile: View {
             .onChange(of: player.life) { oldValue, newValue in
                 let delta = newValue - oldValue
                 guard delta != 0 else { return }
+                let magnitude = abs(delta)
+
+                // Emit ripple for damage
                 if delta < 0 {
-                    battlefieldEnv.emitRipple(fromSeat: player.seat, damage: abs(delta))
+                    battlefieldEnv.emitRipple(fromSeat: player.seat, damage: magnitude)
                 }
+
                 lifeDelta = delta
+
+                // Show delta overlay
                 withAnimation(reduceMotion ? nil : .easeOut(duration: 0.15)) {
                     lifeFlash = true
                     showDelta = true
@@ -340,10 +386,33 @@ struct BattlefieldTile: View {
                 withAnimation(reduceMotion ? nil : .easeOut(duration: 0.4).delay(0.15)) {
                     lifeFlash = false
                 }
-                if !reduceMotion {
-                    let isGain = delta > 0
-                    let count = min(abs(delta), 10) + 5
-                    let now = Date()
+
+                guard !reduceMotion else {
+                    withAnimation(.easeOut(duration: 0.3).delay(1.2)) { showDelta = false }
+                    return
+                }
+
+                let isGain = delta > 0
+                let now = Date()
+
+                if magnitude <= 2 {
+                    // MINOR: small particle puff
+                    for _ in 0..<5 {
+                        let angle = CGFloat.random(in: 0...(2 * .pi))
+                        particles.append(Particle(
+                            x: 0.5 + CGFloat.random(in: -0.03...0.03),
+                            y: 0.5 + CGFloat.random(in: -0.03...0.03),
+                            vx: cos(angle) * 0.1,
+                            vy: sin(angle) * 0.1 + (isGain ? -0.05 : 0.05),
+                            birth: now, lifetime: 0.5,
+                            size: CGFloat.random(in: 2...4),
+                            color: isGain ? Arcane.etherBlue : Arcane.bloodRose,
+                            startOpacity: CGFloat.random(in: 0.4...0.7)
+                        ))
+                    }
+                } else if magnitude <= 9 {
+                    // MODERATE: directional burst
+                    let count = min(magnitude, 10) + 5
                     for _ in 0..<count {
                         let angle = CGFloat.random(in: 0...(2 * .pi))
                         let speed = CGFloat.random(in: 0.15...0.4)
@@ -351,7 +420,7 @@ struct BattlefieldTile: View {
                             x: 0.5 + CGFloat.random(in: -0.05...0.05),
                             y: 0.5 + CGFloat.random(in: -0.05...0.05),
                             vx: cos(angle) * speed,
-                            vy: sin(angle) * speed + (isGain ? -0.1 : 0.1),
+                            vy: sin(angle) * speed + (isGain ? -0.15 : 0.15),
                             birth: now,
                             lifetime: Double.random(in: 0.6...1.0),
                             size: CGFloat.random(in: 3...6),
@@ -359,18 +428,50 @@ struct BattlefieldTile: View {
                             startOpacity: CGFloat.random(in: 0.6...0.9)
                         ))
                     }
-                }
-                if !reduceMotion && delta <= -5 {
-                    let intensity = CGFloat(min(abs(delta), 20)) / 20.0 * 8.0
-                    let angle = CGFloat.random(in: 0...(2 * .pi))
-                    shakeOffset = CGSize(
-                        width: cos(angle) * intensity,
-                        height: sin(angle) * intensity
-                    )
-                    withAnimation(.spring(duration: 0.4, bounce: 0.3)) {
-                        shakeOffset = .zero
+                    // Moderate shake for damage
+                    if !isGain && magnitude >= 5 {
+                        let intensity = CGFloat(magnitude) / 20.0 * 8.0
+                        let angle = CGFloat.random(in: 0...(2 * .pi))
+                        shakeOffset = CGSize(
+                            width: cos(angle) * intensity,
+                            height: sin(angle) * intensity
+                        )
+                        withAnimation(.spring(duration: 0.4, bounce: 0.3)) {
+                            shakeOffset = .zero
+                        }
+                    }
+                } else {
+                    // MASSIVE (10+): explosion, heavy shake
+                    let count = min(magnitude, 20) + 10
+                    for _ in 0..<count {
+                        let angle = CGFloat.random(in: 0...(2 * .pi))
+                        let speed = CGFloat.random(in: 0.2...0.6)
+                        particles.append(Particle(
+                            x: 0.5 + CGFloat.random(in: -0.08...0.08),
+                            y: 0.5 + CGFloat.random(in: -0.08...0.08),
+                            vx: cos(angle) * speed,
+                            vy: sin(angle) * speed + (isGain ? -0.2 : 0.2),
+                            birth: now,
+                            lifetime: Double.random(in: 0.8...1.5),
+                            size: CGFloat.random(in: 2...10),
+                            color: isGain ? Arcane.etherBlue : Arcane.bloodRose,
+                            startOpacity: CGFloat.random(in: 0.7...1.0)
+                        ))
+                    }
+                    if !isGain {
+                        let shakeIntensity = CGFloat(min(magnitude, 25)) / 25.0 * 12.0
+                        let angle = CGFloat.random(in: 0...(2 * .pi))
+                        shakeOffset = CGSize(
+                            width: cos(angle) * shakeIntensity,
+                            height: sin(angle) * shakeIntensity
+                        )
+                        withAnimation(.spring(duration: 0.5, bounce: 0.35)) {
+                            shakeOffset = .zero
+                        }
                     }
                 }
+
+                // Milestones
                 let newMilestone: MilestoneType? = {
                     if newValue > 40 && oldValue <= 40 { return .golden }
                     if newValue < 10 && oldValue >= 10 { return .danger }
@@ -378,7 +479,7 @@ struct BattlefieldTile: View {
                     return nil
                 }()
                 if let milestone = newMilestone {
-                    withAnimation(reduceMotion ? nil : .spring(duration: 0.4, bounce: 0.3)) {
+                    withAnimation(.spring(duration: 0.4, bounce: 0.3)) {
                         activeMilestone = milestone
                     }
                     switch milestone {
@@ -388,12 +489,13 @@ struct BattlefieldTile: View {
                     }
                     Task { @MainActor in
                         try? await Task.sleep(for: .seconds(milestone == .critical ? 1.5 : 1.0))
-                        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3)) {
+                        withAnimation(.easeOut(duration: 0.3)) {
                             activeMilestone = nil
                         }
                     }
                 }
-                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.3).delay(1.2)) {
+
+                withAnimation(.easeOut(duration: 0.3).delay(1.2)) {
                     showDelta = false
                 }
             }
@@ -405,6 +507,12 @@ struct BattlefieldTile: View {
                         withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
                             activePulse = true
                         }
+                    }
+                }
+                if !reduceMotion {
+                    let breathDuration = isActive ? 4.5 : Double.random(in: 8...12)
+                    withAnimation(.easeInOut(duration: breathDuration).repeatForever(autoreverses: true)) {
+                        breathValue = 1.0
                     }
                 }
             }
@@ -474,7 +582,9 @@ struct BattlefieldTile: View {
                 startOpacity: popacity
             )
             particles.append(particle)
-            try? await Task.sleep(for: .seconds(Double.random(in: 0.5...1.0)))
+            let baseInterval = Double.random(in: 0.5...1.0)
+            let breathMod = 1.0 - Double(breathValue) * 0.3
+            try? await Task.sleep(for: .seconds(baseInterval * breathMod))
         }
     }
 }

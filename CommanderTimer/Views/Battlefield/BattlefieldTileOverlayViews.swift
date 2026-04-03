@@ -51,6 +51,7 @@ struct BattlefieldTileNormalModeOverlays: View {
     let isRouletteHighlighted: Bool
     let isRouletteWinner: Bool
     let milestone: MilestoneType?
+    let priority: VisualPriority
 
     @ViewBuilder
     var body: some View {
@@ -95,34 +96,38 @@ struct BattlefieldTileNormalModeOverlays: View {
                 .allowsHitTesting(false)
         }
 
-        if isClockCritical {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Arcane.bloodRose.opacity(clockPulse ? 0.12 : 0.04))
-                .allowsHitTesting(false)
-        } else if isClockLow {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Arcane.relicGold.opacity(0.06))
-                .allowsHitTesting(false)
+        if priority < .urgent {
+            if isClockCritical {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(Arcane.bloodRose.opacity(clockPulse ? 0.12 : 0.04))
+                    .allowsHitTesting(false)
+            } else if isClockLow {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(Arcane.relicGold.opacity(0.06))
+                    .allowsHitTesting(false)
+            }
         }
 
-        if isRouletteHighlighted {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(
-                    isRouletteWinner
-                        ? Arcane.relicGold.opacity(0.15)
-                        : Arcane.violet.opacity(0.1)
-                )
-                .allowsHitTesting(false)
+        if priority < .alert {
+            if isRouletteHighlighted {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(
+                        isRouletteWinner
+                            ? Arcane.relicGold.opacity(0.15)
+                            : Arcane.violet.opacity(0.1)
+                    )
+                    .allowsHitTesting(false)
 
-            if isRouletteWinner {
-                VStack(spacing: 4) {
-                    Image(systemName: "crown.fill")
-                        .font(.system(size: 32))
-                        .foregroundStyle(Arcane.relicGold)
-                        .shadow(color: Arcane.relicGold.opacity(0.6), radius: 12)
+                if isRouletteWinner {
+                    VStack(spacing: 4) {
+                        Image(systemName: "crown.fill")
+                            .font(.system(size: 32))
+                            .foregroundStyle(Arcane.relicGold)
+                            .shadow(color: Arcane.relicGold.opacity(0.6), radius: 12)
+                    }
+                    .rotationEffect(.degrees(edge.rotation))
+                    .transition(.scale.combined(with: .opacity))
                 }
-                .rotationEffect(.degrees(edge.rotation))
-                .transition(.scale.combined(with: .opacity))
             }
         }
 
