@@ -54,59 +54,142 @@ extension Font {
 struct ArcaneButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.headline.weight(.bold))
-            .foregroundStyle(Arcane.lavender)
+            .font(.chrome(13, weight: .black))
+            .foregroundStyle(Arcane.cream)
             .padding(.horizontal, 18)
             .padding(.vertical, 12)
             .background(
-                LinearGradient(
-                    colors: [Arcane.violet.opacity(0.25), Arcane.violet.opacity(0.1)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-                .opacity(configuration.isPressed ? 0.6 : 1),
-                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                ZStack {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [
+                                    Arcane.obsidian.opacity(configuration.isPressed ? 0.96 : 0.9),
+                                    Arcane.void.opacity(configuration.isPressed ? 0.94 : 0.86)
+                                ],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(Arcane.violet.opacity(configuration.isPressed ? 0.26 : 0.16))
+
+                    VStack {
+                        Capsule()
+                            .fill(Arcane.relicGold.opacity(configuration.isPressed ? 0.46 : 0.26))
+                            .frame(width: 74, height: 2)
+                        Spacer(minLength: 0)
+                        Capsule()
+                            .fill(Arcane.violet.opacity(configuration.isPressed ? 0.32 : 0.16))
+                            .frame(width: 112, height: 3)
+                            .blur(radius: 2)
+                    }
+                    .padding(.vertical, 8)
+                }
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(Arcane.violet.opacity(0.3), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(
+                        LinearGradient(
+                            colors: [
+                                Arcane.relicGold.opacity(configuration.isPressed ? 0.34 : 0.18),
+                                Arcane.violet.opacity(configuration.isPressed ? 0.44 : 0.28),
+                                Color.white.opacity(0.04)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 1
+                    )
             )
+            .shadow(color: Arcane.violet.opacity(configuration.isPressed ? 0.2 : 0.1), radius: configuration.isPressed ? 6 : 10)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(.easeOut(duration: 0.14), value: configuration.isPressed)
     }
 }
 
 struct GhostButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.headline.weight(.semibold))
-            .foregroundStyle(.white.opacity(0.5))
+            .font(.chrome(13, weight: .black))
+            .foregroundStyle(Arcane.cream.opacity(0.8))
             .padding(.horizontal, 18)
             .padding(.vertical, 12)
             .background(
-                Color.white.opacity(configuration.isPressed ? 0.02 : 0.04),
-                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                Arcane.obsidian.opacity(configuration.isPressed ? 0.9 : 0.82),
+                                Arcane.void.opacity(configuration.isPressed ? 0.88 : 0.78)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(Color.white.opacity(0.08), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(
+                        LinearGradient(
+                            colors: [
+                                Arcane.relicGold.opacity(0.08),
+                                Color.white.opacity(configuration.isPressed ? 0.14 : 0.08)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 1
+                    )
             )
+            .scaleEffect(configuration.isPressed ? 0.985 : 1)
+            .animation(.easeOut(duration: 0.14), value: configuration.isPressed)
     }
 }
 
 struct DestructiveButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.headline.weight(.bold))
-            .foregroundStyle(Arcane.bloodRose)
+            .font(.chrome(13, weight: .black))
+            .foregroundStyle(Arcane.cream)
             .padding(.horizontal, 18)
             .padding(.vertical, 12)
             .background(
-                Arcane.bloodRose.opacity(configuration.isPressed ? 0.08 : 0.15),
-                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                ZStack {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [
+                                    Arcane.obsidian.opacity(configuration.isPressed ? 0.95 : 0.88),
+                                    Arcane.void.opacity(configuration.isPressed ? 0.92 : 0.84)
+                                ],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(Arcane.bloodRose.opacity(configuration.isPressed ? 0.26 : 0.15))
+                }
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(Arcane.bloodRose.opacity(0.3), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(
+                        LinearGradient(
+                            colors: [
+                                Arcane.bloodRose.opacity(configuration.isPressed ? 0.56 : 0.36),
+                                Color.white.opacity(0.05)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 1
+                    )
             )
+            .shadow(color: Arcane.bloodRose.opacity(configuration.isPressed ? 0.18 : 0.1), radius: configuration.isPressed ? 6 : 10)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(.easeOut(duration: 0.14), value: configuration.isPressed)
     }
 }
 
@@ -141,15 +224,22 @@ enum FeedbackEvent {
     case tap
     case lightTap
     case impact
+    case lifeGain
+    case lifeLoss
     case roll
     case warning
     case error
     case tick
     case doom
+    case startSigil
+    case undoStep
     case turnSweep      // harmonic handoff between tiles
     case heavyImpact    // massive damage (10+)
     case priorityGrab   // sharp percussive hit
+    case priorityRelease
     case victoryChord   // rising harmonic
+    case commandOpen
+    case commandClose
 }
 
 @MainActor
@@ -168,6 +258,12 @@ extension GameStore {
         case .impact:
             haptics.heavy()
             soundPlayer.play("thud")
+        case .lifeGain:
+            haptics.light()
+            soundPlayer.play("lifeGain")
+        case .lifeLoss:
+            haptics.medium()
+            soundPlayer.play("lifeLoss")
         case .roll:
             haptics.medium()
             soundPlayer.play("roll")
@@ -183,6 +279,12 @@ extension GameStore {
         case .doom:
             haptics.heavy()
             soundPlayer.play("doom")
+        case .startSigil:
+            haptics.success()
+            soundPlayer.play("startSigil")
+        case .undoStep:
+            haptics.tick()
+            soundPlayer.play("undoStep")
         case .turnSweep:
             haptics.light()
             soundPlayer.play("turnSweep")
@@ -192,9 +294,18 @@ extension GameStore {
         case .priorityGrab:
             haptics.medium()
             soundPlayer.play("priorityGrab")
+        case .priorityRelease:
+            haptics.light()
+            soundPlayer.play("priorityRelease")
         case .victoryChord:
             haptics.success()
             soundPlayer.play("victoryChord")
+        case .commandOpen:
+            haptics.light()
+            soundPlayer.play("commandOpen")
+        case .commandClose:
+            haptics.tick()
+            soundPlayer.play("commandClose")
         }
     }
 }

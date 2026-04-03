@@ -26,7 +26,7 @@ final class TurnEngine {
         store.state.chessClock.activePlayerID = store.state.activePlayerID
         store.state.chessClock.runningSince = store.now
         store.log("Game started")
-        store.playFeedback(.success)
+        store.playFeedback(.startSigil)
     }
 
     func resetGame(playerCount: Int? = nil, ghostSeatIndex: Int? = nil) {
@@ -74,7 +74,7 @@ final class TurnEngine {
         guard let previous = store.undoStack.popLast() else { return }
         store.state = previous
         store.canUndo = !store.undoStack.isEmpty
-        store.playFeedback(.tap)
+        store.playFeedback(.undoStep)
     }
 
     func takePriority(playerID: PlayerID) {
@@ -92,7 +92,7 @@ final class TurnEngine {
         store.state.chessClock.runningSince =
             store.state.chessClock.isEnabled && store.state.chessClock.isRunning ? store.now : nil
         store.log("\(store.playerName(playerID)) takes priority")
-        store.playFeedback(.tap)
+        store.playFeedback(.priorityGrab)
     }
 
     func releasePriority() {
@@ -103,7 +103,7 @@ final class TurnEngine {
         store.state.priorityPlayerID = nil
         store.syncClockOwner(resetRunningSince: true)
         store.log("Priority released")
-        store.playFeedback(.tap)
+        store.playFeedback(.priorityRelease)
     }
 
     func advanceTurn() {
@@ -135,7 +135,7 @@ final class TurnEngine {
         store.state.chessClock.runningSince =
             store.state.chessClock.isEnabled && store.state.chessClock.isRunning ? store.now : nil
         store.log("Turn passed to \(store.playerName(next))")
-        store.playFeedback(.tap)
+        store.playFeedback(.turnSweep)
         store.validateStateSnapshot(context: "advance turn")
     }
 

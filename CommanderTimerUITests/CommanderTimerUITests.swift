@@ -95,8 +95,23 @@ final class CommanderTimerUITests: XCTestCase {
         launchApp(openCommandCenterOnLaunch: true, commandCenterTab: "settings")
 
         XCTAssertTrue(app.buttons["command-center-tab-settings"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Apply Defaults"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["settings-save-button"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["New Game"].exists)
+    }
+
+    func testSettingsSaveButtonRequiresPendingChanges() {
+        launchApp(openCommandCenterOnLaunch: true, commandCenterTab: "settings")
+
+        let saveButton = app.buttons["settings-save-button"]
+        XCTAssertTrue(saveButton.waitForExistence(timeout: 5))
+        XCTAssertFalse(saveButton.isEnabled)
+        XCTAssertTrue(app.otherElements["settings-save-hint"].label.contains("Save before leaving this screen"))
+
+        let soundToggle = app.switches["Sound effects"]
+        XCTAssertTrue(soundToggle.waitForExistence(timeout: 5))
+        soundToggle.tap()
+
+        XCTAssertTrue(saveButton.isEnabled)
     }
 
     func testCommandCenterSurvivesOrientationAndDynamicTypeChanges() {

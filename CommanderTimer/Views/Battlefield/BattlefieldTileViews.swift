@@ -952,7 +952,6 @@ struct BattlefieldTile: View {
                 guard oldValue != newValue else { return }
 
                 if newValue == player.id {
-                    store.playFeedback(.turnSweep)
                     activePulse = true
                     if !reduceMotion {
                         triggerTurnTransfer(incoming: true, color: Arcane.violet)
@@ -1068,7 +1067,6 @@ struct BattlefieldTile: View {
 
                 if let newValue {
                     if newValue == player.id {
-                        store.playFeedback(.priorityGrab)
                         battlefieldEnv.emitRipple(fromSeat: player.seat, damage: 10)
                         if !reduceMotion {
                             triggerPriorityInterrupt(claiming: true)

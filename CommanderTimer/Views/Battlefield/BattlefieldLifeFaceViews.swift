@@ -247,6 +247,7 @@ private struct BattlefieldActionLabel: View {
                     .tracking(1.2)
                     .foregroundStyle(Arcane.cream.opacity(0.96))
             }
+            .frame(minWidth: 118, alignment: .leading)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)

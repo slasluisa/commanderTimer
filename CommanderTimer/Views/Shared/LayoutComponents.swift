@@ -10,24 +10,90 @@ struct SectionCard<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(title)
-                    .font(.georgia(15))
-                    .foregroundStyle(Arcane.lavender)
-                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 10) {
+                    Capsule()
+                        .fill(
+                            LinearGradient(
+                                colors: [Arcane.relicGold.opacity(0.9), Arcane.violet.opacity(0.4)],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
+                        .frame(width: 4, height: 20)
+
+                    Text(title.uppercased())
+                        .font(.chrome(13, weight: .black))
+                        .tracking(1.8)
+                        .foregroundStyle(Arcane.cream)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
                 Text(subtitle)
-                    .font(.subheadline)
-                    .foregroundStyle(Arcane.faded)
+                    .font(.palatino(14, italic: true))
+                    .foregroundStyle(Arcane.mist)
                     .fixedSize(horizontal: false, vertical: true)
             }
+
+            Rectangle()
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            Arcane.relicGold.opacity(0.18),
+                            Arcane.violet.opacity(0.08),
+                            .clear
+                        ],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                )
+                .frame(height: 1)
+
             content
         }
-        .padding(14)
+        .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Arcane.obsidian, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .stroke(Arcane.relicGold.opacity(0.1), lineWidth: 1)
+        .background(
+            ZStack {
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                Arcane.obsidian.opacity(0.96),
+                                Arcane.void.opacity(0.94)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+
+                RadialGradient(
+                    colors: [
+                        Arcane.violet.opacity(0.06),
+                        .clear
+                    ],
+                    center: UnitPoint(x: 0.12, y: 0.08),
+                    startRadius: 6,
+                    endRadius: 180
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            }
         )
+        .overlay(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .stroke(
+                    LinearGradient(
+                        colors: [
+                            Arcane.relicGold.opacity(0.18),
+                            Arcane.violet.opacity(0.08),
+                            Color.white.opacity(0.04)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 1
+                )
+        )
+        .shadow(color: Color.black.opacity(0.18), radius: 16, y: 6)
     }
 }
 
@@ -40,9 +106,9 @@ struct MetricPill: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title.uppercased())
-                .font(.system(size: 9, weight: .bold))
-                .foregroundStyle(Arcane.faded)
-                .tracking(1)
+                .font(.chrome(9, weight: .black))
+                .foregroundStyle(Arcane.relicGold.opacity(0.75))
+                .tracking(1.6)
                 .fixedSize(horizontal: false, vertical: true)
             Text(value)
                 .font(.georgia(20))
@@ -52,11 +118,33 @@ struct MetricPill: View {
                 .minimumScaleFactor(0.75)
         }
         .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .background(Arcane.obsidian, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .padding(.vertical, 12)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            Arcane.dusk.opacity(0.9),
+                            Arcane.obsidian.opacity(0.94)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+        )
         .overlay(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .stroke(Color.white.opacity(0.06), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .stroke(
+                    LinearGradient(
+                        colors: [
+                            Arcane.relicGold.opacity(0.16),
+                            Color.white.opacity(0.04)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 1
+                )
         )
         .accessibilityElement(children: .combine)
         .accessibilityLabel(title)
@@ -152,11 +240,20 @@ struct AsyncStateCard: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(16)
-        .background(Arcane.dusk, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(18)
+        .background(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: [Arcane.dusk.opacity(0.92), Arcane.obsidian.opacity(0.96)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+        )
         .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .stroke(Color.white.opacity(0.08), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(Arcane.relicGold.opacity(0.14), lineWidth: 1)
         )
     }
 }

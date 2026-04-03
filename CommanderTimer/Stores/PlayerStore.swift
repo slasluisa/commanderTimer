@@ -59,7 +59,13 @@ final class PlayerStore {
         let name = store.playerName(playerID)
         let life = store.state.players.first(where: { $0.id == playerID })?.life ?? 0
         store.log("\(name) \(delta > 0 ? "+" : "")\(delta) -> \(life)")
-        store.playFeedback(abs(delta) >= 10 ? .impact : .lightTap)
+        if delta > 0 {
+            store.playFeedback(.lifeGain)
+        } else if abs(delta) >= 10 {
+            store.playFeedback(.heavyImpact)
+        } else {
+            store.playFeedback(.lifeLoss)
+        }
         store.checkElimination(for: playerID)
     }
 
@@ -70,7 +76,14 @@ final class PlayerStore {
             player.life = value
         }
         store.log("\(store.playerName(playerID)) life set \(oldLife) -> \(value)")
-        store.playFeedback(.impact)
+        let delta = value - oldLife
+        if delta > 0 {
+            store.playFeedback(.lifeGain)
+        } else if delta < 0 {
+            store.playFeedback(abs(delta) >= 10 ? .heavyImpact : .lifeLoss)
+        } else {
+            store.playFeedback(.lightTap)
+        }
         store.checkElimination(for: playerID)
     }
 
@@ -122,7 +135,7 @@ final class PlayerStore {
             store.state.gameClock.runningSince = nil
             store.state.chessClock.isRunning = false
             store.state.chessClock.runningSince = nil
-            store.playFeedback(.success)
+            store.playFeedback(.victoryChord)
         }
 
         let currentClockOwnerID = store.state.priorityPlayerID ?? store.state.activePlayerID
@@ -203,6 +216,12 @@ final class PlayerStore {
 
     func setCommanderDamage(targetID: PlayerID, sourceID: PlayerID, slot: CommanderSlot, amount: Int) {
         guard let source = store.state.players.first(where: { $0.id == sourceID }) else { return }
+        let oldAmount =
+            store.state.players
+            .first(where: { $0.id == targetID })?
+            .incomingCommanderDamage
+            .first(where: { $0.sourcePlayerID == sourceID && $0.slot == slot })?
+            .amount ?? 0
 
         store.snapshotState()
         store.updatePlayer(targetID) { target in
@@ -231,6 +250,12 @@ final class PlayerStore {
                 "\(store.playerName(targetID)) took \(amount) commander damage from \(source.name) (\(slot.title))"
             )
         }
+        let delta = amount - oldAmount
+        if delta > 0 {
+            store.playFeedback(delta >= 10 ? .heavyImpact : .lifeLoss)
+        } else if delta < 0 {
+            store.playFeedback(.lifeGain)
+        }
         store.checkElimination(for: targetID)
     }
 
@@ -241,6 +266,7 @@ final class PlayerStore {
             target.life += restoredLife
             target.incomingCommanderDamage.removeAll()
         }
+        store.playFeedback(.lifeGain)
     }
 
     func setSoundEnabled(_ enabled: Bool) {

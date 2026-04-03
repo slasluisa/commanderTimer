@@ -116,6 +116,13 @@ final class SoundManager {
         buffers["heavyImpact"] = impact(fmt: fmt)
         buffers["priorityGrab"] = snap(fmt: fmt)
         buffers["victoryChord"] = chord(fmt: fmt)
+        buffers["lifeGain"] = lifeGain(fmt: fmt)
+        buffers["lifeLoss"] = lifeLoss(fmt: fmt)
+        buffers["priorityRelease"] = priorityRelease(fmt: fmt)
+        buffers["startSigil"] = startSigil(fmt: fmt)
+        buffers["undoStep"] = undoStep(fmt: fmt)
+        buffers["commandOpen"] = commandOpen(fmt: fmt)
+        buffers["commandClose"] = commandClose(fmt: fmt)
     }
 
     func play(_ name: String) {
@@ -258,6 +265,140 @@ final class SoundManager {
             let sample = sin(Float(2.0 * .pi * base * t)) * 0.08
                        + sin(Float(2.0 * .pi * third * t)) * 0.06
                        + sin(Float(2.0 * .pi * fifth * t)) * 0.05
+            data[i] = sample * envelope
+        }
+        return buf
+    }
+
+    private func lifeGain(fmt: AVAudioFormat) -> AVAudioPCMBuffer {
+        let dur = 0.22
+        let frames = Int(rate * dur)
+        let buf = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: AVAudioFrameCount(frames))!
+        buf.frameLength = AVAudioFrameCount(frames)
+        let data = buf.floatChannelData![0]
+        for i in 0..<frames {
+            let t = Double(i) / rate
+            let progress = t / dur
+            let base = 760.0 + 420.0 * progress
+            let shimmer = base * 1.5
+            let attack = Float(min(t / 0.008, 1.0))
+            let release = Float(max(0, 1.0 - progress))
+            let envelope = attack * release
+            let sample = sin(Float(2.0 * .pi * base * t)) * 0.10
+                + sin(Float(2.0 * .pi * shimmer * t)) * 0.05
+            data[i] = sample * envelope
+        }
+        return buf
+    }
+
+    private func lifeLoss(fmt: AVAudioFormat) -> AVAudioPCMBuffer {
+        let dur = 0.16
+        let frames = Int(rate * dur)
+        let buf = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: AVAudioFrameCount(frames))!
+        buf.frameLength = AVAudioFrameCount(frames)
+        let data = buf.floatChannelData![0]
+        for i in 0..<frames {
+            let t = Double(i) / rate
+            let progress = t / dur
+            let base = 520.0 - 260.0 * progress
+            let grit = 0.6 + 0.4 * sin(t * 120.0)
+            let envelope = Float(exp(-t * 16.0))
+            let sample = sin(Float(2.0 * .pi * base * t)) * 0.13
+                + sin(Float(2.0 * .pi * base * 0.5 * t)) * 0.05 * Float(grit)
+            data[i] = sample * envelope
+        }
+        return buf
+    }
+
+    private func priorityRelease(fmt: AVAudioFormat) -> AVAudioPCMBuffer {
+        let dur = 0.12
+        let frames = Int(rate * dur)
+        let buf = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: AVAudioFrameCount(frames))!
+        buf.frameLength = AVAudioFrameCount(frames)
+        let data = buf.floatChannelData![0]
+        for i in 0..<frames {
+            let t = Double(i) / rate
+            let progress = t / dur
+            let base = 950.0 - 360.0 * progress
+            let envelope = Float(exp(-t * 20.0))
+            let sample = sin(Float(2.0 * .pi * base * t)) * 0.10
+                + sin(Float(2.0 * .pi * base * 1.33 * t)) * 0.04
+            data[i] = sample * envelope
+        }
+        return buf
+    }
+
+    private func startSigil(fmt: AVAudioFormat) -> AVAudioPCMBuffer {
+        let dur = 0.52
+        let frames = Int(rate * dur)
+        let buf = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: AVAudioFrameCount(frames))!
+        buf.frameLength = AVAudioFrameCount(frames)
+        let data = buf.floatChannelData![0]
+        for i in 0..<frames {
+            let t = Double(i) / rate
+            let progress = t / dur
+            let low = 180.0 + 60.0 * min(progress / 0.25, 1.0)
+            let mid = 420.0 + 120.0 * progress
+            let high = 760.0 + 240.0 * max(0, (progress - 0.2) / 0.8)
+            let attack = Float(min(t / 0.02, 1.0))
+            let release = Float(max(0, 1.0 - max(0, t - dur + 0.14) / 0.14))
+            let envelope = attack * release
+            let sample = sin(Float(2.0 * .pi * low * t)) * 0.08
+                + sin(Float(2.0 * .pi * mid * t)) * 0.07
+                + sin(Float(2.0 * .pi * high * t)) * 0.04
+            data[i] = sample * envelope
+        }
+        return buf
+    }
+
+    private func undoStep(fmt: AVAudioFormat) -> AVAudioPCMBuffer {
+        let dur = 0.11
+        let frames = Int(rate * dur)
+        let buf = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: AVAudioFrameCount(frames))!
+        buf.frameLength = AVAudioFrameCount(frames)
+        let data = buf.floatChannelData![0]
+        for i in 0..<frames {
+            let t = Double(i) / rate
+            let progress = t / dur
+            let base = progress < 0.5 ? 780.0 - 260.0 * (progress / 0.5) : 520.0 + 90.0 * ((progress - 0.5) / 0.5)
+            let envelope = Float(exp(-t * 22.0))
+            data[i] = sin(Float(2.0 * .pi * base * t)) * 0.11 * envelope
+        }
+        return buf
+    }
+
+    private func commandOpen(fmt: AVAudioFormat) -> AVAudioPCMBuffer {
+        let dur = 0.2
+        let frames = Int(rate * dur)
+        let buf = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: AVAudioFrameCount(frames))!
+        buf.frameLength = AVAudioFrameCount(frames)
+        let data = buf.floatChannelData![0]
+        for i in 0..<frames {
+            let t = Double(i) / rate
+            let progress = t / dur
+            let base = 340.0 + 280.0 * progress
+            let overtone = base * 1.5
+            let envelope = Float(min(t / 0.01, max(0, 1.0 - (t - dur + 0.04) / 0.04)))
+            let sample = sin(Float(2.0 * .pi * base * t)) * 0.08
+                + sin(Float(2.0 * .pi * overtone * t)) * 0.05
+            data[i] = sample * envelope
+        }
+        return buf
+    }
+
+    private func commandClose(fmt: AVAudioFormat) -> AVAudioPCMBuffer {
+        let dur = 0.16
+        let frames = Int(rate * dur)
+        let buf = AVAudioPCMBuffer(pcmFormat: fmt, frameCapacity: AVAudioFrameCount(frames))!
+        buf.frameLength = AVAudioFrameCount(frames)
+        let data = buf.floatChannelData![0]
+        for i in 0..<frames {
+            let t = Double(i) / rate
+            let progress = t / dur
+            let base = 620.0 - 220.0 * progress
+            let envelope = Float(exp(-t * 18.0))
+            let sample = sin(Float(2.0 * .pi * base * t)) * 0.09
+                + sin(Float(2.0 * .pi * base * 0.5 * t)) * 0.04
             data[i] = sample * envelope
         }
         return buf

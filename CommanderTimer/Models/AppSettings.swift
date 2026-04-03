@@ -1,6 +1,6 @@
 import Foundation
 
-enum OrientationLock: String, Codable, CaseIterable {
+enum OrientationLock: String, Codable, CaseIterable, Equatable {
     case off
     case portrait
     case landscape
@@ -17,7 +17,7 @@ enum OrientationLock: String, Codable, CaseIterable {
     }
 }
 
-struct AppSettings: Codable {
+struct AppSettings: Codable, Equatable {
     static let supportedPlayerCounts = 3...4
 
     var startingLife: Int

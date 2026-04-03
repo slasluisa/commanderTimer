@@ -10,11 +10,32 @@ struct SettingsView: View {
     @State private var defaultChessMinutes: Double = 20
     @State private var poisonThreshold: Double = 10
     @State private var commanderDamageThreshold: Double = 21
+    @State private var autoEliminateOnZeroLife = true
+    @State private var soundEnabled = true
+    @State private var orientationLock: OrientationLock = .off
     @State private var completedFlow = false
 
     private var defaultPlayerRange: ClosedRange<Double> {
         let supportedCounts = AppSettings.supportedPlayerCounts
         return Double(supportedCounts.lowerBound)...Double(supportedCounts.upperBound)
+    }
+
+    private var draftSettings: AppSettings {
+        AppSettings(
+            startingLife: Int(startingLife),
+            defaultPlayerCount: Int(defaultPlayers),
+            defaultChessMinutes: defaultChessMinutes,
+            prefersReducedAnimations: store.state.settings.prefersReducedAnimations,
+            soundEnabled: soundEnabled,
+            orientationLock: orientationLock,
+            poisonThreshold: Int(poisonThreshold),
+            commanderDamageThreshold: Int(commanderDamageThreshold),
+            autoEliminateOnZeroLife: autoEliminateOnZeroLife
+        )
+    }
+
+    private var hasUnsavedChanges: Bool {
+        draftSettings != store.state.settings
     }
 
     var body: some View {
@@ -42,10 +63,7 @@ struct SettingsView: View {
                     VStack(spacing: 14) {
                         Toggle(
                             "Eliminate at 0 life",
-                            isOn: Binding(
-                                get: { store.state.settings.autoEliminateOnZeroLife },
-                                set: { store.setAutoEliminateOnZeroLife($0) }
-                            )
+                            isOn: $autoEliminateOnZeroLife
                         )
                         .tint(Arcane.violet)
                         .foregroundStyle(Arcane.cream)
@@ -64,35 +82,50 @@ struct SettingsView: View {
                 SectionCard(title: "Sound", subtitle: "Toggle sound effects on or off") {
                     Toggle(
                         "Sound effects",
-                        isOn: Binding(
-                            get: { store.state.settings.soundEnabled },
-                            set: { store.setSoundEnabled($0) }
-                        )
+                        isOn: $soundEnabled
                     )
                     .tint(Arcane.violet)
                     .foregroundStyle(Arcane.cream)
                 }
 
-                SectionCard(title: "Actions", subtitle: "Apply configuration changes") {
-                    Button("Apply Defaults") {
-                        completedFlow = true
-                        DiagnosticsCenter.shared.completeFlow("settings", metadata: ["action": "apply_defaults"])
-                        store.setStartingLife(Int(startingLife))
-                        store.setDefaultPlayerCountSetting(Int(defaultPlayers))
-                        store.setChessMinutes(defaultChessMinutes)
-                        store.setPoisonThreshold(Int(poisonThreshold))
-                        store.setCommanderDamageThreshold(Int(commanderDamageThreshold))
+                SectionCard(
+                    title: "Save Changes",
+                    subtitle: "Settings only apply after you save them"
+                ) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Label(
+                            hasUnsavedChanges
+                                ? "You have unsaved changes. Save before leaving this screen to apply them."
+                                : "Make changes above, then save to apply them before leaving this screen.",
+                            systemImage: hasUnsavedChanges ? "exclamationmark.circle.fill" : "square.and.arrow.down"
+                        )
+                        .font(.palatino(14, italic: true))
+                        .foregroundStyle(hasUnsavedChanges ? Arcane.relicGold : Arcane.mist)
+                        .accessibilityIdentifier("settings-save-hint")
+
+                        Button("Save Settings") {
+                            completedFlow = true
+                            DiagnosticsCenter.shared.completeFlow("settings", metadata: ["action": "save_settings"])
+                            store.setStartingLife(Int(startingLife))
+                            store.setDefaultPlayerCountSetting(Int(defaultPlayers))
+                            store.setChessMinutes(defaultChessMinutes)
+                            store.setPoisonThreshold(Int(poisonThreshold))
+                            store.setCommanderDamageThreshold(Int(commanderDamageThreshold))
+                            store.setAutoEliminateOnZeroLife(autoEliminateOnZeroLife)
+                            store.setSoundEnabled(soundEnabled)
+                            store.setOrientationLock(orientationLock)
+                        }
+                        .buttonStyle(ArcaneButtonStyle())
+                        .disabled(!hasUnsavedChanges)
+                        .opacity(hasUnsavedChanges ? 1 : 0.55)
+                        .accessibilityIdentifier("settings-save-button")
                     }
-                    .buttonStyle(ArcaneButtonStyle())
                 }
 
                 SectionCard(title: "Orientation", subtitle: "Lock screen rotation") {
                     Picker(
                         "Lock",
-                        selection: Binding(
-                            get: { store.state.settings.orientationLock },
-                            set: { store.setOrientationLock($0) }
-                        )
+                        selection: $orientationLock
                     ) {
                         ForEach(OrientationLock.allCases, id: \.self) { lock in
                             Text(lock.label).tag(lock)
@@ -119,11 +152,14 @@ struct SettingsView: View {
             defaultChessMinutes = store.state.settings.defaultChessMinutes
             poisonThreshold = Double(store.state.settings.poisonThreshold)
             commanderDamageThreshold = Double(store.state.settings.commanderDamageThreshold)
+            autoEliminateOnZeroLife = store.state.settings.autoEliminateOnZeroLife
+            soundEnabled = store.state.settings.soundEnabled
+            orientationLock = store.state.settings.orientationLock
             completedFlow = false
             DiagnosticsCenter.shared.beginFlow("settings")
         }
         .onDisappear {
-            if !completedFlow {
+            if hasUnsavedChanges || !completedFlow {
                 DiagnosticsCenter.shared.abandonFlow("settings")
             }
         }

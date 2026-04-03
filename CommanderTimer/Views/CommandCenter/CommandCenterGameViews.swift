@@ -138,42 +138,12 @@ struct GameCenterView: View {
                                 Button {
                                     onEditPlayer(player)
                                 } label: {
-                                    HStack(spacing: 10) {
-                                        Circle()
-                                            .fill(store.activePlayer?.id == player.id ? Arcane.violet : Color.clear)
-                                            .overlay(
-                                                Circle()
-                                                    .stroke(
-                                                        store.activePlayer?.id == player.id
-                                                            ? Arcane.violet.opacity(0.5) : Color.white.opacity(0.15),
-                                                        lineWidth: 1
-                                                    )
-                                            )
-                                            .frame(width: 8, height: 8)
-                                            .shadow(
-                                                color: Arcane.violet.opacity(
-                                                    store.activePlayer?.id == player.id ? 0.8 : 0),
-                                                radius: 4)
-
-                                        Text(player.name)
-                                            .font(.georgia(15))
-                                            .foregroundStyle(Arcane.cream)
-                                            .lineLimit(1)
-                                            .minimumScaleFactor(0.75)
-
-                                        Spacer()
-
-                                        Text("\(player.life)")
-                                            .font(.georgia(22, bold: true))
-                                            .monospacedDigit()
-                                            .foregroundStyle(player.life <= 5 ? Arcane.bloodRose : Arcane.lavender)
-                                    }
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 10)
-                                    .background(Arcane.dusk, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                            .stroke(Color.white.opacity(0.06), lineWidth: 1)
+                                    CommandCenterPlayerRow(
+                                        player: player,
+                                        isActive: store.activePlayer?.id == player.id,
+                                        showLifeRace: store.state.isGameStarted,
+                                        players: store.state.players,
+                                        startingLife: store.state.settings.startingLife
                                     )
                                 }
                                 .buttonStyle(.plain)
@@ -214,6 +184,102 @@ struct GameCenterView: View {
             }
         }
         .background(Arcane.voidToObsidian.ignoresSafeArea())
+    }
+}
+
+private struct CommandCenterPlayerRow: View {
+    let player: PlayerState
+    let isActive: Bool
+    let showLifeRace: Bool
+    let players: [PlayerState]
+    let startingLife: Int
+
+    private var lifeStatus: LifeRaceStatus {
+        LifeRaceStatus.resolve(for: player.id, in: players, startingLife: startingLife)
+    }
+
+    private var accent: Color {
+        if player.isEliminated {
+            return Arcane.bloodRose
+        }
+        if isActive {
+            return Arcane.violet
+        }
+        if lifeStatus.aheadIntensity > max(lifeStatus.behindIntensity, lifeStatus.perilIntensity) {
+            return Arcane.relicGold
+        }
+        if max(lifeStatus.behindIntensity, lifeStatus.perilIntensity) > 0.2 {
+            return Arcane.bloodRose
+        }
+        return Arcane.lavender
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            RoundedRectangle(cornerRadius: 3, style: .continuous)
+                .fill(accent.opacity(player.isEliminated ? 0.75 : 0.92))
+                .frame(width: 4, height: 42)
+                .shadow(color: accent.opacity(0.35), radius: 5)
+
+            VStack(alignment: .leading, spacing: 5) {
+                HStack(spacing: 8) {
+                    Text(player.name)
+                        .font(.georgia(15, bold: true))
+                        .foregroundStyle(Arcane.cream)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+
+                    if showLifeRace, !player.isEliminated {
+                        if let badgeText = lifeStatus.badgeText {
+                            LifeRaceBadge(text: badgeText, tone: lifeStatus.badgeTone)
+                        }
+                    }
+                }
+
+                Text(player.isEliminated ? "ELIMINATED" : (isActive ? "ACTIVE PLAYER" : "OPEN PLAYER"))
+                    .font(.chrome(8, weight: .black))
+                    .tracking(1.6)
+                    .foregroundStyle(accent.opacity(0.78))
+            }
+
+            Spacer()
+
+            Text("\(player.life)")
+                .font(.georgia(24, bold: true))
+                .monospacedDigit()
+                .foregroundStyle(player.life <= 5 ? Arcane.bloodRose : Arcane.cream)
+                .shadow(color: accent.opacity(0.24), radius: 8)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            Arcane.dusk.opacity(0.96),
+                            Arcane.obsidian.opacity(0.9)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(
+                    LinearGradient(
+                        colors: [
+                            accent.opacity(0.22),
+                            Color.white.opacity(0.05),
+                            Arcane.void.opacity(0.82)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 1
+                )
+        )
     }
 }
 
