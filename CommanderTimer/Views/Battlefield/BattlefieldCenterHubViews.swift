@@ -5,7 +5,6 @@ import SwiftUI
 struct CenterHub: View {
     @EnvironmentObject private var store: GameStore
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
-    @State private var didLongPress = false
     @State private var hubBreath: CGFloat = 0
     let onOpenMenu: () -> Void
     let onNewGame: () -> Void
@@ -17,6 +16,7 @@ struct CenterHub: View {
     private let plateWidth: CGFloat = 152
     private let footerWidth: CGFloat = 160
     private let cradleWidth: CGFloat = 120
+    private let cradleHeight: CGFloat = 98
     private let hubShape = RoundedRectangle(cornerRadius: 32, style: .continuous)
     private let insetPlateShape = RoundedRectangle(cornerRadius: 18, style: .continuous)
 
@@ -133,7 +133,7 @@ struct CenterHub: View {
         ZStack {
             RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .fill(Arcane.void.opacity(0.95))
-                .frame(width: cradleWidth, height: 98)
+                .frame(width: cradleWidth, height: cradleHeight)
 
             ZStack {
                 // Outer breathing aura when game is active
@@ -170,21 +170,30 @@ struct CenterHub: View {
                     .foregroundStyle(Arcane.relicGold.opacity(0.92))
                     .shadow(color: Arcane.relicGold.opacity(0.2), radius: 6)
             }
-            .contentShape(Circle())
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(UXCopy.commandCenterTitle)
-            .accessibilityHint("Tap to open menu. Long press to start a new game.")
-            .accessibilityAddTraits(.isButton)
-            .accessibilityIdentifier("command-center-button")
-            .onTapGesture {
-                if !didLongPress {
-                    onOpenMenu()
-                }
-                didLongPress = false
-            }
-            .onLongPressGesture(minimumDuration: 0.5) {
-                didLongPress = true
+        }
+        .frame(width: cradleWidth, height: cradleHeight)
+        .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(UXCopy.commandCenterTitle)
+        .accessibilityHint("Tap to open menu. Long press to start a new game.")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("command-center-button")
+        .gesture(menuCradleGesture)
+    }
+
+    private var menuCradleGesture: some Gesture {
+        ExclusiveGesture(
+            LongPressGesture(minimumDuration: 0.5),
+            TapGesture()
+        )
+        .onEnded { value in
+            switch value {
+            case .first(true):
                 onNewGame()
+            case .second:
+                onOpenMenu()
+            default:
+                break
             }
         }
     }
