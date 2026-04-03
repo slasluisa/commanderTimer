@@ -29,7 +29,8 @@ struct BattlefieldBoard: View {
     let onCommanderDamage: (PlayerState) -> Void
     let onDismissCommanderDamage: () -> Void
     var ghostSeatIndex: Int?
-    var tension: Float = 0
+    @EnvironmentObject private var battlefieldEnv: BattlefieldEnvironment
+    private var tension: Float { battlefieldEnv.tension }
 
     private let divider: CGFloat = DividerView.thickness
 

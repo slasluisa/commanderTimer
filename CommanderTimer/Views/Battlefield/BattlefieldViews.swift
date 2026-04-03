@@ -4,6 +4,7 @@ import SwiftUI
 
 struct BattlefieldScreen: View {
     @EnvironmentObject private var store: GameStore
+    @StateObject private var battlefieldEnv = BattlefieldEnvironment()
     @AppStorage("battlefieldOnboardingDismissed") private var onboardingDismissed = false
     @State private var selectedPlayer: PlayerState?
     @State private var manualLifePlayer: PlayerState?
@@ -133,6 +134,25 @@ struct BattlefieldScreen: View {
         }
         .statusBarHidden(true)
         .persistentSystemOverlays(.hidden)
+        .environmentObject(battlefieldEnv)
+        .onChange(of: store.state.players.map(\.life)) { _, _ in
+            battlefieldEnv.update(
+                players: store.state.players,
+                turnNumber: store.state.turnNumber
+            )
+        }
+        .onChange(of: store.state.turnNumber) { _, _ in
+            battlefieldEnv.update(
+                players: store.state.players,
+                turnNumber: store.state.turnNumber
+            )
+        }
+        .onAppear {
+            battlefieldEnv.update(
+                players: store.state.players,
+                turnNumber: store.state.turnNumber
+            )
+        }
         .onReceive(NotificationCenter.default.publisher(for: .deviceDidShake)) { _ in
             store.rollDice(sides: 20, quantity: 1)
         }

@@ -5,6 +5,7 @@ import SwiftUI
 struct BattlefieldTile: View {
     @EnvironmentObject private var store: GameStore
     @EnvironmentObject private var clockTicker: ClockTicker
+    @EnvironmentObject private var battlefieldEnv: BattlefieldEnvironment
     @Environment(\.accessibilityReduceMotion) private var accessibilityReduceMotion
     @State private var activePulse = false
     @State private var clockPulse = false
@@ -17,6 +18,7 @@ struct BattlefieldTile: View {
     @State private var defeatedBlur: CGFloat = 8
     @State private var sweepProgress: CGFloat = -0.3
     @State private var activeMilestone: MilestoneType? = nil
+    @State private var breathPhase: Float = Float.random(in: 0...(2 * .pi))
 
     let player: PlayerState
     let edge: TableEdge
@@ -112,10 +114,21 @@ struct BattlefieldTile: View {
         }
     }
 
+    private var gravity: Float {
+        let allLives = store.state.players.filter { !$0.isEliminated }.map(\.life)
+        return battlefieldEnv.gravity(for: player.life, allLives: allLives)
+    }
+
     var body: some View {
         GeometryReader { geometry in
             ZStack {
-                BattlefieldTileBackgroundView(player: player)
+                BattlefieldTileBackgroundView(
+                    player: player,
+                    intensity: currentPriority.shaderIntensity,
+                    tension: battlefieldEnv.tension,
+                    gravity: gravity,
+                    breathPhase: breathPhase
+                )
 
                 RadialGradient(
                     colors: [Color.white.opacity(0.08), Color.clear],
@@ -316,6 +329,9 @@ struct BattlefieldTile: View {
             .onChange(of: player.life) { oldValue, newValue in
                 let delta = newValue - oldValue
                 guard delta != 0 else { return }
+                if delta < 0 {
+                    battlefieldEnv.emitRipple(fromSeat: player.seat, damage: abs(delta))
+                }
                 lifeDelta = delta
                 withAnimation(reduceMotion ? nil : .easeOut(duration: 0.15)) {
                     lifeFlash = true
