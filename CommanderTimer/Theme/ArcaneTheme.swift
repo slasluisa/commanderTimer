@@ -32,17 +32,18 @@ enum Arcane {
 
 extension Font {
     static func georgia(_ size: CGFloat, bold: Bool = false) -> Font {
-        bold ? .custom("Georgia-Bold", size: size) : .custom("Georgia", size: size)
+        bold ? .custom("CinzelRoman-Bold", size: size) : .custom("Cinzel-Regular", size: size)
     }
 
-    /// Display serif for dramatic headings — Georgia Bold with extra tracking.
+    /// Display serif for dramatic headings using the bundled Cinzel face.
     static func displaySerif(_ size: CGFloat, bold: Bool = false) -> Font {
-        bold ? .custom("Georgia-Bold", size: size) : .custom("Georgia", size: size)
+        bold ? .custom("CinzelRoman-Black", size: size) : .custom("CinzelRoman-Bold", size: size)
     }
 
-    /// Flavor text serif — Georgia italic for subtitles and secondary prose.
+    /// Flavor text serif. Cinzel has no italic cut, so both variants use the regular face.
     static func palatino(_ size: CGFloat, italic: Bool = false) -> Font {
-        italic ? .custom("Georgia-BoldItalic", size: size) : .custom("Georgia", size: size)
+        _ = italic
+        return .custom("Cinzel-Regular", size: size)
     }
 
     /// Instrument font: monospaced, for clocks and timers.

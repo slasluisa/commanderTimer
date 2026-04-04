@@ -1,3 +1,4 @@
+import CoreText
 import SwiftUI
 import UIKit
 
@@ -11,6 +12,26 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     }
 }
 
+enum BundledFontRegistrar {
+    static func registerFonts(bundle: Bundle = .main) {
+        registerFont(named: "Cinzel", extension: "ttf", bundle: bundle)
+    }
+
+    private static func registerFont(named name: String, extension fileExtension: String, bundle: Bundle) {
+        guard let url = bundle.url(forResource: name, withExtension: fileExtension) else { return }
+
+        var error: Unmanaged<CFError>?
+        let didRegister = CTFontManagerRegisterFontsForURL(url as CFURL, .process, &error)
+
+        if didRegister == false,
+           let registrationError = error?.takeRetainedValue() as Error?,
+           (registrationError as NSError).code != CTFontManagerError.alreadyRegistered.rawValue
+        {
+            assertionFailure("Failed to register bundled font: \(registrationError.localizedDescription)")
+        }
+    }
+}
+
 @main
 struct CommanderTimerApp: App {
     @Environment(\.scenePhase) private var scenePhase
@@ -19,6 +40,7 @@ struct CommanderTimerApp: App {
     @StateObject private var clockTicker = ClockTicker()
 
     init() {
+        BundledFontRegistrar.registerFonts()
         _ = LaunchPerformanceTracker.shared
         DiagnosticsCenter.shared.startMetricKitCollection()
     }

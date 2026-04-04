@@ -97,6 +97,7 @@
 		A10000000000000000000057 /* DividerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000057 /* DividerView.swift */; };
 		A10000000000000000000058 /* ChromaticAberration.metal in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000058 /* ChromaticAberration.metal */; };
 		A10000000000000000000059 /* CommanderArtManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000059 /* CommanderArtManager.swift */; };
+		C10000000000000000000001 /* Cinzel.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000001 /* Cinzel.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -209,6 +210,7 @@
 		A20000000000000000000057 /* DividerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DividerView.swift; sourceTree = "<group>"; };
 		A20000000000000000000058 /* ChromaticAberration.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = ChromaticAberration.metal; sourceTree = "<group>"; };
 		A20000000000000000000059 /* CommanderArtManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommanderArtManager.swift; sourceTree = "<group>"; };
+		C20000000000000000000001 /* Cinzel.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Cinzel.ttf; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -258,9 +260,18 @@
 				A4000000000000000000000B /* Theme */,
 				A4000000000000000000000C /* Views */,
 				A40000000000000000000011 /* Shaders */,
+				C40000000000000000000001 /* Fonts */,
 				A2000000000000000000002D /* Assets.xcassets */,
 			);
 			path = CommanderTimer;
+			sourceTree = "<group>";
+		};
+		C40000000000000000000001 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				C20000000000000000000001 /* Cinzel.ttf */,
+			);
+			path = Fonts;
 			sourceTree = "<group>";
 		};
 		A40000000000000000000011 /* Shaders */ = {
@@ -573,6 +584,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C10000000000000000000001 /* Cinzel.ttf in Resources */,
 				A1000000000000000000002B /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
