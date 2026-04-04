@@ -65,6 +65,14 @@ struct BattlefieldTileBackgroundView: View {
         return 0.2
     }
 
+    private var watermarkGlyph: ArcaneGlyphKind {
+        if isEliminated { return .defeat }
+        if isLeading { return .victory }
+        if isInPeril { return .commanderDamage }
+        if isActive { return .turnPass }
+        return .commandCenter
+    }
+
     var body: some View {
         GeometryReader { geometry in
             ZStack {
@@ -100,6 +108,48 @@ struct BattlefieldTileBackgroundView: View {
                 )
                 .frame(width: geometry.size.width, height: geometry.size.height)
                 .opacity(shaderOpacity)
+
+                // Directional arcane light gives the tile a stronger focal plane.
+                LinearGradient(
+                    colors: [
+                        Color.white.opacity(isActive ? 0.06 : 0.035),
+                        .clear,
+                        Color.black.opacity(isEliminated ? 0.2 : 0.08)
+                    ],
+                    startPoint: edge == .bottom ? .top : edge == .top ? .bottom : (edge == .left ? .trailing : .leading),
+                    endPoint: edge == .bottom ? .bottom : edge == .top ? .top : (edge == .left ? .leading : .trailing)
+                )
+
+                ArcaneGlyph(
+                    kind: watermarkGlyph,
+                    primary: frameColor.opacity(0.3),
+                    secondary: Arcane.relicGold.opacity(0.18),
+                    lineWidth: 1.4,
+                    ornamentOpacity: 0.04
+                )
+                .frame(width: geometry.size.width * 0.32, height: geometry.size.width * 0.32)
+                .rotationEffect(.degrees(edge.rotation))
+                .opacity(isEliminated ? 0.12 : 0.16)
+                .offset(watermarkOffset(for: geometry.size))
+                .blendMode(.screen)
+
+                ArcaneNoiseOverlay(
+                    seed: player.id.rawValue.uuidString,
+                    tint: Arcane.relicGold,
+                    opacity: shouldTreatAsCommanderArt ? 0.05 : 0.07,
+                    density: shouldTreatAsCommanderArt ? 100 : 140
+                )
+
+                edgeVignette(in: geometry.size)
+
+                ArcaneEtchedFrame(
+                    cornerRadius: 16,
+                    accent: frameColor.opacity(frameOpacity + 0.18),
+                    secondary: Arcane.relicGold.opacity(0.7),
+                    glowOpacity: isActive ? 0.12 : 0.05
+                )
+
+                ArcaneInsetLines(accent: frameColor.opacity(0.58), secondary: Arcane.relicGold.opacity(0.4))
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
             .clipped()
@@ -165,6 +215,18 @@ struct BattlefieldTileBackgroundView: View {
 
             // Portrait frame accent line
             portraitFrameLine(in: size)
+
+            ArcaneGlyph(
+                kind: .commandCenter,
+                primary: frameColor.opacity(frameOpacity + 0.12),
+                secondary: Arcane.relicGold.opacity(0.42),
+                lineWidth: 1.2,
+                ornamentOpacity: 0.05
+            )
+            .frame(width: size.width * 0.18, height: size.width * 0.18)
+            .rotationEffect(.degrees(edge.rotation))
+            .offset(portraitGlyphOffset(in: size))
+            .blendMode(.screen)
 
             // State-reactive overlay on the art
             if isEliminated {
@@ -275,5 +337,57 @@ struct BattlefieldTileBackgroundView: View {
 
     private var isHorizontalEdge: Bool {
         edge == .top || edge == .bottom
+    }
+
+    private func watermarkOffset(for size: CGSize) -> CGSize {
+        switch edge {
+        case .bottom:
+            return CGSize(width: 0, height: size.height * 0.22)
+        case .top:
+            return CGSize(width: 0, height: -size.height * 0.22)
+        case .left:
+            return CGSize(width: -size.width * 0.22, height: 0)
+        case .right:
+            return CGSize(width: size.width * 0.22, height: 0)
+        }
+    }
+
+    private func edgeVignette(in size: CGSize) -> some View {
+        let start: UnitPoint = switch edge {
+        case .bottom: .top
+        case .top: .bottom
+        case .left: .trailing
+        case .right: .leading
+        }
+        let end: UnitPoint = switch edge {
+        case .bottom: .bottom
+        case .top: .top
+        case .left: .leading
+        case .right: .trailing
+        }
+
+        return LinearGradient(
+            colors: [
+                Color.black.opacity(0.26),
+                .clear,
+                Color.black.opacity(0.12)
+            ],
+            startPoint: start,
+            endPoint: end
+        )
+        .frame(width: size.width, height: size.height)
+    }
+
+    private func portraitGlyphOffset(in size: CGSize) -> CGSize {
+        switch edge {
+        case .bottom:
+            return CGSize(width: 0, height: -size.height * 0.2)
+        case .top:
+            return CGSize(width: 0, height: size.height * 0.2)
+        case .left:
+            return CGSize(width: size.width * 0.2, height: 0)
+        case .right:
+            return CGSize(width: -size.width * 0.2, height: 0)
+        }
     }
 }

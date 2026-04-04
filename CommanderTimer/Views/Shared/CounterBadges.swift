@@ -30,8 +30,28 @@ struct SmallCounterBadge: View {
         }
     }
 
+    private var glyph: ArcaneGlyphKind {
+        switch counter.name.lowercased() {
+        case "poison":
+            return .commanderDamage
+        case "energy":
+            return .modes
+        default:
+            return .lifeTotals
+        }
+    }
+
     var body: some View {
         HStack(spacing: 6) {
+            ArcaneGlyph(
+                kind: glyph,
+                primary: tint,
+                secondary: textColor,
+                lineWidth: 1.3,
+                ornamentOpacity: 0.08
+            )
+            .frame(width: 14, height: 14)
+
             Text(counter.name)
                 .lineLimit(1)
             Text("\(counter.value)")
@@ -82,14 +102,21 @@ struct SmallCounterBadge: View {
 }
 
 struct TokenBadge: View {
-    let icon: String
+    let glyph: ArcaneGlyphKind
     let label: String
     let tint: Color
 
     var body: some View {
         HStack(spacing: 6) {
-            Image(systemName: icon)
-                .font(.chrome(12, weight: .black))
+            ArcaneGlyph(
+                kind: glyph,
+                primary: tint,
+                secondary: Arcane.cream,
+                lineWidth: 1.3,
+                ornamentOpacity: 0.08
+            )
+            .frame(width: 14, height: 14)
+
             Text(label)
                 .font(.chrome(12, weight: .black))
                 .lineLimit(1)
@@ -97,7 +124,14 @@ struct TokenBadge: View {
         .foregroundStyle(tint)
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
-        .background(tint.opacity(0.2), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .background(
+            ZStack {
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(tint.opacity(0.2))
+                ArcaneNoiseOverlay(seed: label, tint: tint, opacity: 0.04, density: 32)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            }
+        )
         .overlay(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
                 .stroke(tint.opacity(0.35), lineWidth: 1)

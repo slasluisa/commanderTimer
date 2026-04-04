@@ -23,18 +23,6 @@ enum CommandCenterTab: Hashable {
         }
     }
 
-    var icon: String {
-        switch self {
-        case .game: return "person.3.sequence.fill"
-        case .log: return "scroll.fill"
-        case .tools: return "dice.fill"
-        case .cards: return "magnifyingglass"
-        case .modes: return "sparkles.rectangle.stack"
-        case .history: return "clock.arrow.circlepath"
-        case .settings: return "slider.horizontal.3"
-        }
-    }
-
     var automationID: String {
         switch self {
         case .game: return "game"
@@ -48,6 +36,18 @@ enum CommandCenterTab: Hashable {
     }
 
     static let allTabs: [CommandCenterTab] = [.game, .log, .tools, .cards, .modes, .history, .settings]
+
+    var glyph: ArcaneGlyphKind {
+        switch self {
+        case .game: return .game
+        case .log: return .log
+        case .tools: return .tools
+        case .cards: return .cards
+        case .modes: return .modes
+        case .history: return .history
+        case .settings: return .settings
+        }
+    }
 }
 
 // MARK: - CommandCenterSheet
@@ -183,9 +183,14 @@ private struct CommandCenterHeader: View {
     var body: some View {
         HStack(alignment: .center, spacing: 16) {
             HStack(spacing: 12) {
-                Image(systemName: selection.icon)
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundStyle(Arcane.relicGold)
+                ArcaneGlyph(
+                    kind: selection.glyph,
+                    primary: Arcane.relicGold,
+                    secondary: Arcane.cream,
+                    lineWidth: 1.6,
+                    ornamentOpacity: 0.08
+                )
+                .frame(width: 18, height: 18)
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(UXCopy.commandCenterTitle.uppercased())
@@ -270,9 +275,14 @@ private struct CommandCenterTabLabel: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: tab.icon)
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(isSelected ? Arcane.relicGold : Arcane.mist)
+            ArcaneGlyph(
+                kind: tab.glyph,
+                primary: isSelected ? Arcane.relicGold : Arcane.mist,
+                secondary: isSelected ? Arcane.cream : Arcane.faded,
+                lineWidth: 1.35,
+                ornamentOpacity: isSelected ? 0.1 : 0.05
+            )
+            .frame(width: 16, height: 16)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(tab.label.uppercased())

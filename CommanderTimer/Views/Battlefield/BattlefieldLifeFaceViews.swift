@@ -200,12 +200,12 @@ struct RotatedLifeFace: View {
 
             if isActive {
                 if !isGameStarted {
-                    Button(action: onStartGame) {
-                        BattlefieldActionLabel(
-                            icon: "sparkles",
-                            title: UXCopy.startGame,
-                            accent: Arcane.relicGold,
-                            emphasis: .strong
+                Button(action: onStartGame) {
+                    BattlefieldActionLabel(
+                        glyph: .commandCenter,
+                        title: UXCopy.startGame,
+                        accent: Arcane.relicGold,
+                        emphasis: .strong
                         )
                     }
                     .buttonStyle(BattlefieldActionButtonStyle(accent: Arcane.relicGold, emphasis: .strong))
@@ -228,7 +228,7 @@ struct RotatedLifeFace: View {
                 } else {
                     Button(action: onPassTurn) {
                         BattlefieldActionLabel(
-                            icon: "arrow.right",
+                            glyph: .turnPass,
                             title: UXCopy.passTurn,
                             accent: Arcane.violet
                         )
@@ -254,7 +254,7 @@ struct RotatedLifeFace: View {
             } else if hasPriority {
                 Button(action: onReleasePriority) {
                     BattlefieldActionLabel(
-                        icon: "hand.raised.slash",
+                        glyph: .priorityRelease,
                         title: "Release Priority",
                         accent: Arcane.bloodRose,
                         emphasis: .subtle
@@ -268,7 +268,7 @@ struct RotatedLifeFace: View {
             } else if canTakePriority {
                 Button(action: onTakePriority) {
                     BattlefieldActionLabel(
-                        icon: "hand.raised.fill",
+                        glyph: .priority,
                         title: "Priority",
                         accent: Arcane.etherBlue,
                         emphasis: .subtle
@@ -284,7 +284,7 @@ struct RotatedLifeFace: View {
             if !player.isEliminated && isGameStarted {
                 Button(action: onCommanderDamage) {
                     BattlefieldActionLabel(
-                        icon: "shield.lefthalf.filled.slash",
+                        glyph: .commanderDamage,
                         title: "Commander Damage",
                         accent: Arcane.bloodRose,
                         emphasis: .subtle
@@ -303,7 +303,7 @@ struct RotatedLifeFace: View {
 }
 
 private struct BattlefieldActionLabel: View {
-    let icon: String
+    let glyph: ArcaneGlyphKind
     let title: String
     let accent: Color
     var caption: String? = nil
@@ -334,9 +334,17 @@ private struct BattlefieldActionLabel: View {
                     }
                 }
 
-                Image(systemName: icon)
-                    .font(.system(size: emphasis == .strong ? 18 : (emphasis == .standard ? 14 : 12), weight: .bold))
-                    .foregroundStyle(accent)
+                ArcaneGlyph(
+                    kind: glyph,
+                    primary: accent,
+                    secondary: Arcane.cream,
+                    lineWidth: emphasis == .strong ? 1.8 : 1.4,
+                    ornamentOpacity: emphasis == .strong ? 0.1 : 0.06
+                )
+                .frame(
+                    width: emphasis == .strong ? 19 : (emphasis == .standard ? 15 : 13),
+                    height: emphasis == .strong ? 19 : (emphasis == .standard ? 15 : 13)
+                )
             }
 
             VStack(alignment: .leading, spacing: 2) {
@@ -797,10 +805,15 @@ struct LifeAdjustButton: View {
                 action()
             }
         } label: {
-            Image(systemName: symbol)
-                .font(.system(size: 26, weight: .bold))
-                .foregroundStyle(Arcane.cream.opacity(0.88))
-                .frame(width: 64, height: 64)
+            ArcaneGlyph(
+                kind: symbol == "plus" ? .lifeGain : .lifeLoss,
+                primary: accent,
+                secondary: Arcane.cream,
+                lineWidth: 1.9,
+                ornamentOpacity: 0.12
+            )
+            .frame(width: 28, height: 28)
+            .frame(width: 64, height: 64)
         }
         .buttonStyle(LifeAdjustButtonStyle(accent: accent))
         .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))

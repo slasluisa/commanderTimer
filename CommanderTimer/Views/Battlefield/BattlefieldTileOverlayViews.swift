@@ -254,10 +254,10 @@ struct BattlefieldTileNormalModeOverlays: View {
         if hasMonarch || hasInitiative || !counters.isEmpty {
             HStack(spacing: 6) {
                 if hasMonarch {
-                    TokenBadge(icon: "crown.fill", label: "Monarch", tint: Arcane.relicGold)
+                    TokenBadge(glyph: .monarch, label: "Monarch", tint: Arcane.relicGold)
                 }
                 if hasInitiative {
-                    TokenBadge(icon: "shield.lefthalf.filled", label: "Initiative", tint: Arcane.etherBlue)
+                    TokenBadge(glyph: .initiative, label: "Initiative", tint: Arcane.etherBlue)
                 }
                 ForEach(counters) { counter in
                     SmallCounterBadge(counter: counter)
@@ -302,10 +302,15 @@ struct BattlefieldTileNormalModeOverlays: View {
 
                 if isRouletteWinner {
                     VStack(spacing: 4) {
-                        Image(systemName: "crown.fill")
-                            .font(.system(size: 32))
-                            .foregroundStyle(Arcane.relicGold)
-                            .shadow(color: Arcane.relicGold.opacity(0.6), radius: 12)
+                        ArcaneGlyph(
+                            kind: .victory,
+                            primary: Arcane.relicGold,
+                            secondary: Arcane.cream,
+                            lineWidth: 2,
+                            ornamentOpacity: 0.14
+                        )
+                        .frame(width: 42, height: 42)
+                        .shadow(color: Arcane.relicGold.opacity(0.6), radius: 12)
                     }
                     .rotationEffect(.degrees(edge.rotation))
                     .transition(.scale.combined(with: .opacity))

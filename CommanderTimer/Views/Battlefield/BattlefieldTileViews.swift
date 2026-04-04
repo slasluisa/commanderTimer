@@ -822,10 +822,15 @@ struct BattlefieldTile: View {
                         endRadius: 220
                     )
                     VStack(spacing: 6) {
-                        Image(systemName: "xmark.seal.fill")
-                            .font(.system(size: 28))
-                            .foregroundStyle(Arcane.bloodRose.opacity(0.6))
-                            .shadow(color: Arcane.bloodRose.opacity(0.4), radius: 12)
+                        ArcaneGlyph(
+                            kind: .defeat,
+                            primary: Arcane.bloodRose.opacity(0.7),
+                            secondary: Arcane.cream.opacity(0.8),
+                            lineWidth: 1.9,
+                            ornamentOpacity: 0.12
+                        )
+                        .frame(width: 34, height: 34)
+                        .shadow(color: Arcane.bloodRose.opacity(0.4), radius: 12)
                         Text("DEFEATED")
                             .font(Font.displaySerif(22, bold: true))
                             .tracking(3)
@@ -874,10 +879,15 @@ struct BattlefieldTile: View {
                     )
 
                     VStack(spacing: 6) {
-                        Image(systemName: "crown.fill")
-                            .font(.system(size: 32))
-                            .foregroundStyle(Arcane.relicGold)
-                            .shadow(color: Arcane.relicGold.opacity(0.8), radius: 16)
+                        ArcaneGlyph(
+                            kind: .victory,
+                            primary: Arcane.relicGold,
+                            secondary: Arcane.cream,
+                            lineWidth: 2.1,
+                            ornamentOpacity: 0.14
+                        )
+                        .frame(width: 38, height: 38)
+                        .shadow(color: Arcane.relicGold.opacity(0.8), radius: 16)
                         Text("VICTORY")
                             .font(Font.displaySerif(22, bold: true))
                             .tracking(3)

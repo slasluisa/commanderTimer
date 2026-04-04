@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: - CommandCenterTokenAssignmentSection
 
 struct CommandCenterTokenAssignmentSection: View {
-    let icon: String
+    let glyph: ArcaneGlyphKind
     let label: String
     let tint: Color
     let players: [PlayerState]
@@ -22,8 +22,14 @@ struct CommandCenterTokenAssignmentSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Image(systemName: icon)
-                    .foregroundStyle(tint)
+                ArcaneGlyph(
+                    kind: glyph,
+                    primary: tint,
+                    secondary: Arcane.cream,
+                    lineWidth: 1.5,
+                    ornamentOpacity: 0.1
+                )
+                .frame(width: 18, height: 18)
                 Text(label)
                     .font(.georgia(14, bold: true))
                     .foregroundStyle(Arcane.cream)

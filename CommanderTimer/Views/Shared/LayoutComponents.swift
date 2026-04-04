@@ -78,23 +78,17 @@ struct SectionCard<Content: View>: View {
                     endRadius: 180
                 )
                 .clipShape(shape)
+
+                ArcaneNoiseOverlay(seed: title, tint: Arcane.relicGold, opacity: 0.045, density: 64)
+                    .clipShape(shape)
+
+                ArcaneInsetLines(accent: Arcane.relicGold)
+                    .clipShape(shape)
             }
         )
         .clipShape(shape)
         .overlay(
-            shape
-                .stroke(
-                    LinearGradient(
-                        colors: [
-                            Arcane.relicGold.opacity(0.18),
-                            Arcane.violet.opacity(0.08),
-                            Color.white.opacity(0.04)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 1
-                )
+            ArcaneEtchedFrame(cornerRadius: 20, accent: Arcane.relicGold, secondary: Arcane.violet, glowOpacity: 0.08)
         )
         .shadow(color: Color.black.opacity(0.18), radius: 16, y: 6)
     }
@@ -125,32 +119,26 @@ struct MetricPill: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
         .background(
-            shape
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            Arcane.dusk.opacity(0.9),
-                            Arcane.obsidian.opacity(0.94)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
+            ZStack {
+                shape
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                Arcane.dusk.opacity(0.9),
+                                Arcane.obsidian.opacity(0.94)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
                     )
-                )
+
+                ArcaneNoiseOverlay(seed: title + value, tint: Arcane.relicGold, opacity: 0.04, density: 36)
+                    .clipShape(shape)
+            }
         )
         .clipShape(shape)
         .overlay(
-            shape
-                .stroke(
-                    LinearGradient(
-                        colors: [
-                            Arcane.relicGold.opacity(0.16),
-                            Color.white.opacity(0.04)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 1
-                )
+            ArcaneEtchedFrame(cornerRadius: 14, accent: Arcane.relicGold, secondary: Arcane.violet, glowOpacity: 0.05)
         )
         .accessibilityElement(children: .combine)
         .accessibilityLabel(title)

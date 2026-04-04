@@ -158,6 +158,10 @@ struct CenterHub: View {
                         Circle()
                             .stroke(Arcane.relicGold.opacity(0.58), lineWidth: 1.5)
                     )
+                    .overlay(
+                        ArcaneNoiseOverlay(seed: "center-hub-orb", tint: Arcane.relicGold, opacity: 0.06, density: 44)
+                            .clipShape(Circle())
+                    )
                     // Outer ring glow
                     .overlay(
                         Circle()
@@ -165,10 +169,15 @@ struct CenterHub: View {
                             .blur(radius: 4)
                     )
 
-                Image(systemName: "pentagon.fill")
-                    .font(.system(size: 26, weight: .bold))
-                    .foregroundStyle(Arcane.relicGold.opacity(0.92))
-                    .shadow(color: Arcane.relicGold.opacity(0.2), radius: 6)
+                ArcaneGlyph(
+                    kind: .commandCenter,
+                    primary: Arcane.relicGold.opacity(0.94),
+                    secondary: Arcane.lavender.opacity(0.96),
+                    lineWidth: 1.9,
+                    ornamentOpacity: 0.14
+                )
+                .frame(width: 34, height: 34)
+                .shadow(color: Arcane.relicGold.opacity(0.2), radius: 6)
             }
         }
         .frame(width: cradleWidth, height: cradleHeight)
@@ -264,10 +273,10 @@ struct WelcomeOverlay: View {
     let onDismiss: () -> Void
     @State private var step = 0
 
-    private let steps: [(icon: String, title: String, detail: String)] = [
-        ("hand.tap.fill", "Life Totals", "Tap the left half of a tile to lose life, the right half to gain. Long-press for ±10."),
-        ("arrow.right.circle.fill", "Turns & Priority", "The active player can pass their turn. Any other player can take priority to interrupt."),
-        ("pentagon.fill", "Command Center", "Tap the center pentagon to open the menu. Long-press it to start a new game.")
+    private let steps: [(glyph: ArcaneGlyphKind, title: String, detail: String)] = [
+        (.lifeTotals, "Life Totals", "Tap the left half of a tile to lose life, the right half to gain. Long-press for ±10."),
+        (.turnPass, "Turns & Priority", "The active player can pass their turn. Any other player can take priority to interrupt."),
+        (.commandCenter, "Command Center", "Tap the center sigil to open the menu. Long-press it to start a new game.")
     ]
 
     var body: some View {
@@ -285,9 +294,14 @@ struct WelcomeOverlay: View {
             // Current tip
             let current = steps[step]
             VStack(spacing: 14) {
-                Image(systemName: current.icon)
-                    .font(.system(size: 32, weight: .bold))
-                    .foregroundStyle(Arcane.relicGold)
+                ArcaneGlyph(
+                    kind: current.glyph,
+                    primary: Arcane.relicGold,
+                    secondary: Arcane.lavender,
+                    lineWidth: 2,
+                    ornamentOpacity: 0.12
+                )
+                .frame(width: 38, height: 38)
 
                 Text(current.title)
                     .font(.georgia(20, bold: true))

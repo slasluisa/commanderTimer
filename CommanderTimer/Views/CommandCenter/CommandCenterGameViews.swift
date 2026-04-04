@@ -60,7 +60,7 @@ struct GameCenterView: View {
                     SectionCard(title: "Tokens", subtitle: "Monarch, initiative, and day/night cycle") {
                         VStack(alignment: .leading, spacing: 12) {
                             CommandCenterTokenAssignmentSection(
-                                icon: "crown.fill",
+                                glyph: .monarch,
                                 label: "Monarch",
                                 tint: Arcane.relicGold,
                                 players: store.state.players,
@@ -71,7 +71,7 @@ struct GameCenterView: View {
                             Divider().background(Color.white.opacity(0.08))
 
                             CommandCenterTokenAssignmentSection(
-                                icon: "shield.lefthalf.filled",
+                                glyph: .initiative,
                                 label: "Initiative",
                                 tint: Arcane.etherBlue,
                                 players: store.state.players,
@@ -82,9 +82,14 @@ struct GameCenterView: View {
                             Divider().background(Color.white.opacity(0.08))
 
                             HStack {
-                                Image(systemName: store.state.tokens.dayNight == .night ? "moon.fill" : "sun.max.fill")
-                                    .foregroundStyle(
-                                        store.state.tokens.dayNight == .night ? Arcane.lavender : Arcane.relicGold)
+                                ArcaneGlyph(
+                                    kind: store.state.tokens.dayNight == .night ? .night : .day,
+                                    primary: store.state.tokens.dayNight == .night ? Arcane.lavender : Arcane.relicGold,
+                                    secondary: Arcane.cream,
+                                    lineWidth: 1.5,
+                                    ornamentOpacity: 0.08
+                                )
+                                .frame(width: 18, height: 18)
                                 Text("Day / Night")
                                     .font(.georgia(14, bold: true))
                                     .foregroundStyle(Arcane.cream)

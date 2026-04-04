@@ -54,6 +54,10 @@
 		A10000000000000000000023 /* SystemDependencies.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000025 /* SystemDependencies.swift */; };
 		A10000000000000000000024 /* DeviceShakeNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000026 /* DeviceShakeNotifier.swift */; };
 		A10000000000000000000025 /* CounterBadges.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000027 /* CounterBadges.swift */; };
+		B10000000000000000000001 /* ArcaneGlyphs.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* ArcaneGlyphs.swift */; };
+		B10000000000000000000002 /* ArcaneSurfaceViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* ArcaneSurfaceViews.swift */; };
+		B10000000000000000000003 /* ArcaneGlyphCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000003 /* ArcaneGlyphCatalog.swift */; };
+		B10000000000000000000004 /* ArcaneGlyphShapes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000004 /* ArcaneGlyphShapes.swift */; };
 		A10000000000000000000026 /* GameStore+Formatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000028 /* GameStore+Formatting.swift */; };
 		A10000000000000000000027 /* CardDetailViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000029 /* CardDetailViews.swift */; };
 		A10000000000000000000028 /* GameHistoryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002A /* GameHistoryViews.swift */; };
@@ -162,6 +166,10 @@
 		A20000000000000000000025 /* SystemDependencies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemDependencies.swift; sourceTree = "<group>"; };
 		A20000000000000000000026 /* DeviceShakeNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceShakeNotifier.swift; sourceTree = "<group>"; };
 		A20000000000000000000027 /* CounterBadges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CounterBadges.swift; sourceTree = "<group>"; };
+		B20000000000000000000001 /* ArcaneGlyphs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArcaneGlyphs.swift; sourceTree = "<group>"; };
+		B20000000000000000000002 /* ArcaneSurfaceViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArcaneSurfaceViews.swift; sourceTree = "<group>"; };
+		B20000000000000000000003 /* ArcaneGlyphCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArcaneGlyphCatalog.swift; sourceTree = "<group>"; };
+		B20000000000000000000004 /* ArcaneGlyphShapes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArcaneGlyphShapes.swift; sourceTree = "<group>"; };
 		A20000000000000000000028 /* GameStore+Formatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GameStore+Formatting.swift"; sourceTree = "<group>"; };
 		A20000000000000000000029 /* CardDetailViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardDetailViews.swift; sourceTree = "<group>"; };
 		A2000000000000000000002A /* GameHistoryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameHistoryViews.swift; sourceTree = "<group>"; };
@@ -405,6 +413,10 @@
 			children = (
 				A20000000000000000000008 /* LayoutComponents.swift */,
 				A20000000000000000000027 /* CounterBadges.swift */,
+				B20000000000000000000001 /* ArcaneGlyphs.swift */,
+				B20000000000000000000003 /* ArcaneGlyphCatalog.swift */,
+				B20000000000000000000004 /* ArcaneGlyphShapes.swift */,
+				B20000000000000000000002 /* ArcaneSurfaceViews.swift */,
 				A2000000000000000000000A /* CardViews.swift */,
 				A20000000000000000000029 /* CardDetailViews.swift */,
 			);
@@ -601,6 +613,10 @@
 				A10000000000000000000006 /* ArcaneTheme.swift in Sources */,
 				A10000000000000000000007 /* LayoutComponents.swift in Sources */,
 				A10000000000000000000025 /* CounterBadges.swift in Sources */,
+				B10000000000000000000001 /* ArcaneGlyphs.swift in Sources */,
+				B10000000000000000000003 /* ArcaneGlyphCatalog.swift in Sources */,
+				B10000000000000000000004 /* ArcaneGlyphShapes.swift in Sources */,
+				B10000000000000000000002 /* ArcaneSurfaceViews.swift in Sources */,
 				A10000000000000000000009 /* BattlefieldViews.swift in Sources */,
 				A1000000000000000000004A /* BattlefieldBoardViews.swift in Sources */,
 				A1000000000000000000001A /* BattlefieldTileViews.swift in Sources */,
