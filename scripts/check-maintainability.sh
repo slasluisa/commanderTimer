@@ -1,7 +1,7 @@
 #!/bin/zsh
 set -euo pipefail
 
-repo_root="${1:-/Users/solomon/code/commanderTimer}"
+repo_root="${1:-/Users/solomon/code/speedCommander}"
 report_file="$(mktemp)"
 trap '/bin/rm -f "$report_file"' EXIT
 

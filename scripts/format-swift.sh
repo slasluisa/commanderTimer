@@ -1,7 +1,7 @@
 #!/bin/zsh
 set -euo pipefail
 
-repo_root="${1:-/Users/solomon/code/commanderTimer}"
+repo_root="${1:-/Users/solomon/code/speedCommander}"
 config_path="$repo_root/.swift-format"
 
 swift format format \
@@ -9,6 +9,6 @@ swift format format \
   --in-place \
   --recursive \
   --parallel \
-  "$repo_root/CommanderTimer" \
-  "$repo_root/CommanderTimerTests" \
-  "$repo_root/CommanderTimerUITests"
+  "$repo_root/SpeedCommander" \
+  "$repo_root/SpeedCommanderTests" \
+  "$repo_root/SpeedCommanderUITests"

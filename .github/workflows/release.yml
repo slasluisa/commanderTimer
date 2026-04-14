@@ -13,9 +13,9 @@ jobs:
       - name: Build archive
         run: |
           xcodebuild archive \
-            -scheme CommanderTimer \
-            -project CommanderTimer.xcodeproj \
-            -archivePath /tmp/CommanderTimer.xcarchive \
+            -scheme SpeedCommander \
+            -project SpeedCommander.xcodeproj \
+            -archivePath /tmp/SpeedCommander.xcarchive \
             -destination 'generic/platform=iOS' \
             CODE_SIGNING_ALLOWED=NO
       - name: Create GitHub release

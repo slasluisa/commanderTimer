@@ -4,7 +4,7 @@
 
 Tests are organized in three tiers, each with a distinct purpose. Prefer the lowest tier that can cover a behavior — push tests down, not up.
 
-### Tier 1: Unit Tests (`CommanderTimerTests`)
+### Tier 1: Unit Tests (`SpeedCommanderTests`)
 
 Fast, deterministic tests that run without the simulator. These cover the majority of behavior.
 
@@ -25,7 +25,7 @@ ViewInspector-based tests that verify SwiftUI views are correctly connected to s
 
 ViewInspector is a test-only SPM dependency — it does not ship in the production binary.
 
-### Tier 3: UI Tests (`CommanderTimerUITests`)
+### Tier 3: UI Tests (`SpeedCommanderUITests`)
 
 Simulator-based XCUITest tests reserved for behaviors that genuinely require the full app process. These are slow and inherently less stable, so they are kept to a minimum.
 
@@ -59,15 +59,15 @@ Measured on March 30, 2026 from merged simulator-backed unit and UI test runs wi
 
 Core logic for the current coverage gate means:
 
-- `CommanderTimer/Services/AppPersistence.swift`
-- `CommanderTimer/Stores/GameStore.swift`
-- `CommanderTimer/Stores/GameStore+Gameplay.swift`
-- `CommanderTimer/Stores/GameStore+Modes.swift`
-- `CommanderTimer/Stores/GameStore+Persistence.swift`
-- `CommanderTimer/Stores/GameStore+Formatting.swift`
-- `CommanderTimer/Models/Models.swift`
-- `CommanderTimer/ViewModels/CardSearchViewModel.swift`
-- `CommanderTimer/ViewModels/ModesViewModel.swift`
+- `SpeedCommander/Services/AppPersistence.swift`
+- `SpeedCommander/Stores/GameStore.swift`
+- `SpeedCommander/Stores/GameStore+Gameplay.swift`
+- `SpeedCommander/Stores/GameStore+Modes.swift`
+- `SpeedCommander/Stores/GameStore+Persistence.swift`
+- `SpeedCommander/Stores/GameStore+Formatting.swift`
+- `SpeedCommander/Models/Models.swift`
+- `SpeedCommander/ViewModels/CardSearchViewModel.swift`
+- `SpeedCommander/ViewModels/ModesViewModel.swift`
 
 ## Floor
 
@@ -92,33 +92,33 @@ Coverage is measured by merging the unit and UI result bundles:
 
 ```sh
 xcodebuild build-for-testing \
-  -scheme CommanderTimer \
+  -scheme SpeedCommander \
   -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath /tmp/ctcov \
   -enableCodeCoverage YES \
   CODE_SIGNING_ALLOWED=NO
 
 xcodebuild test-without-building \
-  -scheme CommanderTimer \
+  -scheme SpeedCommander \
   -destination 'platform=iOS Simulator,id=<simulator-id>' \
   -derivedDataPath /tmp/ctcov \
-  -resultBundlePath /tmp/CommanderTimerCoverage-unit.xcresult \
+  -resultBundlePath /tmp/SpeedCommanderCoverage-unit.xcresult \
   -enableCodeCoverage YES \
-  -only-testing:CommanderTimerTests \
+  -only-testing:SpeedCommanderTests \
   CODE_SIGNING_ALLOWED=NO
 
 xcodebuild test-without-building \
-  -scheme CommanderTimer \
+  -scheme SpeedCommander \
   -destination 'platform=iOS Simulator,id=<simulator-id>' \
   -derivedDataPath /tmp/ctcov \
-  -resultBundlePath /tmp/CommanderTimerCoverage-ui.xcresult \
+  -resultBundlePath /tmp/SpeedCommanderCoverage-ui.xcresult \
   -enableCodeCoverage YES \
-  -only-testing:CommanderTimerUITests \
+  -only-testing:SpeedCommanderUITests \
   CODE_SIGNING_ALLOWED=NO
 
 scripts/check-coverage.sh \
-  /tmp/CommanderTimerCoverage-unit.xcresult \
-  /tmp/CommanderTimerCoverage-ui.xcresult
+  /tmp/SpeedCommanderCoverage-unit.xcresult \
+  /tmp/SpeedCommanderCoverage-ui.xcresult
 ```
 
 ## Branch Coverage Note

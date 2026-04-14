@@ -1,8 +1,8 @@
 included:
-  - CommanderTimer
+  - SpeedCommander
 
 excluded:
-  - CommanderTimer/Preview Content
+  - SpeedCommander/Preview Content
 
 disabled_rules:
   - trailing_whitespace

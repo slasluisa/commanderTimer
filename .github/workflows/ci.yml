@@ -23,17 +23,17 @@ jobs:
     runs-on: macos-latest
     needs: quality
     env:
-      DERIVED_DATA: /tmp/commanderTimer-ci-unit
-      RESULT_BUNDLE: /tmp/CommanderTimerCI-unit.xcresult
+      DERIVED_DATA: /tmp/speedCommander-ci-unit
+      RESULT_BUNDLE: /tmp/SpeedCommanderCI-unit.xcresult
     steps:
       - uses: actions/checkout@v4
       - name: Cache DerivedData
         uses: actions/cache@v4
         with:
-          path: /tmp/commanderTimer-ci-unit
-          key: deriveddata-unit-${{ runner.os }}-${{ hashFiles('CommanderTimer.xcodeproj/project.pbxproj') }}-${{ hashFiles('CommanderTimer/**/*.swift') }}
+          path: /tmp/speedCommander-ci-unit
+          key: deriveddata-unit-${{ runner.os }}-${{ hashFiles('SpeedCommander.xcodeproj/project.pbxproj') }}-${{ hashFiles('SpeedCommander/**/*.swift') }}
           restore-keys: |
-            deriveddata-unit-${{ runner.os }}-${{ hashFiles('CommanderTimer.xcodeproj/project.pbxproj') }}-
+            deriveddata-unit-${{ runner.os }}-${{ hashFiles('SpeedCommander.xcodeproj/project.pbxproj') }}-
             deriveddata-unit-${{ runner.os }}-
       - name: Find simulator
         id: simulator
@@ -45,8 +45,8 @@ jobs:
       - name: Build for testing
         run: |
           xcodebuild build-for-testing \
-            -scheme CommanderTimer \
-            -project CommanderTimer.xcodeproj \
+            -scheme SpeedCommander \
+            -project SpeedCommander.xcodeproj \
             -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}" \
             -derivedDataPath "$DERIVED_DATA" \
             -enableCodeCoverage YES \
@@ -54,37 +54,37 @@ jobs:
       - name: Run unit tests
         run: |
           xcodebuild test-without-building \
-            -scheme CommanderTimer \
-            -project CommanderTimer.xcodeproj \
+            -scheme SpeedCommander \
+            -project SpeedCommander.xcodeproj \
             -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}" \
             -derivedDataPath "$DERIVED_DATA" \
             -resultBundlePath "$RESULT_BUNDLE" \
             -enableCodeCoverage YES \
-            -only-testing:CommanderTimerTests \
+            -only-testing:SpeedCommanderTests \
             CODE_SIGNING_ALLOWED=NO
       - name: Upload unit xcresult
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: CommanderTimer-unit-xcresult
-          path: /tmp/CommanderTimerCI-unit.xcresult
+          name: SpeedCommander-unit-xcresult
+          path: /tmp/SpeedCommanderCI-unit.xcresult
           if-no-files-found: ignore
 
   ui-tests:
     runs-on: macos-latest
     needs: quality
     env:
-      DERIVED_DATA: /tmp/commanderTimer-ci-ui
-      RESULT_BUNDLE: /tmp/CommanderTimerCI-ui.xcresult
+      DERIVED_DATA: /tmp/speedCommander-ci-ui
+      RESULT_BUNDLE: /tmp/SpeedCommanderCI-ui.xcresult
     steps:
       - uses: actions/checkout@v4
       - name: Cache DerivedData
         uses: actions/cache@v4
         with:
-          path: /tmp/commanderTimer-ci-ui
-          key: deriveddata-ui-${{ runner.os }}-${{ hashFiles('CommanderTimer.xcodeproj/project.pbxproj') }}-${{ hashFiles('CommanderTimer/**/*.swift') }}
+          path: /tmp/speedCommander-ci-ui
+          key: deriveddata-ui-${{ runner.os }}-${{ hashFiles('SpeedCommander.xcodeproj/project.pbxproj') }}-${{ hashFiles('SpeedCommander/**/*.swift') }}
           restore-keys: |
-            deriveddata-ui-${{ runner.os }}-${{ hashFiles('CommanderTimer.xcodeproj/project.pbxproj') }}-
+            deriveddata-ui-${{ runner.os }}-${{ hashFiles('SpeedCommander.xcodeproj/project.pbxproj') }}-
             deriveddata-ui-${{ runner.os }}-
       - name: Find simulator
         id: simulator
@@ -96,8 +96,8 @@ jobs:
       - name: Build for testing
         run: |
           xcodebuild build-for-testing \
-            -scheme CommanderTimer \
-            -project CommanderTimer.xcodeproj \
+            -scheme SpeedCommander \
+            -project SpeedCommander.xcodeproj \
             -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}" \
             -derivedDataPath "$DERIVED_DATA" \
             -enableCodeCoverage YES \
@@ -105,20 +105,20 @@ jobs:
       - name: Run UI tests
         run: |
           xcodebuild test-without-building \
-            -scheme CommanderTimer \
-            -project CommanderTimer.xcodeproj \
+            -scheme SpeedCommander \
+            -project SpeedCommander.xcodeproj \
             -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.id }}" \
             -derivedDataPath "$DERIVED_DATA" \
             -resultBundlePath "$RESULT_BUNDLE" \
             -enableCodeCoverage YES \
-            -only-testing:CommanderTimerUITests \
+            -only-testing:SpeedCommanderUITests \
             CODE_SIGNING_ALLOWED=NO
       - name: Upload UI xcresult
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: CommanderTimer-ui-xcresult
-          path: /tmp/CommanderTimerCI-ui.xcresult
+          name: SpeedCommander-ui-xcresult
+          path: /tmp/SpeedCommanderCI-ui.xcresult
           if-no-files-found: ignore
 
   coverage:
@@ -131,17 +131,17 @@ jobs:
       - name: Download unit xcresult
         uses: actions/download-artifact@v4
         with:
-          name: CommanderTimer-unit-xcresult
-          path: /tmp/commanderTimer-coverage/unit
+          name: SpeedCommander-unit-xcresult
+          path: /tmp/speedCommander-coverage/unit
       - name: Download UI xcresult
         uses: actions/download-artifact@v4
         with:
-          name: CommanderTimer-ui-xcresult
-          path: /tmp/commanderTimer-coverage/ui
+          name: SpeedCommander-ui-xcresult
+          path: /tmp/speedCommander-coverage/ui
       - name: Enforce merged coverage
         run: |
-          UNIT_RESULT="$(find /tmp/commanderTimer-coverage/unit -name '*.xcresult' -type d | head -n 1)"
-          UI_RESULT="$(find /tmp/commanderTimer-coverage/ui -name '*.xcresult' -type d | head -n 1)"
+          UNIT_RESULT="$(find /tmp/speedCommander-coverage/unit -name '*.xcresult' -type d | head -n 1)"
+          UI_RESULT="$(find /tmp/speedCommander-coverage/ui -name '*.xcresult' -type d | head -n 1)"
 
           if [[ -z "$UNIT_RESULT" || -z "$UI_RESULT" ]]; then
             echo "Expected both unit and UI xcresult bundles to be available." >&2

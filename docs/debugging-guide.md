@@ -2,10 +2,10 @@
 
 ## Start Here
 
-- Gameplay bug: inspect `CommanderTimer/Stores/GameStore+Gameplay.swift` and `CommanderTimer/Stores/GameStore+Persistence.swift`.
-- Persistence bug: inspect `CommanderTimer/Services/AppPersistence.swift` and `docs/persistence-format.md`.
-- Network bug: inspect `CommanderTimer/Services/ScryfallService.swift`.
-- Launch or diagnostics bug: inspect `CommanderTimer/App/CommanderTimerApp.swift` and `CommanderTimer/Services/DiagnosticsCenter.swift`.
+- Gameplay bug: inspect `SpeedCommander/Stores/GameStore+Gameplay.swift` and `SpeedCommander/Stores/GameStore+Persistence.swift`.
+- Persistence bug: inspect `SpeedCommander/Services/AppPersistence.swift` and `docs/persistence-format.md`.
+- Network bug: inspect `SpeedCommander/Services/ScryfallService.swift`.
+- Launch or diagnostics bug: inspect `SpeedCommander/App/SpeedCommanderApp.swift` and `SpeedCommander/Services/DiagnosticsCenter.swift`.
 
 ## Common Debug Paths
 
@@ -30,7 +30,7 @@
 ### UI Flow Problems
 
 - Search for the relevant accessibility identifiers first.
-- Match the flow against `CommanderTimerUITests`.
+- Match the flow against `SpeedCommanderUITests`.
 - If behavior differs by app state, reproduce from a clean persistence directory.
 
 ## Useful Commands

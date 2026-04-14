@@ -1,7 +1,7 @@
 #!/bin/zsh
 set -euo pipefail
 
-root_dir="${1:-/Users/solomon/code/commanderTimer/CommanderTimer}"
+root_dir="${1:-/Users/solomon/code/speedCommander/SpeedCommander}"
 soft_limit="${SOFT_VIEW_FILE_LIMIT:-300}"
 hard_limit="${HARD_VIEW_FILE_LIMIT:-400}"
 view_pattern='struct .*: View|enum .*: View|final class .*: View'

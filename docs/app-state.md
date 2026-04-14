@@ -1,6 +1,6 @@
 # App State
 
-`AppState` in `CommanderTimer/Models/Models.swift` is the single persisted snapshot for an in-progress game.
+`AppState` in `SpeedCommander/Models/Models.swift` is the single persisted snapshot for an in-progress game.
 
 ## Top-Level Fields
 

@@ -8,8 +8,8 @@
 - `make performance`: validate launch, card-search, and persistence budgets.
 - `make build`: compile the app for the iOS simulator.
 - `make build-for-testing`: build test artifacts with coverage enabled.
-- `make unit-test`: run `CommanderTimerTests`.
-- `make ui-test`: run `CommanderTimerUITests`.
+- `make unit-test`: run `SpeedCommanderTests`.
+- `make ui-test`: run `SpeedCommanderUITests`.
 - `make test`: run both unit and UI tests sequentially.
 - `make coverage`: run both test suites then enforce coverage thresholds.
 - `make all`: full local validation: `lint → build → test → coverage`.

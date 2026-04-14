@@ -4,9 +4,9 @@
 
 ## Storage Locations
 
-- Default directory: `Application Support/CommanderTimer`
-- Override for tests or local tooling: `COMMANDER_TIMER_PERSISTENCE_DIR`
-- Legacy storage source: `UserDefaults` keys `CommanderTimer.appState` and `CommanderTimer.gameHistory`
+- Default directory: `Application Support/SpeedCommander`
+- Override for tests or local tooling: `SPEED_COMMANDER_PERSISTENCE_DIR`
+- Legacy storage source: `UserDefaults` keys `SpeedCommander.appState` and `SpeedCommander.gameHistory`
 
 ## Files
 
@@ -25,7 +25,7 @@
 - Corrupted JSON files are quarantined by renaming them to `*.corrupted-<timestamp>.json`.
 - When a corrupted file is quarantined, the app returns a default value and adds a recovery message for the UI.
 - Unreadable legacy `UserDefaults` payloads are discarded and replaced with defaults.
-- `COMMANDER_TIMER_RESET_STATE=1` clears both JSON files and both legacy keys on startup.
+- `SPEED_COMMANDER_RESET_STATE=1` clears both JSON files and both legacy keys on startup.
 
 ## Current Format Notes
 

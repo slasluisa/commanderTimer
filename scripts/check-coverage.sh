@@ -18,7 +18,7 @@ for result_bundle in "${RESULT_BUNDLES[@]}"; do
   fi
 done
 
-TEMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/commanderTimerCoverage.XXXXXX")"
+TEMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/speedCommanderCoverage.XXXXXX")"
 trap 'rm -rf "$TEMP_DIR"' EXIT
 
 if [[ ${#RESULT_BUNDLES[@]} -eq 1 ]]; then
@@ -54,7 +54,7 @@ fi
 APP_LINE_COVERAGE="$(
   printf '%s' "$COVERAGE_JSON" | jq -r '
     .targets[]
-    | select(.name == "CommanderTimer.app")
+    | select(.name == "SpeedCommander.app")
     | (.lineCoverage * 100)
   '
 )"
@@ -62,18 +62,18 @@ APP_LINE_COVERAGE="$(
 CORE_LOGIC_SUMMARY="$(
   printf '%s' "$COVERAGE_JSON" | jq '
     .targets[]
-    | select(.name == "CommanderTimer.app")
+    | select(.name == "SpeedCommander.app")
     | .files
     | map(select(
-        (.path | endswith("/CommanderTimer/Services/AppPersistence.swift")) or
-        (.path | endswith("/CommanderTimer/Stores/GameStore.swift")) or
-        (.path | endswith("/CommanderTimer/Stores/GameStore+Gameplay.swift")) or
-        (.path | endswith("/CommanderTimer/Stores/GameStore+Modes.swift")) or
-        (.path | endswith("/CommanderTimer/Stores/GameStore+Persistence.swift")) or
-        (.path | endswith("/CommanderTimer/Stores/GameStore+Formatting.swift")) or
-        (.path | endswith("/CommanderTimer/Models/Models.swift")) or
-        (.path | endswith("/CommanderTimer/ViewModels/CardSearchViewModel.swift")) or
-        (.path | endswith("/CommanderTimer/ViewModels/ModesViewModel.swift"))
+        (.path | endswith("/SpeedCommander/Services/AppPersistence.swift")) or
+        (.path | endswith("/SpeedCommander/Stores/GameStore.swift")) or
+        (.path | endswith("/SpeedCommander/Stores/GameStore+Gameplay.swift")) or
+        (.path | endswith("/SpeedCommander/Stores/GameStore+Modes.swift")) or
+        (.path | endswith("/SpeedCommander/Stores/GameStore+Persistence.swift")) or
+        (.path | endswith("/SpeedCommander/Stores/GameStore+Formatting.swift")) or
+        (.path | endswith("/SpeedCommander/Models/Models.swift")) or
+        (.path | endswith("/SpeedCommander/ViewModels/CardSearchViewModel.swift")) or
+        (.path | endswith("/SpeedCommander/ViewModels/ModesViewModel.swift"))
       ))
     | {
         covered: (map(.coveredLines) | add),

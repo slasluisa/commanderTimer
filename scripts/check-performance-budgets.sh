@@ -1,12 +1,12 @@
 #!/bin/zsh
 set -euo pipefail
 
-repo_root="${1:-/Users/solomon/code/commanderTimer}"
-project="$repo_root/CommanderTimer.xcodeproj"
-scheme="CommanderTimer"
-derived_data="/tmp/commanderTimer-build"
-unit_result_bundle="/tmp/CommanderTimer-performance-unit.xcresult"
-ui_result_bundle="/tmp/CommanderTimer-performance-ui.xcresult"
+repo_root="${1:-/Users/solomon/code/speedCommander}"
+project="$repo_root/SpeedCommander.xcodeproj"
+scheme="SpeedCommander"
+derived_data="/tmp/speedCommander-build"
+unit_result_bundle="/tmp/SpeedCommander-performance-unit.xcresult"
+ui_result_bundle="/tmp/SpeedCommander-performance-ui.xcresult"
 simulator_id="${SIMULATOR_ID:-}"
 
 if [[ -z "$simulator_id" ]]; then
@@ -27,8 +27,8 @@ xcodebuild test \
   -derivedDataPath "$derived_data" \
   -resultBundlePath "$unit_result_bundle" \
   -enableCodeCoverage YES \
-  -only-testing:CommanderTimerTests/PerformanceTests \
-  -only-testing:CommanderTimerTests/CardSearchViewModelTests/testCardSearchDebouncedResultsAppearWithinBudget \
+  -only-testing:SpeedCommanderTests/PerformanceTests \
+  -only-testing:SpeedCommanderTests/CardSearchViewModelTests/testCardSearchDebouncedResultsAppearWithinBudget \
   CODE_SIGNING_ALLOWED=NO
 
 xcodebuild test \
@@ -38,7 +38,7 @@ xcodebuild test \
   -derivedDataPath "$derived_data" \
   -resultBundlePath "$ui_result_bundle" \
   -enableCodeCoverage YES \
-  -only-testing:CommanderTimerUITests/CommanderTimerUITests/testLaunchToInteractiveBattlefieldStaysWithinBudget \
+  -only-testing:SpeedCommanderUITests/SpeedCommanderUITests/testLaunchToInteractiveBattlefieldStaysWithinBudget \
   CODE_SIGNING_ALLOWED=NO
 
 echo

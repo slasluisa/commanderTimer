@@ -9,7 +9,7 @@
 ## Storage
 
 - Events are stored locally in `diagnostics-events.json` inside the app support directory.
-- The last-session clean-exit flag is stored in `UserDefaults` under `CommanderTimer.lastSessionCleanExit`.
+- The last-session clean-exit flag is stored in `UserDefaults` under `SpeedCommander.lastSessionCleanExit`.
 
 ## Current Flow Tracking
 
@@ -26,7 +26,7 @@
 
 These payloads are delivered by the OS approximately once per day. Events are recorded as analytics entries in the local diagnostics log.
 
-Collection is enabled from `CommanderTimerApp` at app launch. It stops automatically when the subscriber is removed or the app terminates.
+Collection is enabled from `SpeedCommanderApp` at app launch. It stops automatically when the subscriber is removed or the app terminates.
 
 ## Notes
 

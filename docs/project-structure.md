@@ -2,15 +2,15 @@
 
 ## Source Folders
 
-- `CommanderTimer/App` holds app entry points and app-wide bootstrapping.
-- `CommanderTimer/Models` holds shared domain models and state types.
-- `CommanderTimer/Stores` holds observable stores and store concern extensions.
-- `CommanderTimer/Services` holds persistence, networking, and other side-effecting services.
-- `CommanderTimer/ViewModels` holds feature-facing observable view models that are narrower than the app store.
-- `CommanderTimer/Theme` holds theming and visual asset helpers.
-- `CommanderTimer/Views/Battlefield` holds battlefield screens and battlefield-only support views.
-- `CommanderTimer/Views/CommandCenter` holds command center screens and settings/tooling views.
-- `CommanderTimer/Views/Shared` holds reusable UI pieces that are not owned by one feature.
+- `SpeedCommander/App` holds app entry points and app-wide bootstrapping.
+- `SpeedCommander/Models` holds shared domain models and state types.
+- `SpeedCommander/Stores` holds observable stores and store concern extensions.
+- `SpeedCommander/Services` holds persistence, networking, and other side-effecting services.
+- `SpeedCommander/ViewModels` holds feature-facing observable view models that are narrower than the app store.
+- `SpeedCommander/Theme` holds theming and visual asset helpers.
+- `SpeedCommander/Views/Battlefield` holds battlefield screens and battlefield-only support views.
+- `SpeedCommander/Views/CommandCenter` holds command center screens and settings/tooling views.
+- `SpeedCommander/Views/Shared` holds reusable UI pieces that are not owned by one feature.
 
 ## Naming Rules
 

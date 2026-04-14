@@ -1,12 +1,12 @@
 SHELL := /bin/zsh
 REPO_ROOT := $(CURDIR)
-PROJECT := CommanderTimer.xcodeproj
-SCHEME := CommanderTimer
+PROJECT := SpeedCommander.xcodeproj
+SCHEME := SpeedCommander
 SIMULATOR_ID ?= $(shell zsh ./scripts/find-simulator-id.sh 'iPhone' 2>/dev/null)
 IOS_SIM_DESTINATION := platform=iOS Simulator,id=$(SIMULATOR_ID)
-DERIVED_DATA := /tmp/commanderTimer-build
-UNIT_RESULT_BUNDLE := /tmp/CommanderTimer-unit.xcresult
-UI_RESULT_BUNDLE := /tmp/CommanderTimer-ui.xcresult
+DERIVED_DATA := /tmp/speedCommander-build
+UNIT_RESULT_BUNDLE := /tmp/SpeedCommander-unit.xcresult
+UI_RESULT_BUNDLE := /tmp/SpeedCommander-ui.xcresult
 
 .PHONY: format lint maintainability performance build build-for-testing unit-test ui-test test coverage all
 
@@ -50,7 +50,7 @@ unit-test:
 		-derivedDataPath "$(DERIVED_DATA)" \
 		-resultBundlePath "$(UNIT_RESULT_BUNDLE)" \
 		-enableCodeCoverage YES \
-		-only-testing:CommanderTimerTests \
+		-only-testing:SpeedCommanderTests \
 		CODE_SIGNING_ALLOWED=NO
 
 ui-test:
@@ -62,7 +62,7 @@ ui-test:
 		-derivedDataPath "$(DERIVED_DATA)" \
 		-resultBundlePath "$(UI_RESULT_BUNDLE)" \
 		-enableCodeCoverage YES \
-		-only-testing:CommanderTimerUITests \
+		-only-testing:SpeedCommanderUITests \
 		CODE_SIGNING_ALLOWED=NO
 
 test: unit-test ui-test

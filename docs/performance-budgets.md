@@ -13,7 +13,7 @@ These are lightweight engineering budgets for routine review and release checks.
 - `make performance` runs the current budget checks locally.
 - `scripts/check-performance-budgets.sh` validates the unit and UI budget tests and writes fresh `.xcresult` bundles under `/tmp`.
 - Budget coverage currently includes:
-  - launch to interactive battlefield in `CommanderTimerUITests`
+  - launch to interactive battlefield in `SpeedCommanderUITests`
   - debounced stubbed card-search response in `CardSearchViewModelTests`
   - immediate background persistence flush in `PerformanceTests`
 - `DiagnosticsCenter` also starts MetricKit collection at app launch so real-device launch, responsiveness, and disk-write summaries are captured outside simulator-only checks.

@@ -1,13 +1,13 @@
 # Reviewer Guide
 
-Use this as the fast path when reviewing meaningful changes to CommanderTimer.
+Use this as the fast path when reviewing meaningful changes to SpeedCommander.
 
 ## Design Intent
 
 - Battlefield views should stay thin: they render `AppState` and forward intent into `GameStore`.
 - `GameStore` is the coordination layer for table state, turn flow, timers, and persistence timing.
-- Focused collaborators in `CommanderTimer/Stores` should own detailed gameplay, timer, mode, and persistence behavior instead of pushing that logic back into SwiftUI.
-- Services in `CommanderTimer/Services` should hide platform and IO concerns such as persistence, diagnostics, audio, haptics, and networking.
+- Focused collaborators in `SpeedCommander/Stores` should own detailed gameplay, timer, mode, and persistence behavior instead of pushing that logic back into SwiftUI.
+- Services in `SpeedCommander/Services` should hide platform and IO concerns such as persistence, diagnostics, audio, haptics, and networking.
 - View models should only exist when a screen needs independent async lifecycle — debouncing, cancellation, retries, or user-facing error mapping. Synchronous presentation logic belongs on `GameStore` or computed properties, not a ViewModel. See `docs/architecture-rules.md` for the full boundary rule.
 
 Primary references:
@@ -27,13 +27,13 @@ Primary references:
 
 ### Persistence Or Migration Changes
 
-- Check `CommanderTimer/Services/AppPersistence.swift` and `CommanderTimer/Stores/GameStore+Persistence.swift`.
+- Check `SpeedCommander/Services/AppPersistence.swift` and `SpeedCommander/Stores/GameStore+Persistence.swift`.
 - Confirm failures are logged and surfaced through recovery messaging when user impact is possible.
 - Review `docs/persistence-format.md` for schema/versioning drift.
 
 ### Async Networking Or Mode/Card Flows
 
-- Check `CommanderTimer/ViewModels/CardSearchViewModel.swift`, `CommanderTimer/ViewModels/ModesViewModel.swift`, and `CommanderTimer/Services/ScryfallService.swift`.
+- Check `SpeedCommander/ViewModels/CardSearchViewModel.swift`, `SpeedCommander/ViewModels/ModesViewModel.swift`, and `SpeedCommander/Services/ScryfallService.swift`.
 - Confirm cancellation, retries, and user-facing error states still make sense.
 - Review `docs/feature-flows.md` if the loading/fallback behavior changed.
 
